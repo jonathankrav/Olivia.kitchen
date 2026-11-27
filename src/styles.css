@@ -276,3 +276,15 @@ html[lang=ru] .hero-stamp{font-size:9.5px;gap:6px}
 .dish-table input,.dish-table select{padding:0 10px}
 
 .site:not([dir=rtl]) .hero-stamp{transform:rotate(-12deg)}
+
+.card-page{min-height:100svh;display:grid;place-items:center;padding:32px 6%;background:var(--cream)}
+.card-box{width:100%;max-width:420px;background:var(--paper);border:1px solid var(--line);padding:44px 30px 36px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
+.card-brand{font-family:var(--serif);font-size:64px;font-weight:500;line-height:.9;letter-spacing:-2.5px}
+.card-kicker{font-size:9px;letter-spacing:2.4px;font-weight:600}
+.card-box h1{font-size:40px;line-height:1.05;letter-spacing:-1.2px;margin:14px 0 0}
+.card-line{font-family:var(--serif);font-style:italic;font-size:21px;line-height:1.35;color:#75835c}
+.card-button{flex-direction:column;gap:6px;width:100%;margin-top:18px;padding:20px 18px;font-size:15px}
+.card-button span:nth-child(2){font-size:15px}
+.card-button span:nth-child(3){font-size:12px;opacity:.8}
+.card-list{list-style:none;margin:20px 0 0;padding:20px 0 0;border-top:1px solid var(--line);width:100%;display:grid;gap:10px;font-size:14px}
+.card-list a{border-bottom:1px solid #bcc4ad;padding-bottom:2px}

@@ -13,5 +13,20 @@
       "path": "/api/orders-backup",
       "schedule": "0 6 * * 1"
     }
+  ],
+  "headers": [
+    {
+      "source": "/olivia.vcf",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/vcard; charset=utf-8"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "inline; filename=\"Olivia.vcf\""
+        }
+      ]
+    }
   ]
 }

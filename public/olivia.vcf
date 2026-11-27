@@ -1,0 +1,11 @@
+BEGIN:VCARD
+VERSION:3.0
+N:;Olivia;;;
+FN:Olivia
+ORG:Olivia's Kitchen
+TITLE:Частный шеф · שף פרטי · Private chef
+TEL;TYPE=CELL,VOICE,pref:+972545055199
+EMAIL;TYPE=INTERNET,WORK:chef@olivia.kitchen
+URL:https://olivia.kitchen
+NOTE:Частный шеф в Хайфе и на севере Израиля. Израильская, итальянская и кавказская кухни.
+END:VCARD
