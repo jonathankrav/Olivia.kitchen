@@ -45,6 +45,7 @@ function CardPage() {
           <li><a href={`tel:${contact.phoneE164}`}>{contact.phone}</a></li>
           <li><a href={`mailto:${contact.email}`}>{contact.email}</a></li>
           <li><a href="https://olivia.kitchen">olivia.kitchen</a></li>
+          <li><a href="https://www.facebook.com/olivia.kitchen.il" target="_blank" rel="noopener noreferrer">Facebook</a></li>
         </ul>
       </div>
     </main>
