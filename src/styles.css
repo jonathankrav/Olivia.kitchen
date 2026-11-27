@@ -289,4 +289,5 @@ html[lang=ru] .hero-stamp{font-size:9.5px;gap:6px}
 .card-list{list-style:none;margin:20px 0 0;padding:20px 0 0;border-top:1px solid var(--line);width:100%;display:grid;gap:10px;font-size:14px}
 .card-list a{border-bottom:1px solid #bcc4ad;padding-bottom:2px}
 
-.card-alt{font-size:12px;opacity:.7;border-bottom:1px solid #bcc4ad;padding-bottom:1px}
+.card-hint{display:grid;gap:4px;margin:2px 0 0;font-size:13px;line-height:1.45;color:#75835c}
+.card-hint span:nth-child(2){font-size:12px;opacity:.8}

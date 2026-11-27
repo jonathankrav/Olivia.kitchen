@@ -15,18 +15,6 @@ export const Route = createFileRoute('/card')({
 
 const vcardUrl = '/olivia.vcf'
 
-// Android: открывает «Создать контакт» с заполненными полями (Chrome понимает intent://).
-// Если приложения для контактов нет, браузер откроет файл визитки.
-function androidIntentUrl(phone: string, email: string) {
-  const e = encodeURIComponent
-  return (
-    'intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.dir/contact;' +
-    `S.name=${e('Olivia')};S.company=${e("Olivia's Kitchen")};S.job_title=${e('שף פרטי')};` +
-    `S.phone=${e(phone)};S.email=${e(email)};S.notes=${e('https://olivia.kitchen')};` +
-    `S.browser_fallback_url=${e('https://olivia.kitchen' + vcardUrl)};end`
-  )
-}
-
 function CardPage() {
   const [android, setAndroid] = useState(false)
 
@@ -54,17 +42,15 @@ function CardPage() {
         <small className="card-kicker">שף פרטי בחיפה ובצפון</small>
         <h1>Olivia&apos;s Kitchen</h1>
         <p className="card-line">אתם מביאים את האנשים. אני אביא את הטעם.</p>
-        <a
-          className="button card-button"
-          href={android ? androidIntentUrl(contact.phoneE164.replace(/^tel:/, ''), contact.email) : vcardUrl}
-        >
+        <a className="button card-button" href={vcardUrl}>
           <span>הוספה לאנשי קשר</span>
           <span dir="ltr">Добавить в контакты · Add to contacts</span>
         </a>
         {android && (
-          <a className="card-alt" href={vcardUrl}>
-            vCard (+ logo)
-          </a>
+          <p className="card-hint">
+            <span>לאחר ההורדה לחצו על «פתיחה» ואז על «שמירה»</span>
+            <span dir="ltr">После загрузки нажмите «Открыть», затем «Сохранить»</span>
+          </p>
         )}
         <ul className="card-list">
           <li><a href={`tel:${contact.phoneE164}`}>{contact.phone}</a></li>
