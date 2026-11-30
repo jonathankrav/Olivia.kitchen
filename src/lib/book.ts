@@ -31,3 +31,33 @@ export const logoutBook = createServerFn({ method: 'POST' }).handler(async (): P
   deleteCookie(auth.bookCookieName, { path: '/' })
   return { ok: true }
 })
+
+export const getBookDe = createServerFn({ method: 'GET' }).handler(async (): Promise<BookState> => {
+  const auth = await import('@/server/book-auth')
+  if (!auth.sessionValidDe(getCookie(auth.bookCookieNameDe))) return { authed: false }
+  const { bookDe } = await import('@/server/book-data-de')
+  return { authed: true, book: bookDe }
+})
+
+export const loginBookDe = createServerFn({ method: 'POST' }).handler(async (context): Promise<{ ok: boolean }> => {
+  const auth = await import('@/server/book-auth')
+  const input = (context as unknown as { data?: { password?: unknown } }).data
+  if (!auth.passwordMatchesDe(input?.password)) {
+    await new Promise(resolve => setTimeout(resolve, 800))
+    return { ok: false }
+  }
+  setCookie(auth.bookCookieNameDe, auth.sessionTokenDe(), {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    maxAge: 60 * 60 * 24 * 60,
+    path: '/',
+  })
+  return { ok: true }
+})
+
+export const logoutBookDe = createServerFn({ method: 'POST' }).handler(async (): Promise<{ ok: boolean }> => {
+  const auth = await import('@/server/book-auth')
+  deleteCookie(auth.bookCookieNameDe, { path: '/' })
+  return { ok: true }
+})
