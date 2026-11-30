@@ -216,7 +216,7 @@ export const bookDe: Book = {
       id: 'shamenet',
       title: 'Schamenet (Sahnesauce)',
       ingredients: [
-        { items: ['Butter — 1 kg', 'Wein — 1 Flasche', 'Milch — 20 l', 'Sahne — 20 l', 'Salz — 200', 'Muskat — 100', 'Maisstärke — 950 / Milch', 'Rambo'] },
+        { items: ['Butter — 1 kg', 'Wein — 1 Flasche', 'Milch — 20 l', 'Sahne — 20 l', 'Salz — 200', 'Muskat — 100', 'Maisstärke — 950 / Milch', 'mit dem großen Profi-Mixer (Rambo) mixen'] },
       ],
       steps: [],
     },
@@ -233,7 +233,7 @@ export const bookDe: Book = {
       title: 'Polenta',
       listTitle: 'Rezept',
       ingredients: [
-        { items: ['Maisgrieß — 5 kg', 'Butter — 400 g', 'Knoblauch — 2 Handvoll', 'Zucker — 2 Handvoll', 'Milch — 2,5 Packungen', 'Salz — 1 Handvoll', 'Temperatur — 1500', 'danach — Rambo', 'alles zusammen — Rambo', 'Parmesan — 500 g', 'danach in den Thermomix — 15 Min.'] },
+        { items: ['Maisgrieß — 5 kg', 'Butter — 400 g', 'Knoblauch — 2 Handvoll', 'Zucker — 2 Handvoll', 'Milch — 2,5 Packungen', 'Salz — 1 Handvoll', 'Temperatur — 1500', 'danach — großer Profi-Mixer (Rambo)', 'alles zusammen — großer Profi-Mixer (Rambo)', 'Parmesan — 500 g', 'danach in den Thermomix — 15 Min.'] },
       ],
       steps: [],
     },
