@@ -251,7 +251,7 @@ export const bookDe: Book = {
       title: 'Beef Jerky',
       meta: ['Trocknen: 3–4 Stunden bei 50 °C'],
       ingredients: [
-        { title: 'Fleisch', items: ['Sinta (Hüftsteak)', 'Filet', 'Filet Medume (6)'] },
+        { title: 'Fleisch', items: ['Sinta (Hüftsteak)', 'Filet', 'Falsches Filet (Nr. 6)'] },
         { title: 'Marinade', items: ['Soja', 'Gewürz „Philadelphia“ mit Senfkörnern', 'Olivenöl', 'Salz', 'Pfeffer', 'Silan (Dattelsirup)'] },
       ],
       steps: ['Das Fleisch GEGEN die Faser schneiden! Dicke 1,5–2 mm.', 'Jedes Stück in der Marinade wenden.', '3–4 Stunden bei 50 °C trocknen.'],
