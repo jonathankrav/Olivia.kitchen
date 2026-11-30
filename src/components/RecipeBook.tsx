@@ -67,6 +67,17 @@ function RecipeText({ recipe, headings }: { recipe: Recipe; headings?: boolean }
 }
 
 function RecipePages({ recipe }: { recipe: Recipe }) {
+  if (recipe.spread) {
+    return (
+      <>
+        <img className="book-spread-img" src={recipe.spread} alt={recipe.title} />
+        <section className="book-page book-page-left">
+          <RecipeText recipe={recipe} headings />
+        </section>
+        <section className="book-page book-page-right" />
+      </>
+    )
+  }
   if (recipe.art) {
     const { ratio, pieces } = recipe.art
     return (

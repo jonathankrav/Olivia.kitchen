@@ -291,3 +291,5 @@ html[lang=ru] .hero-stamp{font-size:9.5px;gap:6px}
 
 .card-hint{display:grid;gap:4px;margin:2px 0 0;font-size:13px;line-height:1.45;color:#75835c}
 .card-hint span:nth-child(2){font-size:12px;opacity:.8}
+
+.book-spread-img{grid-column:1/-1;display:block;width:100%;height:auto}

@@ -15,6 +15,7 @@ export type Recipe = {
   note?: string
   caption?: string
   illustration?: string
+  spread?: string
   art?: BookArt
 }
 
