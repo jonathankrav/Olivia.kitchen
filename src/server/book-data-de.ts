@@ -229,6 +229,15 @@ export const bookDe: Book = {
       steps: [],
     },
     {
+      id: 'polenta',
+      title: 'Polenta',
+      listTitle: 'Rezept',
+      ingredients: [
+        { items: ['Maisgrieß — 5 kg', 'Butter — 400 g', 'Knoblauch — 2 Handvoll', 'Zucker — 2 Handvoll', 'Milch — 2,5 Packungen', 'Salz — 1 Handvoll', 'Induktionstemperatur — 1500', 'danach — großer Profi-Mixer (Rambo)', 'alles zusammen — großer Profi-Mixer (Rambo)', 'Parmesan — 500 g', 'danach in den Thermomix — 15 Min.'] },
+      ],
+      steps: [],
+    },
+    {
       id: 'vinaigrette',
       title: 'Vinaigrette-Sauce',
       ingredients: [
