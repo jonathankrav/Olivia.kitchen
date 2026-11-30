@@ -68,13 +68,29 @@ function RecipeText({ recipe, headings }: { recipe: Recipe; headings?: boolean }
 
 function RecipePages({ recipe }: { recipe: Recipe }) {
   if (recipe.spread) {
+    const ingredients = recipe.ingredients
     return (
       <>
-        <img className="book-spread-img" src={recipe.spread} alt={recipe.title} />
-        <section className="book-page book-page-left">
-          <RecipeText recipe={recipe} headings />
+        <section className="book-sketch book-sketch-left" aria-label={recipe.title}>
+          <img src={recipe.spread.left} alt={recipe.title} />
+          <div className="book-sketch-text book-sketch-ing">
+            <h3>{recipe.listTitle ?? 'Ингредиенты'}</h3>
+            {ingredients.map((group, index) => (
+              <div key={index}>
+                {group.title && <h3>{group.title}</h3>}
+                <ul>{group.items.map(item => <li key={item}>{item}</li>)}</ul>
+              </div>
+            ))}
+          </div>
         </section>
-        <section className="book-page book-page-right" />
+        <section className="book-sketch book-sketch-right">
+          <img src={recipe.spread.right} alt="" />
+          <div className="book-sketch-text book-sketch-steps">
+            {recipe.subtitle && <p>{recipe.subtitle}</p>}
+            <h3>Приготовление</h3>
+            <ol>{recipe.steps.map(step => <li key={step}>{step}</li>)}</ol>
+          </div>
+        </section>
       </>
     )
   }
@@ -130,7 +146,7 @@ export function RecipeBook({ book }: { book: Book }) {
   return (
     <main className="book-shell" dir="ltr" lang="ru">
       <div className="book">
-        <div className="book-spread" key={page}>
+        <div className={`book-spread${recipe?.spread ? ' book-spread-sketch' : ''}`} key={page}>
           {page === 0 && (
             <>
               <section className="book-page book-page-left book-cover-text">
