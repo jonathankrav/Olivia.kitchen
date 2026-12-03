@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { ArrowRight, ArrowUpRight, Volume2 } from 'lucide-react'
 import { sections, videoClips, type Language } from '@/lib/content'
 import type { CustomDish } from '@/lib/dishes-types'
+import { kashrutLevels, kashrutTypes, type MenuKashrut, type PublicVariant } from '@/lib/menus-types'
 
 export function ServicesSection({ language, contactHref = '#contact' }: { language: Language; contactHref?: string }) {
   const { services } = sections[language]
@@ -90,6 +91,74 @@ export function MenuSection({ language, extras = [] }: { language: Language; ext
         <h3>{category.title}</h3>
         <ul className="menu-list">{category.items.map(item => <li key={item}>{item}</li>)}</ul>
       </div>)}
+    </section>
+  )
+}
+
+const variantText: Record<Language, {
+  label: string; title: string; intro: string; all: string; anyKashrut: string; kinds: Record<'buffet' | 'full', string>
+  venues: Record<string, string>; types: Record<string, string>; levels: Record<string, string>; price: (value: string) => string; note: string; request: string; dishes: string
+}> = {
+  ru: {
+    label: 'ГОТОВЫЕ МЕНЮ', title: 'Варианты меню\nдля вашего события.', intro: 'Выберите формат и место. Любой вариант я подстрою под ваших гостей.', all: 'Все', anyKashrut: 'Любой кашрут',
+    kinds: { buffet: 'Фуршет', full: 'Полное меню' }, venues: {}, types: { meat: 'Мясное', dairy: 'Молочное', nonkosher: 'Некошерное' }, levels: { kosher: 'кошерное', style: 'кошер-стайл' },
+    price: value => `от ${value} ₪ за человека`, note: 'Итоговая цена зависит от числа гостей и даты.', request: 'Запросить это меню', dishes: 'позиций',
+  },
+  en: {
+    label: 'READY MENUS', title: 'Menu options\nfor your event.', intro: 'Pick a format and a place. I will tune any option to your guests.', all: 'All', anyKashrut: 'Any kashrut',
+    kinds: { buffet: 'Buffet', full: 'Full menu' }, venues: { 'Лофты': 'Lofts', 'Виллы': 'Villas', 'Квартиры': 'Apartments', 'Пикники': 'Picnics' }, types: { meat: 'Meat', dairy: 'Dairy', nonkosher: 'Non-kosher' }, levels: { kosher: 'kosher', style: 'kosher-style' },
+    price: value => `from ${value} ₪ per guest`, note: 'The final price depends on the number of guests and the date.', request: 'Request this menu', dishes: 'dishes',
+  },
+  he: {
+    label: 'תפריטים מוכנים', title: 'אפשרויות תפריט\nלאירוע שלכם.', intro: 'בחרו סוג כיבוד ומקום. כל אפשרות אתאים לאורחים שלכם.', all: 'הכל', anyKashrut: 'כל כשרות',
+    kinds: { buffet: 'כיבוד קל', full: 'תפריט מלא' }, venues: { 'Лофты': 'לופטים', 'Виллы': 'וילות', 'Квартиры': 'דירות', 'Пикники': 'פיקניקים' }, types: { meat: 'בשרי', dairy: 'חלבי', nonkosher: 'לא כשר' }, levels: { kosher: 'כשר', style: 'כשר סטייל' },
+    price: value => `החל מ־${value} ₪ לאורח`, note: 'המחיר הסופי תלוי במספר האורחים ובמועד.', request: 'לבקש תפריט זה', dishes: 'מנות',
+  },
+}
+
+export function MenuVariantsSection({ language, variants, extras = [] }: { language: Language; variants: PublicVariant[]; extras?: CustomDish[] }) {
+  const t = variantText[language]
+  const [kind, setKind] = useState<'buffet' | 'full' | null>(null)
+  const [venue, setVenue] = useState<string | null>(null)
+  const [kashrut, setKashrut] = useState<string | null>(null)
+  if (variants.length === 0) return null
+  const dishNames = new Map<string, string>()
+  sections.ru.menu.categories.forEach((category, index) => category.items.forEach((item, position) => dishNames.set(item, sections[language].menu.categories[index]?.items[position] ?? item)))
+  extras.forEach(dish => dishNames.set(dish.ru, dish[language] || dish.ru))
+  const kinds = (['buffet', 'full'] as const).filter(id => variants.some(variant => variant.kind === id))
+  const activeKind = kind && kinds.includes(kind) ? kind : kinds[0]
+  const ofKind = variants.filter(variant => variant.kind === activeKind)
+  const venues = ofKind.flatMap(variant => variant.tags).filter((tag, index, all) => all.indexOf(tag) === index)
+  const types = kashrutTypes.filter(type => ofKind.some(variant => variant.kashrut.some(entry => entry.type === type.id)))
+  const shown = ofKind.filter(variant => (venue === null || variant.tags.includes(venue)) && (kashrut === null || variant.kashrut.some(entry => entry.type === kashrut)))
+  const kashrutLine = (entry: MenuKashrut) => {
+    const levels = entry.type === 'nonkosher' ? [] : kashrutLevels.filter(level => entry.levels.includes(level.id)).map(level => t.levels[level.id])
+    return levels.length > 0 ? `${t.types[entry.type]} · ${levels.join(' / ')}` : t.types[entry.type]
+  }
+  return (
+    <section id="menu-variants" className="menu-variants section-wrap">
+      <div className="section-heading"><div><span className="eyebrow">{t.label}</span><h2>{t.title}</h2></div><p>{t.intro}</p></div>
+      {kinds.length > 1 && <div className="menu-tabs" role="group" aria-label={t.label}>{kinds.map(id => <button key={id} type="button" aria-pressed={activeKind === id} className={activeKind === id ? 'active' : ''} onClick={() => { setKind(id); setVenue(null); setKashrut(null) }}>{t.kinds[id]}</button>)}</div>}
+      {(venues.length > 1 || types.length > 1) && (
+        <div className="mv-filters">
+          {venues.length > 1 && <div className="mv-chips"><button type="button" aria-pressed={venue === null} onClick={() => setVenue(null)}>{t.all}</button>{venues.map(item => <button key={item} type="button" aria-pressed={venue === item} onClick={() => setVenue(venue === item ? null : item)}>{t.venues[item] ?? item}</button>)}</div>}
+          {types.length > 1 && <div className="mv-chips"><button type="button" aria-pressed={kashrut === null} onClick={() => setKashrut(null)}>{t.anyKashrut}</button>{types.map(item => <button key={item.id} type="button" aria-pressed={kashrut === item.id} onClick={() => setKashrut(kashrut === item.id ? null : item.id)}>{t.types[item.id]}</button>)}</div>}
+        </div>
+      )}
+      <div className="mv-grid">
+        {shown.map(variant => (
+          <details className="mv-card" key={variant.id}>
+            <summary>
+              <span className="mv-name">{variant.name[language]}</span>
+              <span className="mv-tags">{variant.kashrut.map(entry => <em className="mv-kashrut" key={entry.type}>{kashrutLine(entry)}</em>)}{variant.tags.map(tag => <em key={tag}>{t.venues[tag] ?? tag}</em>)}</span>
+              <span className="mv-meta">{variant.dishes.length} {t.dishes}{variant.fromPrice !== null ? ` · ${t.price(String(variant.fromPrice))}` : ''}</span>
+            </summary>
+            <ul className="mv-dishes">{variant.dishes.map(dish => <li key={dish}>{dishNames.get(dish) ?? dish}</li>)}</ul>
+            {variant.fromPrice !== null && <p className="mv-note">{t.note}</p>}
+            <a className="button mv-request" href="#contact">{t.request}<ArrowUpRight size={15} /></a>
+          </details>
+        ))}
+      </div>
     </section>
   )
 }

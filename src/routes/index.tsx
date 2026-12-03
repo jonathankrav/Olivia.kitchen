@@ -4,11 +4,11 @@ import { seoHead } from '@/lib/content'
 import { getMenuExtras } from '@/lib/menu-extras'
 
 export const Route = createFileRoute('/')({
-  head: ({ loaderData }) => seoHead('he', loaderData),
+  head: ({ loaderData }) => seoHead('he', loaderData?.extras),
   loader: () => getMenuExtras(),
   component: Page,
 })
 
 function Page() {
-  return <Landing language="he" extras={Route.useLoaderData()} />
+  return <Landing language="he" data={Route.useLoaderData()} />
 }

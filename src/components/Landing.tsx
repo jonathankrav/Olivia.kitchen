@@ -8,8 +8,8 @@ import { LanguageHint } from '@/components/LanguageHint'
 import { LivePhoto } from '@/components/LivePhoto'
 import { isDateFromToday, isEmail, isGuests, isPhone, messageMax, nameMax, todayISO } from '@/lib/form-validation'
 import { GallerySection } from '@/components/Gallery'
-import type { CustomDish } from '@/lib/dishes-types'
-import { AreasSection, FaqSection, KashrutSection, MenuSection, ServicesSection, VideoSection } from '@/components/Sections'
+import type { SiteMenuData } from '@/lib/menu-extras'
+import { AreasSection, FaqSection, KashrutSection, MenuSection, MenuVariantsSection, ServicesSection, VideoSection } from '@/components/Sections'
 import { contact, content, sections, type Language } from '@/lib/content'
 import { notifyRequest, reportMailProblem } from '@/lib/notify'
 
@@ -38,7 +38,8 @@ function visitOrigin() {
 
 const languagePaths: Record<Language, string> = { en: '/en', he: '/', ru: '/ru' }
 
-export function Landing({ language, extras }: { language: Language; extras?: CustomDish[] }) {
+export function Landing({ language, data }: { language: Language; data?: SiteMenuData }) {
+  const extras = data?.extras
   const [menuOpen, setMenuOpen] = useState(false)
   const [whatsappNotice, setWhatsappNotice] = useState(false)
   const [formState, setFormState] = useState<'idle' | 'sending' | 'success' | 'error'>('idle')
@@ -175,6 +176,8 @@ export function Landing({ language, extras }: { language: Language; extras?: Cus
         </section>
 
         <MenuSection language={language} extras={extras} />
+
+        <MenuVariantsSection language={language} variants={data?.variants ?? []} extras={extras} />
 
         <KashrutSection language={language} />
 

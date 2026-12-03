@@ -1,5 +1,5 @@
 import { command } from '@/server/orders-store'
-import { kashrutLevels, kashrutTypes, menuKinds, type MenuKashrut, type MenuKind, type MenuPrice, type MenuSet } from '@/lib/menus-types'
+import { kashrutLevels, kashrutTypes, menuKinds, type MenuKashrut, type MenuKind, type MenuPrice, type MenuSet, type PublicVariant } from '@/lib/menus-types'
 
 const hashKey = 'menu_sets'
 
@@ -63,7 +63,7 @@ function menu(value: unknown, id: string): MenuSet | null {
   const kind = menuKinds.some(entry => entry.id === item.kind) ? (item.kind as MenuKind) : null
   const name = line(item.name, 90)
   if (!kind || !name) return null
-  return { id, kind, name, tags: list(item.tags, 12, 40), kashrut: kashrutList(item.kashrut), dishes: list(item.dishes, 120, 120), extra: text(item.extra, 3000), prices: prices(item.prices), note: text(item.note, 3000), at: Number(item.at) || Date.now() }
+  return { id, kind, name, nameEn: line(item.nameEn, 90), nameHe: line(item.nameHe, 90), published: item.published === true, tags: list(item.tags, 12, 40), kashrut: kashrutList(item.kashrut), dishes: list(item.dishes, 120, 120), extra: text(item.extra, 3000), prices: prices(item.prices), note: text(item.note, 3000), at: Number(item.at) || Date.now() }
 }
 
 export async function listMenus(): Promise<MenuSet[]> {
@@ -93,4 +93,22 @@ export async function deleteMenu(id: unknown): Promise<boolean> {
   if (typeof id !== 'string' || !/^[a-z0-9]{4,20}$/.test(id)) return false
   await command(['HDEL', hashKey, id])
   return true
+}
+
+export async function listPublicVariants(): Promise<PublicVariant[]> {
+  return (await listMenus())
+    .filter(menu => menu.published)
+    .map(menu => {
+      const own = menu.extra.split('\n').map(entry => entry.replace(/\s+/g, ' ').trim()).filter(Boolean)
+      const unit = menu.prices.filter(price => price.per === 'person').map(price => Number(price.price)).filter(Number.isFinite)
+      return {
+        id: menu.id,
+        kind: menu.kind,
+        name: { ru: menu.name, en: menu.nameEn || menu.name, he: menu.nameHe || menu.name },
+        tags: menu.tags,
+        kashrut: menu.kashrut,
+        dishes: [...menu.dishes, ...own.filter(entry => !menu.dishes.includes(entry))],
+        fromPrice: unit.length > 0 ? Math.min(...unit) : null,
+      }
+    })
 }

@@ -8,7 +8,7 @@ import { kashrutText, kashrutLevels, kashrutTypes, menuKinds, presetTags, type M
 
 type Call<T> = (options: { data: Record<string, unknown> }) => Promise<T>
 
-type Draft = { id: string; kind: MenuKind; name: string; tags: string[]; kashrut: MenuKashrut[]; dishes: string[]; extra: string; prices: MenuPrice[]; note: string }
+type Draft = { id: string; kind: MenuKind; name: string; nameEn: string; nameHe: string; published: boolean; tags: string[]; kashrut: MenuKashrut[]; dishes: string[]; extra: string; prices: MenuPrice[]; note: string }
 
 function fmt(value: number) {
   return (Math.round(value * 100) / 100).toLocaleString('ru-RU', { maximumFractionDigits: 2 })
@@ -45,7 +45,7 @@ function allDishes(menu: { dishes: string[]; extra: string }) {
 }
 
 function blank(kind: MenuKind): Draft {
-  return { id: '', kind, name: '', tags: [], kashrut: [], dishes: [], extra: '', prices: [], note: '' }
+  return { id: '', kind, name: '', nameEn: '', nameHe: '', published: false, tags: [], kashrut: [], dishes: [], extra: '', prices: [], note: '' }
 }
 
 function Editor({ draft, categories, allTags, configured, onSaved, onCancel, onDeleted }: {
@@ -110,6 +110,18 @@ function Editor({ draft, categories, allTags, configured, onSaved, onCancel, onD
       <label>Название варианта
         <input value={value.name} maxLength={90} placeholder="например, Лёгкий фуршет с рыбой" onChange={event => setValue({ ...value, name: event.target.value })} />
       </label>
+      <label className="menus-publish">
+        <input type="checkbox" checked={value.published} onChange={event => setValue({ ...value, published: event.target.checked })} />
+        <span>Показывать на сайте (раздел «Варианты меню»)</span>
+      </label>
+      <div className="menus-names">
+        <label>Название на иврите (для сайта)
+          <input dir="rtl" value={value.nameHe} maxLength={90} placeholder="если пусто, на сайте будет русское" onChange={event => setValue({ ...value, nameHe: event.target.value })} />
+        </label>
+        <label>Название по-английски (для сайта)
+          <input dir="ltr" value={value.nameEn} maxLength={90} placeholder="если пусто, на сайте будет русское" onChange={event => setValue({ ...value, nameEn: event.target.value })} />
+        </label>
+      </div>
       <div className="menus-field">
         <span>Кашрут</span>
         <div className="menus-chips">
@@ -308,7 +320,7 @@ export function MenusApp({ initial, extras, configured }: { initial: MenuSet[]; 
             <li key={menu.id} className={`menus-card${isOpen ? ' open' : ''}`}>
               <button type="button" className="menus-summary" aria-expanded={isOpen} onClick={() => { setOpen(isOpen ? null : menu.id); setEditing(null) }}>
                 <span className="menus-name">{menu.name}</span>
-                <span className="menus-tags">{menu.kashrut.map(item => <em className="menus-kashrut" key={item.type}>{kashrutText([item])}</em>)}{menu.tags.map(tag => <em key={tag}>{tag}</em>)}</span>
+                <span className="menus-tags">{menu.published && <em className="menus-live">на сайте</em>}{menu.kashrut.map(item => <em className="menus-kashrut" key={item.type}>{kashrutText([item])}</em>)}{menu.tags.map(tag => <em key={tag}>{tag}</em>)}</span>
                 <small>позиций: {count}{minPrice(menu) ? ` · ${minPrice(menu)}` : ''}</small>
               </button>
               {isOpen && (
@@ -345,7 +357,7 @@ export function MenusApp({ initial, extras, configured }: { initial: MenuSet[]; 
                     )}
                   </article>
                   {editing === menu.id && (
-                    <Editor key={menu.at} draft={{ id: menu.id, kind: menu.kind, name: menu.name, tags: menu.tags, kashrut: menu.kashrut, dishes: menu.dishes, extra: menu.extra, prices: menu.prices, note: menu.note }} categories={categories} allTags={allTags} configured={configured} onSaved={saved} onCancel={() => setEditing(null)} onDeleted={id => { setMenus(list => list.filter(item => item.id !== id)); setOpen(null); setEditing(null) }} />
+                    <Editor key={menu.at} draft={{ id: menu.id, kind: menu.kind, name: menu.name, nameEn: menu.nameEn, nameHe: menu.nameHe, published: menu.published, tags: menu.tags, kashrut: menu.kashrut, dishes: menu.dishes, extra: menu.extra, prices: menu.prices, note: menu.note }} categories={categories} allTags={allTags} configured={configured} onSaved={saved} onCancel={() => setEditing(null)} onDeleted={id => { setMenus(list => list.filter(item => item.id !== id)); setOpen(null); setEditing(null) }} />
                   )}
                 </>
               )}

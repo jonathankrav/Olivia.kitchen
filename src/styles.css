@@ -365,3 +365,27 @@ html[lang=ru] .hero-stamp{font-size:9.5px;gap:6px}
 .menus-move{display:flex;gap:4px}
 .ord-page .menus-tags em.menus-kashrut{background:#f1e3c4;color:#5a4a26;font-weight:600}
 .menus-level{align-items:center}.menus-level b{font-size:13px;color:#5a4a26;min-width:72px}
+.menus-publish{display:flex!important;flex-direction:row!important;align-items:center;gap:10px!important;background:#eef3e4;border:1px solid #cfd9bd;border-radius:8px;padding:10px 12px}.menus-publish input{width:20px!important;height:20px;flex:none;accent-color:#354737}
+.menus-names{display:grid;gap:12px;grid-template-columns:1fr 1fr}@media(max-width:560px){.menus-names{grid-template-columns:1fr}}
+.ord-page .menus-tags em.menus-live{background:#354737;color:#fffefb}
+
+.menu-variants{padding-top:70px;padding-bottom:70px;border-top:1px solid var(--line)}
+.mv-filters{display:grid;gap:10px;margin:0 0 28px}
+.mv-chips{display:flex;flex-wrap:wrap;gap:6px}
+.mv-chips button{padding:8px 14px;border:1px solid #bcc5ad;background:transparent;font-size:12px;border-radius:999px;color:inherit;cursor:pointer;transition:background .2s}
+.mv-chips button[aria-pressed=true],.mv-chips button:hover{color:#fff;background:var(--olive);border-color:var(--olive)}
+.mv-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));align-items:start}
+.mv-card{background:var(--paper);border:1px solid var(--line);border-radius:4px}
+.mv-card summary{display:grid;gap:8px;padding:20px 22px;cursor:pointer;list-style:none}
+.mv-card summary::-webkit-details-marker{display:none}
+.mv-name{font-family:var(--serif);font-size:24px;line-height:1.15}
+.mv-tags{display:flex;flex-wrap:wrap;gap:5px}
+.mv-tags em{font-style:normal;font-size:11px;letter-spacing:.4px;background:#e6ecda;border-radius:999px;padding:3px 10px}
+.mv-tags em.mv-kashrut{background:#f1e3c4;color:#5a4a26}
+.mv-meta{font-size:13px;color:#5d6a4f}
+.mv-card[open] summary{border-bottom:1px solid var(--line)}
+.mv-dishes{list-style:none;margin:0;padding:6px 22px 4px}
+.mv-dishes li{padding:9px 0;border-bottom:1px dotted #d3d9c5;font-family:var(--serif);font-size:18px}
+.mv-note{margin:10px 22px 0;font-size:12px;color:#6d7a5e}
+.mv-request{margin:16px 22px 22px}
+[dir=rtl] .mv-name,[dir=rtl] .mv-dishes li{font-family:'Noto Sans Hebrew',sans-serif}

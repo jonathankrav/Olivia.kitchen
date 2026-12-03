@@ -38,6 +38,9 @@ export type MenuSet = {
   id: string
   kind: MenuKind
   name: string
+  nameEn: string
+  nameHe: string
+  published: boolean
   tags: string[]
   kashrut: MenuKashrut[]
   dishes: string[]
@@ -50,3 +53,13 @@ export type MenuSet = {
 export type MenusState =
   | { authed: false }
   | { authed: true; configured: boolean; menus: MenuSet[]; extras: CustomDish[] }
+
+export type PublicVariant = {
+  id: string
+  kind: MenuKind
+  name: { ru: string; en: string; he: string }
+  tags: string[]
+  kashrut: MenuKashrut[]
+  dishes: string[]
+  fromPrice: number | null
+}
