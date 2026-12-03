@@ -1,5 +1,5 @@
 import { command } from '@/server/orders-store'
-import { menuKinds, type MenuKind, type MenuSet } from '@/lib/menus-types'
+import { menuKinds, type MenuKind, type MenuPrice, type MenuSet } from '@/lib/menus-types'
 
 const hashKey = 'menu_sets'
 
@@ -25,13 +25,31 @@ function list(value: unknown, count: number, limit: number) {
   return result
 }
 
+function num(value: unknown) {
+  const raw = typeof value === 'number' ? String(value) : typeof value === 'string' ? value.trim().replace(',', '.') : ''
+  return /^\d{1,7}(\.\d{1,2})?$/.test(raw) ? raw : ''
+}
+
+function prices(value: unknown): MenuPrice[] {
+  const result: MenuPrice[] = []
+  for (const entry of Array.isArray(value) ? value : []) {
+    if (!entry || typeof entry !== 'object') continue
+    const item = entry as Record<string, unknown>
+    const price = num(item.price)
+    if (!price) continue
+    result.push({ from: num(item.from), to: num(item.to), price, per: item.per === 'total' ? 'total' : 'person' })
+    if (result.length >= 20) break
+  }
+  return result
+}
+
 function menu(value: unknown, id: string): MenuSet | null {
   if (!value || typeof value !== 'object') return null
   const item = value as Record<string, unknown>
   const kind = menuKinds.some(entry => entry.id === item.kind) ? (item.kind as MenuKind) : null
   const name = line(item.name, 90)
   if (!kind || !name) return null
-  return { id, kind, name, tags: list(item.tags, 12, 40), dishes: list(item.dishes, 120, 120), extra: text(item.extra, 3000), note: text(item.note, 3000), at: Number(item.at) || Date.now() }
+  return { id, kind, name, tags: list(item.tags, 12, 40), dishes: list(item.dishes, 120, 120), extra: text(item.extra, 3000), prices: prices(item.prices), note: text(item.note, 3000), at: Number(item.at) || Date.now() }
 }
 
 export async function listMenus(): Promise<MenuSet[]> {

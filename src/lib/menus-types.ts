@@ -8,6 +8,8 @@ export type MenuKind = (typeof menuKinds)[number]['id']
 
 export const presetTags = ['Лофты', 'Виллы', 'Квартиры', 'Пикники'] as const
 
+export type MenuPrice = { from: string; to: string; price: string; per: 'person' | 'total' }
+
 export type MenuSet = {
   id: string
   kind: MenuKind
@@ -15,6 +17,7 @@ export type MenuSet = {
   tags: string[]
   dishes: string[]
   extra: string
+  prices: MenuPrice[]
   note: string
   at: number
 }
