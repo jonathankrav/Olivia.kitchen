@@ -4,11 +4,11 @@ import { logoutOrders } from '@/lib/orders'
 import { deleteMenuSet, saveMenuSet } from '@/lib/menus'
 import { sections } from '@/lib/content'
 import type { CustomDish } from '@/lib/dishes-types'
-import { menuKinds, presetTags, type MenuKind, type MenuPrice, type MenuSet } from '@/lib/menus-types'
+import { kashrutLabel, kashrutLevels, kashrutTypes, menuKinds, presetTags, type MenuKashrut, type MenuKind, type MenuPrice, type MenuSet } from '@/lib/menus-types'
 
 type Call<T> = (options: { data: Record<string, unknown> }) => Promise<T>
 
-type Draft = { id: string; kind: MenuKind; name: string; tags: string[]; dishes: string[]; extra: string; prices: MenuPrice[]; note: string }
+type Draft = { id: string; kind: MenuKind; name: string; tags: string[]; kashrut: MenuKashrut; dishes: string[]; extra: string; prices: MenuPrice[]; note: string }
 
 function fmt(value: number) {
   return (Math.round(value * 100) / 100).toLocaleString('ru-RU', { maximumFractionDigits: 2 })
@@ -45,7 +45,7 @@ function allDishes(menu: { dishes: string[]; extra: string }) {
 }
 
 function blank(kind: MenuKind): Draft {
-  return { id: '', kind, name: '', tags: [], dishes: [], extra: '', prices: [], note: '' }
+  return { id: '', kind, name: '', tags: [], kashrut: { type: '', level: '' }, dishes: [], extra: '', prices: [], note: '' }
 }
 
 function Editor({ draft, categories, allTags, configured, onSaved, onCancel, onDeleted }: {
@@ -110,6 +110,21 @@ function Editor({ draft, categories, allTags, configured, onSaved, onCancel, onD
       <label>Название варианта
         <input value={value.name} maxLength={90} placeholder="например, Лёгкий фуршет с рыбой" onChange={event => setValue({ ...value, name: event.target.value })} />
       </label>
+      <div className="menus-field">
+        <span>Кашрут</span>
+        <div className="menus-chips">
+          {kashrutTypes.map(entry => (
+            <button type="button" key={entry.id} className={value.kashrut.type === entry.id ? 'on' : ''} aria-pressed={value.kashrut.type === entry.id} onClick={() => setValue(current => ({ ...current, kashrut: current.kashrut.type === entry.id ? { type: '', level: '' } : { type: entry.id, level: entry.id === 'nonkosher' ? '' : current.kashrut.level } }))}>{entry.label}</button>
+          ))}
+        </div>
+        {(value.kashrut.type === 'meat' || value.kashrut.type === 'dairy') && (
+          <div className="menus-chips">
+            {kashrutLevels.map(entry => (
+              <button type="button" key={entry.id} className={value.kashrut.level === entry.id ? 'on' : ''} aria-pressed={value.kashrut.level === entry.id} onClick={() => setValue(current => ({ ...current, kashrut: { ...current.kashrut, level: current.kashrut.level === entry.id ? '' : entry.id } }))}>{entry.label}</button>
+            ))}
+          </div>
+        )}
+      </div>
       <div className="menus-field">
         <span>Подходит для</span>
         <div className="menus-chips">
@@ -223,6 +238,7 @@ export function MenusApp({ initial, extras, configured }: { initial: MenuSet[]; 
   const [menus, setMenus] = useState(initial)
   const [kind, setKind] = useState<MenuKind>('buffet')
   const [filter, setFilter] = useState<string | null>(null)
+  const [kFilter, setKFilter] = useState<string | null>(null)
   const [open, setOpen] = useState<string | null>(null)
   const [editing, setEditing] = useState<string | null>(null)
   const categories = useMemo(() => sections.ru.menu.categories.map((category, index) => ({ title: category.title, items: [...category.items, ...extras.filter(dish => dish.category === index).map(dish => dish.ru)] })), [extras])
@@ -230,7 +246,7 @@ export function MenusApp({ initial, extras, configured }: { initial: MenuSet[]; 
     const used = menus.flatMap(menu => menu.tags)
     return [...presetTags, ...used.filter((tag, index) => used.indexOf(tag) === index && !presetTags.includes(tag as (typeof presetTags)[number]))]
   }, [menus])
-  const visible = menus.filter(menu => menu.kind === kind && (filter === null || menu.tags.includes(filter)))
+  const visible = menus.filter(menu => menu.kind === kind && (filter === null || menu.tags.includes(filter)) && (kFilter === null || menu.kashrut.type === kFilter))
   const counts = Object.fromEntries(menuKinds.map(entry => [entry.id, menus.filter(menu => menu.kind === entry.id).length]))
 
   function saved(menu: MenuSet) {
@@ -267,6 +283,10 @@ export function MenusApp({ initial, extras, configured }: { initial: MenuSet[]; 
         <button type="button" className={filter === null ? 'on' : ''} onClick={() => setFilter(null)}>Все</button>
         {allTags.map(tag => <button type="button" key={tag} className={filter === tag ? 'on' : ''} onClick={() => setFilter(filter === tag ? null : tag)}>{tag}</button>)}
       </div>
+      <div className="menus-chips menus-filter" aria-label="Фильтр по кашруту">
+        <button type="button" className={kFilter === null ? 'on' : ''} onClick={() => setKFilter(null)}>Любой кашрут</button>
+        {kashrutTypes.map(entry => <button type="button" key={entry.id} className={kFilter === entry.id ? 'on' : ''} onClick={() => setKFilter(kFilter === entry.id ? null : entry.id)}>{entry.label}</button>)}
+      </div>
       <div className="dish-actions">
         <button type="button" className="ord-save" disabled={!configured} onClick={() => { setOpen('new'); setEditing(null) }}>Новый вариант</button>
       </div>
@@ -284,7 +304,7 @@ export function MenusApp({ initial, extras, configured }: { initial: MenuSet[]; 
             <li key={menu.id} className={`menus-card${isOpen ? ' open' : ''}`}>
               <button type="button" className="menus-summary" aria-expanded={isOpen} onClick={() => { setOpen(isOpen ? null : menu.id); setEditing(null) }}>
                 <span className="menus-name">{menu.name}</span>
-                <span className="menus-tags">{menu.tags.map(tag => <em key={tag}>{tag}</em>)}</span>
+                <span className="menus-tags">{kashrutLabel(menu.kashrut) && <em className="menus-kashrut">{kashrutLabel(menu.kashrut)}</em>}{menu.tags.map(tag => <em key={tag}>{tag}</em>)}</span>
                 <small>позиций: {count}{minPrice(menu) ? ` · ${minPrice(menu)}` : ''}</small>
               </button>
               {isOpen && (
@@ -293,7 +313,7 @@ export function MenusApp({ initial, extras, configured }: { initial: MenuSet[]; 
                     <header className="menus-view-head">
                       <p>{menuKinds.find(entry => entry.id === menu.kind)?.label}</p>
                       <h2>{menu.name}</h2>
-                      {menu.tags.length > 0 && <div className="menus-tags">{menu.tags.map(tag => <em key={tag}>{tag}</em>)}</div>}
+                      {(menu.tags.length > 0 || kashrutLabel(menu.kashrut)) && <div className="menus-tags">{kashrutLabel(menu.kashrut) && <em className="menus-kashrut">{kashrutLabel(menu.kashrut)}</em>}{menu.tags.map(tag => <em key={tag}>{tag}</em>)}</div>}
                     </header>
                     {menu.prices.length > 0 && (
                       <section className="menus-prices" aria-label="Цены">
@@ -321,7 +341,7 @@ export function MenusApp({ initial, extras, configured }: { initial: MenuSet[]; 
                     )}
                   </article>
                   {editing === menu.id && (
-                    <Editor key={menu.at} draft={{ id: menu.id, kind: menu.kind, name: menu.name, tags: menu.tags, dishes: menu.dishes, extra: menu.extra, prices: menu.prices, note: menu.note }} categories={categories} allTags={allTags} configured={configured} onSaved={saved} onCancel={() => setEditing(null)} onDeleted={id => { setMenus(list => list.filter(item => item.id !== id)); setOpen(null); setEditing(null) }} />
+                    <Editor key={menu.at} draft={{ id: menu.id, kind: menu.kind, name: menu.name, tags: menu.tags, kashrut: menu.kashrut, dishes: menu.dishes, extra: menu.extra, prices: menu.prices, note: menu.note }} categories={categories} allTags={allTags} configured={configured} onSaved={saved} onCancel={() => setEditing(null)} onDeleted={id => { setMenus(list => list.filter(item => item.id !== id)); setOpen(null); setEditing(null) }} />
                   )}
                 </>
               )}

@@ -1,5 +1,5 @@
 import { command } from '@/server/orders-store'
-import { menuKinds, type MenuKind, type MenuPrice, type MenuSet } from '@/lib/menus-types'
+import { kashrutLevels, kashrutTypes, menuKinds, type MenuKashrut, type MenuKind, type MenuPrice, type MenuSet } from '@/lib/menus-types'
 
 const hashKey = 'menu_sets'
 
@@ -43,13 +43,20 @@ function prices(value: unknown): MenuPrice[] {
   return result
 }
 
+function kashrut(value: unknown): MenuKashrut {
+  const item = value && typeof value === 'object' ? (value as Record<string, unknown>) : {}
+  const type = kashrutTypes.find(entry => entry.id === item.type)?.id ?? ''
+  const level = type && type !== 'nonkosher' ? (kashrutLevels.find(entry => entry.id === item.level)?.id ?? '') : ''
+  return { type, level }
+}
+
 function menu(value: unknown, id: string): MenuSet | null {
   if (!value || typeof value !== 'object') return null
   const item = value as Record<string, unknown>
   const kind = menuKinds.some(entry => entry.id === item.kind) ? (item.kind as MenuKind) : null
   const name = line(item.name, 90)
   if (!kind || !name) return null
-  return { id, kind, name, tags: list(item.tags, 12, 40), dishes: list(item.dishes, 120, 120), extra: text(item.extra, 3000), prices: prices(item.prices), note: text(item.note, 3000), at: Number(item.at) || Date.now() }
+  return { id, kind, name, tags: list(item.tags, 12, 40), kashrut: kashrut(item.kashrut), dishes: list(item.dishes, 120, 120), extra: text(item.extra, 3000), prices: prices(item.prices), note: text(item.note, 3000), at: Number(item.at) || Date.now() }
 }
 
 export async function listMenus(): Promise<MenuSet[]> {
