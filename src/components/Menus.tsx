@@ -4,11 +4,11 @@ import { logoutOrders } from '@/lib/orders'
 import { deleteMenuSet, saveMenuSet } from '@/lib/menus'
 import { sections } from '@/lib/content'
 import type { CustomDish } from '@/lib/dishes-types'
-import { kashrutLabel, kashrutLevels, kashrutTypes, menuKinds, presetTags, type MenuKashrut, type MenuKind, type MenuPrice, type MenuSet } from '@/lib/menus-types'
+import { kashrutText, kashrutLevels, kashrutTypes, menuKinds, presetTags, type MenuKashrut, type MenuKind, type MenuPrice, type MenuSet } from '@/lib/menus-types'
 
 type Call<T> = (options: { data: Record<string, unknown> }) => Promise<T>
 
-type Draft = { id: string; kind: MenuKind; name: string; tags: string[]; kashrut: MenuKashrut; dishes: string[]; extra: string; prices: MenuPrice[]; note: string }
+type Draft = { id: string; kind: MenuKind; name: string; tags: string[]; kashrut: MenuKashrut[]; dishes: string[]; extra: string; prices: MenuPrice[]; note: string }
 
 function fmt(value: number) {
   return (Math.round(value * 100) / 100).toLocaleString('ru-RU', { maximumFractionDigits: 2 })
@@ -45,7 +45,7 @@ function allDishes(menu: { dishes: string[]; extra: string }) {
 }
 
 function blank(kind: MenuKind): Draft {
-  return { id: '', kind, name: '', tags: [], kashrut: { type: '', level: '' }, dishes: [], extra: '', prices: [], note: '' }
+  return { id: '', kind, name: '', tags: [], kashrut: [], dishes: [], extra: '', prices: [], note: '' }
 }
 
 function Editor({ draft, categories, allTags, configured, onSaved, onCancel, onDeleted }: {
@@ -113,17 +113,21 @@ function Editor({ draft, categories, allTags, configured, onSaved, onCancel, onD
       <div className="menus-field">
         <span>Кашрут</span>
         <div className="menus-chips">
-          {kashrutTypes.map(entry => (
-            <button type="button" key={entry.id} className={value.kashrut.type === entry.id ? 'on' : ''} aria-pressed={value.kashrut.type === entry.id} onClick={() => setValue(current => ({ ...current, kashrut: current.kashrut.type === entry.id ? { type: '', level: '' } : { type: entry.id, level: entry.id === 'nonkosher' ? '' : current.kashrut.level } }))}>{entry.label}</button>
-          ))}
+          {kashrutTypes.map(entry => {
+            const on = value.kashrut.some(item => item.type === entry.id)
+            return (
+              <button type="button" key={entry.id} className={on ? 'on' : ''} aria-pressed={on} onClick={() => setValue(current => ({ ...current, kashrut: on ? current.kashrut.filter(item => item.type !== entry.id) : [...current.kashrut, { type: entry.id, level: '' }] }))}>{entry.label}</button>
+            )
+          })}
         </div>
-        {(value.kashrut.type === 'meat' || value.kashrut.type === 'dairy') && (
-          <div className="menus-chips">
+        {value.kashrut.filter(item => item.type === 'meat' || item.type === 'dairy').map(item => (
+          <div className="menus-chips menus-level" key={item.type}>
+            <b>{kashrutTypes.find(entry => entry.id === item.type)?.label}:</b>
             {kashrutLevels.map(entry => (
-              <button type="button" key={entry.id} className={value.kashrut.level === entry.id ? 'on' : ''} aria-pressed={value.kashrut.level === entry.id} onClick={() => setValue(current => ({ ...current, kashrut: { ...current.kashrut, level: current.kashrut.level === entry.id ? '' : entry.id } }))}>{entry.label}</button>
+              <button type="button" key={entry.id} className={item.level === entry.id ? 'on' : ''} aria-pressed={item.level === entry.id} onClick={() => setValue(current => ({ ...current, kashrut: current.kashrut.map(row => (row.type === item.type ? { ...row, level: row.level === entry.id ? '' : entry.id } : row)) }))}>{entry.label}</button>
             ))}
           </div>
-        )}
+        ))}
       </div>
       <div className="menus-field">
         <span>Подходит для</span>
@@ -246,7 +250,7 @@ export function MenusApp({ initial, extras, configured }: { initial: MenuSet[]; 
     const used = menus.flatMap(menu => menu.tags)
     return [...presetTags, ...used.filter((tag, index) => used.indexOf(tag) === index && !presetTags.includes(tag as (typeof presetTags)[number]))]
   }, [menus])
-  const visible = menus.filter(menu => menu.kind === kind && (filter === null || menu.tags.includes(filter)) && (kFilter === null || menu.kashrut.type === kFilter))
+  const visible = menus.filter(menu => menu.kind === kind && (filter === null || menu.tags.includes(filter)) && (kFilter === null || menu.kashrut.some(item => item.type === kFilter)))
   const counts = Object.fromEntries(menuKinds.map(entry => [entry.id, menus.filter(menu => menu.kind === entry.id).length]))
 
   function saved(menu: MenuSet) {
@@ -304,7 +308,7 @@ export function MenusApp({ initial, extras, configured }: { initial: MenuSet[]; 
             <li key={menu.id} className={`menus-card${isOpen ? ' open' : ''}`}>
               <button type="button" className="menus-summary" aria-expanded={isOpen} onClick={() => { setOpen(isOpen ? null : menu.id); setEditing(null) }}>
                 <span className="menus-name">{menu.name}</span>
-                <span className="menus-tags">{kashrutLabel(menu.kashrut) && <em className="menus-kashrut">{kashrutLabel(menu.kashrut)}</em>}{menu.tags.map(tag => <em key={tag}>{tag}</em>)}</span>
+                <span className="menus-tags">{menu.kashrut.map(item => <em className="menus-kashrut" key={item.type}>{kashrutText([item])}</em>)}{menu.tags.map(tag => <em key={tag}>{tag}</em>)}</span>
                 <small>позиций: {count}{minPrice(menu) ? ` · ${minPrice(menu)}` : ''}</small>
               </button>
               {isOpen && (
@@ -313,7 +317,7 @@ export function MenusApp({ initial, extras, configured }: { initial: MenuSet[]; 
                     <header className="menus-view-head">
                       <p>{menuKinds.find(entry => entry.id === menu.kind)?.label}</p>
                       <h2>{menu.name}</h2>
-                      {(menu.tags.length > 0 || kashrutLabel(menu.kashrut)) && <div className="menus-tags">{kashrutLabel(menu.kashrut) && <em className="menus-kashrut">{kashrutLabel(menu.kashrut)}</em>}{menu.tags.map(tag => <em key={tag}>{tag}</em>)}</div>}
+                      {(menu.tags.length > 0 || menu.kashrut.length > 0) && <div className="menus-tags">{menu.kashrut.map(item => <em className="menus-kashrut" key={item.type}>{kashrutText([item])}</em>)}{menu.tags.map(tag => <em key={tag}>{tag}</em>)}</div>}
                     </header>
                     {menu.prices.length > 0 && (
                       <section className="menus-prices" aria-label="Цены">

@@ -21,11 +21,15 @@ export type KashrutType = (typeof kashrutTypes)[number]['id']
 export type KashrutLevel = (typeof kashrutLevels)[number]['id']
 export type MenuKashrut = { type: KashrutType | ''; level: KashrutLevel | '' }
 
-export function kashrutLabel(kashrut: MenuKashrut) {
-  const type = kashrutTypes.find(entry => entry.id === kashrut.type)?.label
+export function kashrutLabel(entry: MenuKashrut) {
+  const type = kashrutTypes.find(item => item.id === entry.type)?.label
   if (!type) return ''
-  const level = kashrut.type === 'nonkosher' ? undefined : kashrutLevels.find(entry => entry.id === kashrut.level)?.label
+  const level = entry.type === 'nonkosher' ? undefined : kashrutLevels.find(item => item.id === entry.level)?.label
   return level ? `${type} · ${level.toLowerCase()}` : type
+}
+
+export function kashrutText(list: MenuKashrut[]) {
+  return list.map(kashrutLabel).filter(Boolean).join(' + ')
 }
 
 export type MenuPrice = { from: string; to: string; price: string; per: 'person' | 'total' }
@@ -35,7 +39,7 @@ export type MenuSet = {
   kind: MenuKind
   name: string
   tags: string[]
-  kashrut: MenuKashrut
+  kashrut: MenuKashrut[]
   dishes: string[]
   extra: string
   prices: MenuPrice[]

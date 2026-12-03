@@ -43,11 +43,17 @@ function prices(value: unknown): MenuPrice[] {
   return result
 }
 
-function kashrut(value: unknown): MenuKashrut {
-  const item = value && typeof value === 'object' ? (value as Record<string, unknown>) : {}
-  const type = kashrutTypes.find(entry => entry.id === item.type)?.id ?? ''
-  const level = type && type !== 'nonkosher' ? (kashrutLevels.find(entry => entry.id === item.level)?.id ?? '') : ''
-  return { type, level }
+function kashrutList(value: unknown): MenuKashrut[] {
+  const source = Array.isArray(value) ? value : value && typeof value === 'object' ? [value] : []
+  const result: MenuKashrut[] = []
+  for (const entry of source) {
+    const item = entry && typeof entry === 'object' ? (entry as Record<string, unknown>) : {}
+    const type = kashrutTypes.find(candidate => candidate.id === item.type)?.id
+    if (!type || result.some(existing => existing.type === type)) continue
+    const level = type !== 'nonkosher' ? (kashrutLevels.find(candidate => candidate.id === item.level)?.id ?? '') : ''
+    result.push({ type, level })
+  }
+  return result
 }
 
 function menu(value: unknown, id: string): MenuSet | null {
@@ -56,7 +62,7 @@ function menu(value: unknown, id: string): MenuSet | null {
   const kind = menuKinds.some(entry => entry.id === item.kind) ? (item.kind as MenuKind) : null
   const name = line(item.name, 90)
   if (!kind || !name) return null
-  return { id, kind, name, tags: list(item.tags, 12, 40), kashrut: kashrut(item.kashrut), dishes: list(item.dishes, 120, 120), extra: text(item.extra, 3000), prices: prices(item.prices), note: text(item.note, 3000), at: Number(item.at) || Date.now() }
+  return { id, kind, name, tags: list(item.tags, 12, 40), kashrut: kashrutList(item.kashrut), dishes: list(item.dishes, 120, 120), extra: text(item.extra, 3000), prices: prices(item.prices), note: text(item.note, 3000), at: Number(item.at) || Date.now() }
 }
 
 export async function listMenus(): Promise<MenuSet[]> {

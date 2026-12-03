@@ -364,3 +364,4 @@ html[lang=ru] .hero-stamp{font-size:9.5px;gap:6px}
 .ord-page .menus-order button,.ord-page .menus-move button{padding:4px 11px;font-size:16px;line-height:1.2}
 .menus-move{display:flex;gap:4px}
 .ord-page .menus-tags em.menus-kashrut{background:#f1e3c4;color:#5a4a26;font-weight:600}
+.menus-level{align-items:center}.menus-level b{font-size:13px;color:#5a4a26;min-width:72px}
