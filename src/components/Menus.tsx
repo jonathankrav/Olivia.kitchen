@@ -1,0 +1,206 @@
+import { useMemo, useState } from 'react'
+import { Link, useRouter } from '@tanstack/react-router'
+import { logoutOrders } from '@/lib/orders'
+import { deleteMenuSet, saveMenuSet } from '@/lib/menus'
+import { sections } from '@/lib/content'
+import type { CustomDish } from '@/lib/dishes-types'
+import { menuKinds, presetTags, type MenuKind, type MenuSet } from '@/lib/menus-types'
+
+type Call<T> = (options: { data: Record<string, unknown> }) => Promise<T>
+
+type Draft = { id: string; kind: MenuKind; name: string; tags: string[]; dishes: string[]; extra: string; note: string }
+
+function blank(kind: MenuKind): Draft {
+  return { id: '', kind, name: '', tags: [], dishes: [], extra: '', note: '' }
+}
+
+function Editor({ draft, categories, allTags, configured, onSaved, onCancel, onDeleted }: {
+  draft: Draft
+  categories: { title: string; items: string[] }[]
+  allTags: string[]
+  configured: boolean
+  onSaved: (menu: MenuSet) => void
+  onCancel: () => void
+  onDeleted: (id: string) => void
+}) {
+  const [value, setValue] = useState(draft)
+  const [search, setSearch] = useState('')
+  const [newTag, setNewTag] = useState('')
+  const [state, setState] = useState<'idle' | 'saving' | 'error'>('idle')
+  const query = search.trim().toLowerCase()
+  const tags = [...allTags, ...value.tags.filter(tag => !allTags.includes(tag))]
+
+  function toggle<K extends 'tags' | 'dishes'>(key: K, item: string) {
+    setValue(current => ({ ...current, [key]: current[key].includes(item) ? current[key].filter(entry => entry !== item) : [...current[key], item] }))
+  }
+
+  function addTag() {
+    const tag = newTag.replace(/\s+/g, ' ').trim().slice(0, 40)
+    if (!tag) return
+    setValue(current => (current.tags.some(entry => entry.toLowerCase() === tag.toLowerCase()) ? current : { ...current, tags: [...current.tags, tag] }))
+    setNewTag('')
+  }
+
+  async function save() {
+    if (!value.name.trim()) {
+      setState('error')
+      return
+    }
+    setState('saving')
+    const result = await (saveMenuSet as unknown as Call<{ menu: MenuSet | null }>)({ data: { menu: value } })
+    if (result.menu) onSaved(result.menu)
+    else setState('error')
+  }
+
+  async function remove() {
+    if (!value.id) return onCancel()
+    if (!window.confirm('Удалить этот вариант меню?')) return
+    const result = await (deleteMenuSet as unknown as Call<{ ok: boolean }>)({ data: { id: value.id } })
+    if (result.ok) onDeleted(value.id)
+    else setState('error')
+  }
+
+  return (
+    <div className="menus-editor">
+      <label>Название варианта
+        <input value={value.name} maxLength={90} placeholder="например, Лёгкий фуршет с рыбой" onChange={event => setValue({ ...value, name: event.target.value })} />
+      </label>
+      <div className="menus-field">
+        <span>Подходит для</span>
+        <div className="menus-chips">
+          {tags.map(tag => (
+            <button type="button" key={tag} className={value.tags.includes(tag) ? 'on' : ''} aria-pressed={value.tags.includes(tag)} onClick={() => toggle('tags', tag)}>{tag}</button>
+          ))}
+        </div>
+        <div className="menus-addtag">
+          <input value={newTag} maxLength={40} placeholder="Свой признак, например: Яхты" onChange={event => setNewTag(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); addTag() } }} />
+          <button type="button" className="ord-secondary" onClick={addTag}>Добавить</button>
+        </div>
+      </div>
+      <div className="menus-field">
+        <span>Блюда из меню сайта ({value.dishes.length})</span>
+        <input type="search" value={search} placeholder="Поиск блюда" onChange={event => setSearch(event.target.value)} />
+        <div className="menus-dishes">
+          {categories.map(category => {
+            const items = category.items.filter(item => !query || item.toLowerCase().includes(query))
+            if (items.length === 0) return null
+            return (
+              <fieldset key={category.title}>
+                <legend>{category.title}</legend>
+                {items.map(item => (
+                  <label key={item} className="menus-check">
+                    <input type="checkbox" checked={value.dishes.includes(item)} onChange={() => toggle('dishes', item)} />
+                    <span>{item}</span>
+                  </label>
+                ))}
+              </fieldset>
+            )
+          })}
+        </div>
+      </div>
+      <label>Свои позиции, которых нет в меню сайта (по одной в строке)
+        <textarea rows={4} value={value.extra} maxLength={3000} onChange={event => setValue({ ...value, extra: event.target.value })} />
+      </label>
+      <label>Заметка (цена, на сколько гостей, что учесть)
+        <textarea rows={3} value={value.note} maxLength={3000} onChange={event => setValue({ ...value, note: event.target.value })} />
+      </label>
+      {state === 'error' && <p className="ord-warning">{value.name.trim() ? 'Не удалось сохранить. Попробуйте ещё раз.' : 'Введите название варианта.'}</p>}
+      <div className="dish-actions">
+        <button type="button" className="ord-save" onClick={save} disabled={!configured || state === 'saving'}>{state === 'saving' ? 'Сохраняю…' : 'Сохранить'}</button>
+        <button type="button" className="ord-secondary" onClick={onCancel}>Закрыть</button>
+        {value.id && <button type="button" className="ord-delete" onClick={remove}>Удалить</button>}
+      </div>
+    </div>
+  )
+}
+
+export function MenusApp({ initial, extras, configured }: { initial: MenuSet[]; extras: CustomDish[]; configured: boolean }) {
+  const router = useRouter()
+  const [menus, setMenus] = useState(initial)
+  const [kind, setKind] = useState<MenuKind>('buffet')
+  const [filter, setFilter] = useState<string | null>(null)
+  const [open, setOpen] = useState<string | null>(null)
+  const categories = useMemo(() => sections.ru.menu.categories.map((category, index) => ({ title: category.title, items: [...category.items, ...extras.filter(dish => dish.category === index).map(dish => dish.ru)] })), [extras])
+  const allTags = useMemo(() => {
+    const used = menus.flatMap(menu => menu.tags)
+    return [...presetTags, ...used.filter((tag, index) => used.indexOf(tag) === index && !presetTags.includes(tag as (typeof presetTags)[number]))]
+  }, [menus])
+  const visible = menus.filter(menu => menu.kind === kind && (filter === null || menu.tags.includes(filter)))
+  const counts = Object.fromEntries(menuKinds.map(entry => [entry.id, menus.filter(menu => menu.kind === entry.id).length]))
+
+  function saved(menu: MenuSet) {
+    setMenus(list => (list.some(item => item.id === menu.id) ? list.map(item => (item.id === menu.id ? menu : item)) : [...list, menu]))
+    setOpen(menu.id)
+  }
+
+  async function leave() {
+    await (logoutOrders as unknown as Call<{ ok: boolean }>)({ data: {} })
+    await router.invalidate()
+  }
+
+  return (
+    <main className="ord-page menus-page" dir="ltr" lang="ru">
+      <header className="ord-top">
+        <h1>Готовые меню</h1>
+        <div className="ord-top-actions">
+          <Link to="/orders" className="ord-link">Заявки</Link>
+          <Link to="/dishes" className="ord-link">Меню и рецепты</Link>
+          <button type="button" className="ord-secondary" onClick={leave}>Выйти</button>
+        </div>
+      </header>
+      {!configured && <p className="ord-warning">Хранилище ещё не подключено в Vercel, поэтому меню не сохраняются.</p>}
+      <p className="ord-state dish-intro">Здесь мы собираем готовые варианты меню. Выберите тип, нажмите «Новый вариант», отметьте блюда и для каких мест он подходит.</p>
+      <div className="menus-tabs" role="tablist">
+        {menuKinds.map(entry => (
+          <button type="button" role="tab" key={entry.id} aria-selected={kind === entry.id} className={kind === entry.id ? 'on' : ''} onClick={() => { setKind(entry.id); setOpen(null) }}>
+            {entry.label} <small>{counts[entry.id]}</small>
+          </button>
+        ))}
+      </div>
+      <div className="menus-chips menus-filter" aria-label="Фильтр по признаку">
+        <button type="button" className={filter === null ? 'on' : ''} onClick={() => setFilter(null)}>Все</button>
+        {allTags.map(tag => <button type="button" key={tag} className={filter === tag ? 'on' : ''} onClick={() => setFilter(filter === tag ? null : tag)}>{tag}</button>)}
+      </div>
+      <div className="dish-actions">
+        <button type="button" className="ord-save" disabled={!configured} onClick={() => setOpen('new')}>Новый вариант</button>
+      </div>
+      {open === 'new' && (
+        <div className="menus-card open">
+          <Editor key="new" draft={blank(kind)} categories={categories} allTags={allTags} configured={configured} onSaved={saved} onCancel={() => setOpen(null)} onDeleted={() => setOpen(null)} />
+        </div>
+      )}
+      {visible.length === 0 && open !== 'new' && <p className="ord-empty">{menus.some(menu => menu.kind === kind) ? 'Нет вариантов с таким признаком.' : 'Пока нет ни одного варианта.'}</p>}
+      <ul className="menus-list">
+        {visible.map(menu => {
+          const isOpen = open === menu.id
+          const count = menu.dishes.length + menu.extra.split('\n').filter(entry => entry.trim()).length
+          return (
+            <li key={menu.id} className={`menus-card${isOpen ? ' open' : ''}`}>
+              <button type="button" className="menus-summary" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : menu.id)}>
+                <span className="menus-name">{menu.name}</span>
+                <span className="menus-tags">{menu.tags.map(tag => <em key={tag}>{tag}</em>)}</span>
+                <small>позиций: {count}</small>
+              </button>
+              {isOpen && (
+                <>
+                  <div className="menus-view">
+                    {categories.map(category => {
+                      const items = category.items.filter(item => menu.dishes.includes(item))
+                      return items.length === 0 ? null : <div key={category.title}><h3>{category.title}</h3><ul>{items.map(item => <li key={item}>{item}</li>)}</ul></div>
+                    })}
+                    {menu.dishes.filter(item => !categories.some(category => category.items.includes(item))).length > 0 && (
+                      <div><h3>Убрано из меню сайта</h3><ul>{menu.dishes.filter(item => !categories.some(category => category.items.includes(item))).map(item => <li key={item}>{item}</li>)}</ul></div>
+                    )}
+                    {menu.extra && <div><h3>Свои позиции</h3><ul>{menu.extra.split('\n').filter(entry => entry.trim()).map((entry, index) => <li key={index}>{entry}</li>)}</ul></div>}
+                    {menu.note && <p className="menus-note">{menu.note}</p>}
+                  </div>
+                  <Editor key={menu.at} draft={{ id: menu.id, kind: menu.kind, name: menu.name, tags: menu.tags, dishes: menu.dishes, extra: menu.extra, note: menu.note }} categories={categories} allTags={allTags} configured={configured} onSaved={saved} onCancel={() => setOpen(null)} onDeleted={id => { setMenus(list => list.filter(item => item.id !== id)); setOpen(null) }} />
+                </>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </main>
+  )
+}
