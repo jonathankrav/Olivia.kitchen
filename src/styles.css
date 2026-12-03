@@ -332,7 +332,7 @@ html[lang=ru] .hero-stamp{font-size:9.5px;gap:6px}
 .menus-price-sum{text-align:end}
 .menus-price-sum b{font-size:18px;color:#354737}
 .menus-prices small{grid-column:1/-1;color:#6d7a5e}
-.menus-courses{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:0 0 14px}
+.menus-courses{margin:0 0 14px}.menus-courses ul{columns:2 240px;column-gap:28px}.menus-courses li{break-inside:avoid}
 .menus-courses ul{list-style:none;margin:0;padding:0}
 .menus-courses li{padding:5px 0;border-bottom:1px dotted #d8dccc}
 .menus-notes{background:#fbf6e6;border-radius:8px;padding:10px 12px;margin:0 0 12px}

@@ -31,6 +31,17 @@ function totalLabel(price: MenuPrice) {
   return ''
 }
 
+function allDishes(menu: { dishes: string[]; extra: string }) {
+  const own = menu.extra.split('\n').map(entry => entry.replace(/\s+/g, ' ').trim()).filter(Boolean)
+  return [...menu.dishes, ...own.filter(entry => !menu.dishes.includes(entry))]
+}
+
+function orderedDishes(menu: { dishes: string[]; extra: string }, categories: { items: string[] }[]) {
+  const all = allDishes(menu)
+  const known = categories.flatMap(category => category.items).filter(item => all.includes(item))
+  return [...known, ...all.filter(item => !known.includes(item))]
+}
+
 function blank(kind: MenuKind): Draft {
   return { id: '', kind, name: '', tags: [], dishes: [], extra: '', prices: [], note: '' }
 }
@@ -44,15 +55,26 @@ function Editor({ draft, categories, allTags, configured, onSaved, onCancel, onD
   onCancel: () => void
   onDeleted: (id: string) => void
 }) {
-  const [value, setValue] = useState(draft)
+  const [value, setValue] = useState<Draft>({ ...draft, dishes: allDishes(draft), extra: '' })
   const [search, setSearch] = useState('')
   const [newTag, setNewTag] = useState('')
+  const [newDish, setNewDish] = useState('')
   const [state, setState] = useState<'idle' | 'saving' | 'error'>('idle')
   const query = search.trim().toLowerCase()
   const tags = [...allTags, ...value.tags.filter(tag => !allTags.includes(tag))]
 
   function toggle<K extends 'tags' | 'dishes'>(key: K, item: string) {
     setValue(current => ({ ...current, [key]: current[key].includes(item) ? current[key].filter(entry => entry !== item) : [...current[key], item] }))
+  }
+
+  const known = new Set(categories.flatMap(category => category.items))
+  const own = value.dishes.filter(item => !known.has(item))
+
+  function addDish() {
+    const dish = newDish.replace(/\s+/g, ' ').trim().slice(0, 120)
+    if (!dish) return
+    setValue(current => (current.dishes.some(entry => entry.toLowerCase() === dish.toLowerCase()) ? current : { ...current, dishes: [...current.dishes, dish] }))
+    setNewDish('')
   }
 
   function addTag() {
@@ -99,7 +121,7 @@ function Editor({ draft, categories, allTags, configured, onSaved, onCancel, onD
         </div>
       </div>
       <div className="menus-field">
-        <span>Блюда из меню сайта ({value.dishes.length})</span>
+        <span>Блюда ({value.dishes.length})</span>
         <input type="search" value={search} placeholder="Поиск блюда" onChange={event => setSearch(event.target.value)} />
         <div className="menus-dishes">
           {categories.map(category => {
@@ -117,11 +139,23 @@ function Editor({ draft, categories, allTags, configured, onSaved, onCancel, onD
               </fieldset>
             )
           })}
+          {own.length > 0 && (
+            <fieldset>
+              <legend>Свои позиции</legend>
+              {own.map(item => (
+                <label key={item} className="menus-check">
+                  <input type="checkbox" checked onChange={() => toggle('dishes', item)} />
+                  <span>{item}</span>
+                </label>
+              ))}
+            </fieldset>
+          )}
+        </div>
+        <div className="menus-addtag">
+          <input value={newDish} maxLength={120} placeholder="Добавить своё блюдо, которого нет в списке" onChange={event => setNewDish(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); addDish() } }} />
+          <button type="button" className="ord-secondary" onClick={addDish}>Добавить</button>
         </div>
       </div>
-      <label>Свои позиции, которых нет в меню сайта (по одной в строке)
-        <textarea rows={4} value={value.extra} maxLength={3000} onChange={event => setValue({ ...value, extra: event.target.value })} />
-      </label>
       <div className="menus-field">
         <span>Цена в зависимости от числа гостей</span>
         {value.prices.map((price, index) => {
@@ -225,7 +259,7 @@ export function MenusApp({ initial, extras, configured }: { initial: MenuSet[]; 
       <ul className="menus-list">
         {visible.map(menu => {
           const isOpen = open === menu.id
-          const count = menu.dishes.length + menu.extra.split('\n').filter(entry => entry.trim()).length
+          const count = allDishes(menu).length
           return (
             <li key={menu.id} className={`menus-card${isOpen ? ' open' : ''}`}>
               <button type="button" className="menus-summary" aria-expanded={isOpen} onClick={() => { setOpen(isOpen ? null : menu.id); setEditing(null) }}>
@@ -256,14 +290,8 @@ export function MenusApp({ initial, extras, configured }: { initial: MenuSet[]; 
                       </section>
                     )}
                     <section className="menus-courses">
-                      {categories.map(category => {
-                        const items = category.items.filter(item => menu.dishes.includes(item))
-                        return items.length === 0 ? null : <div key={category.title}><h3>{category.title}</h3><ul>{items.map(item => <li key={item}>{item}</li>)}</ul></div>
-                      })}
-                      {menu.dishes.filter(item => !categories.some(category => category.items.includes(item))).length > 0 && (
-                        <div><h3>Убрано из меню сайта</h3><ul>{menu.dishes.filter(item => !categories.some(category => category.items.includes(item))).map(item => <li key={item}>{item}</li>)}</ul></div>
-                      )}
-                      {menu.extra && <div><h3>Дополнительно</h3><ul>{menu.extra.split('\n').filter(entry => entry.trim()).map((entry, index) => <li key={index}>{entry}</li>)}</ul></div>}
+                      <h3>Меню</h3>
+                      <ul>{orderedDishes(menu, categories).map(item => <li key={item}>{item}</li>)}</ul>
                     </section>
                     {menu.note && <section className="menus-notes"><h3>Примечание</h3><p>{menu.note}</p></section>}
                     {editing !== menu.id && (
