@@ -17,5 +17,5 @@ export const Route = createFileRoute('/menus')({
 
 function MenusPage() {
   const state = Route.useLoaderData()
-  return state.authed ? <MenusApp initial={state.menus} extras={state.extras} configured={state.configured} /> : <OrdersLogin title="Готовые меню" />
+  return state.authed ? <MenusApp initial={state.menus} extras={state.extras} translations={state.translations} configured={state.configured} /> : <OrdersLogin title="Готовые меню" />
 }

@@ -52,9 +52,11 @@ export type MenuSet = {
   at: number
 }
 
+export type Translation = { en: string; he: string; auto: boolean }
+
 export type MenusState =
   | { authed: false }
-  | { authed: true; configured: boolean; menus: MenuSet[]; extras: CustomDish[] }
+  | { authed: true; configured: boolean; menus: MenuSet[]; extras: CustomDish[]; translations: Record<string, Translation> }
 
 export type PublicVariant = {
   id: string

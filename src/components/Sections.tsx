@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { ArrowRight, ArrowUpRight, Volume2 } from 'lucide-react'
 import { sections, videoClips, type Language } from '@/lib/content'
 import type { CustomDish } from '@/lib/dishes-types'
-import { kashrutLevels, kashrutTypes, type MenuKashrut, type PublicVariant } from '@/lib/menus-types'
+import { kashrutLevels, kashrutTypes, type MenuKashrut, type PublicVariant, type Translation } from '@/lib/menus-types'
 
 export function ServicesSection({ language, contactHref = '#contact' }: { language: Language; contactHref?: string }) {
   const { services } = sections[language]
@@ -116,7 +116,7 @@ const variantText: Record<Language, {
   },
 }
 
-export function MenuVariantsSection({ language, variants, extras = [] }: { language: Language; variants: PublicVariant[]; extras?: CustomDish[] }) {
+export function MenuVariantsSection({ language, variants, extras = [], translations = {} }: { language: Language; variants: PublicVariant[]; extras?: CustomDish[]; translations?: Record<string, Translation> }) {
   const t = variantText[language]
   const [kind, setKind] = useState<'buffet' | 'full' | null>(null)
   const [venue, setVenue] = useState<string | null>(null)
@@ -125,6 +125,8 @@ export function MenuVariantsSection({ language, variants, extras = [] }: { langu
   const dishNames = new Map<string, string>()
   sections.ru.menu.categories.forEach((category, index) => category.items.forEach((item, position) => dishNames.set(item, sections[language].menu.categories[index]?.items[position] ?? item)))
   extras.forEach(dish => dishNames.set(dish.ru, dish[language] || dish.ru))
+  const word = (term: string) => dishNames.get(term) ?? (language === 'ru' ? term : translations[term]?.[language]) ?? term
+  const tagWord = (term: string) => t.venues[term] ?? (language === 'ru' ? term : translations[term]?.[language]) ?? term
   const kinds = (['buffet', 'full'] as const).filter(id => variants.some(variant => variant.kind === id))
   const activeKind = kind && kinds.includes(kind) ? kind : kinds[0]
   const ofKind = variants.filter(variant => variant.kind === activeKind)
@@ -141,7 +143,7 @@ export function MenuVariantsSection({ language, variants, extras = [] }: { langu
       {kinds.length > 1 && <div className="menu-tabs" role="group" aria-label={t.label}>{kinds.map(id => <button key={id} type="button" aria-pressed={activeKind === id} className={activeKind === id ? 'active' : ''} onClick={() => { setKind(id); setVenue(null); setKashrut(null) }}>{t.kinds[id]}</button>)}</div>}
       {(venues.length > 1 || types.length > 1) && (
         <div className="mv-filters">
-          {venues.length > 1 && <div className="mv-chips"><button type="button" aria-pressed={venue === null} onClick={() => setVenue(null)}>{t.all}</button>{venues.map(item => <button key={item} type="button" aria-pressed={venue === item} onClick={() => setVenue(venue === item ? null : item)}>{t.venues[item] ?? item}</button>)}</div>}
+          {venues.length > 1 && <div className="mv-chips"><button type="button" aria-pressed={venue === null} onClick={() => setVenue(null)}>{t.all}</button>{venues.map(item => <button key={item} type="button" aria-pressed={venue === item} onClick={() => setVenue(venue === item ? null : item)}>{tagWord(item)}</button>)}</div>}
           {types.length > 1 && <div className="mv-chips"><button type="button" aria-pressed={kashrut === null} onClick={() => setKashrut(null)}>{t.anyKashrut}</button>{types.map(item => <button key={item.id} type="button" aria-pressed={kashrut === item.id} onClick={() => setKashrut(kashrut === item.id ? null : item.id)}>{t.types[item.id]}</button>)}</div>}
         </div>
       )}
@@ -150,10 +152,10 @@ export function MenuVariantsSection({ language, variants, extras = [] }: { langu
           <details className="mv-card" key={variant.id}>
             <summary>
               <span className="mv-name">{variant.name[language]}</span>
-              <span className="mv-tags">{variant.kashrut.map(entry => <em className="mv-kashrut" key={entry.type}>{kashrutLine(entry)}</em>)}{variant.tags.map(tag => <em key={tag}>{t.venues[tag] ?? tag}</em>)}</span>
+              <span className="mv-tags">{variant.kashrut.map(entry => <em className="mv-kashrut" key={entry.type}>{kashrutLine(entry)}</em>)}{variant.tags.map(tag => <em key={tag}>{tagWord(tag)}</em>)}</span>
               <span className="mv-meta">{variant.dishes.length} {t.dishes}{variant.fromPrice !== null ? ` · ${t.price(String(variant.fromPrice))}` : ''}</span>
             </summary>
-            <ul className="mv-dishes">{variant.dishes.map(dish => <li key={dish}>{dishNames.get(dish) ?? dish}</li>)}</ul>
+            <ul className="mv-dishes">{variant.dishes.map(dish => <li key={dish}>{word(dish)}</li>)}</ul>
             {variant.fromPrice !== null && <p className="mv-note">{t.note}</p>}
             <a className="button mv-request" href="#contact">{t.request}<ArrowUpRight size={15} /></a>
           </details>

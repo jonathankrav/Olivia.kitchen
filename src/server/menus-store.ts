@@ -1,8 +1,46 @@
 import { command } from '@/server/orders-store'
 import { translateFromRussian } from '@/server/translate'
-import { kashrutLevels, kashrutTypes, menuKinds, type MenuKashrut, type MenuKind, type MenuPrice, type MenuSet, type PublicVariant } from '@/lib/menus-types'
+import { sections } from '@/lib/content'
+import { kashrutLevels, kashrutTypes, menuKinds, type MenuKashrut, type MenuKind, type MenuPrice, type MenuSet, type PublicVariant, type Translation, presetTags } from '@/lib/menus-types'
 
 const hashKey = 'menu_sets'
+const trKey = 'menu_tr'
+const builtInDishes = new Set(sections.ru.menu.categories.flatMap(category => [...category.items]))
+const presets = new Set<string>(presetTags)
+
+export async function listTranslations(): Promise<Record<string, Translation>> {
+  const raw = (await command(['HGETALL', trKey])) as string[] | null
+  const result: Record<string, Translation> = {}
+  if (!Array.isArray(raw)) return result
+  for (let index = 0; index + 1 < raw.length; index += 2) {
+    try {
+      const item = JSON.parse(raw[index + 1]) as Record<string, unknown>
+      result[raw[index]] = { en: line(item.en, 90), he: line(item.he, 90), auto: item.auto === true }
+    } catch {}
+  }
+  return result
+}
+
+export async function saveTranslation(ru: unknown, value: unknown): Promise<Translation | null> {
+  const key = line(ru, 120)
+  const item = value && typeof value === 'object' ? (value as Record<string, unknown>) : {}
+  if (!key) return null
+  const clean: Translation = { en: line(item.en, 90), he: line(item.he, 90), auto: false }
+  await command(['HSET', trKey, key, JSON.stringify(clean)])
+  return clean
+}
+
+async function ensureTranslations(menuSet: MenuSet) {
+  const terms = [...menuSet.dishes.filter(dish => !builtInDishes.has(dish)), ...menuSet.tags.filter(tag => !presets.has(tag))]
+  if (terms.length === 0) return
+  const known = await listTranslations()
+  const missing = terms.filter((term, index) => terms.indexOf(term) === index && (!known[term] || (known[term].auto && (!known[term].en || !known[term].he)))).slice(0, 40)
+  await Promise.all(missing.map(async term => {
+    const en = await translateFromRussian(term, 'en')
+    const he = await translateFromRussian(term, 'he')
+    if (en || he) await command(['HSET', trKey, term, JSON.stringify({ en, he, auto: true })])
+  }))
+}
 
 function line(value: unknown, limit: number) {
   return typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, limit) : ''
@@ -110,7 +148,13 @@ export async function saveMenu(value: unknown): Promise<MenuSet | null> {
     }
   }
   await command(['HSET', hashKey, id, JSON.stringify(clean)])
+  await ensureTranslations({ ...clean, dishes: allOwn(clean) }).catch(() => {})
   return clean
+}
+
+function allOwn(menuSet: MenuSet) {
+  const own = menuSet.extra.split('\n').map(entry => entry.replace(/\s+/g, ' ').trim()).filter(Boolean)
+  return [...menuSet.dishes, ...own.filter(entry => !menuSet.dishes.includes(entry))]
 }
 
 export async function deleteMenu(id: unknown): Promise<boolean> {

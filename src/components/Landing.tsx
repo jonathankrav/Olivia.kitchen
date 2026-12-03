@@ -177,7 +177,7 @@ export function Landing({ language, data }: { language: Language; data?: SiteMen
 
         <MenuSection language={language} extras={extras} />
 
-        <MenuVariantsSection language={language} variants={data?.variants ?? []} extras={extras} />
+        <MenuVariantsSection language={language} variants={data?.variants ?? []} extras={extras} translations={data?.translations ?? {}} />
 
         <KashrutSection language={language} />
 

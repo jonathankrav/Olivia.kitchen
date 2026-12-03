@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
 import { getCookie } from '@tanstack/react-start/server'
-import type { MenuSet, MenusState } from '@/lib/menus-types'
+import type { MenuSet, MenusState, Translation } from '@/lib/menus-types'
 
 type Input = { data?: Record<string, unknown> }
 
@@ -12,13 +12,13 @@ async function authorised() {
 export const getMenus = createServerFn({ method: 'GET' }).handler(async (): Promise<MenusState> => {
   if (!(await authorised())) return { authed: false }
   const orders = await import('@/server/orders-store')
-  if (!orders.storeConfigured()) return { authed: true, configured: false, menus: [], extras: [] }
+  if (!orders.storeConfigured()) return { authed: true, configured: false, menus: [], extras: [], translations: {} }
   try {
     const store = await import('@/server/menus-store')
     const extras = await import('@/server/menu-extras-store')
-    return { authed: true, configured: true, menus: await store.listMenus(), extras: await extras.listExtras() }
+    return { authed: true, configured: true, menus: await store.listMenus(), extras: await extras.listExtras(), translations: await store.listTranslations() }
   } catch {
-    return { authed: true, configured: false, menus: [], extras: [] }
+    return { authed: true, configured: false, menus: [], extras: [], translations: {} }
   }
 })
 
@@ -39,5 +39,15 @@ export const deleteMenuSet = createServerFn({ method: 'POST' }).handler(async (c
     return { ok: await (await import('@/server/menus-store')).deleteMenu(input?.id) }
   } catch {
     return { ok: false }
+  }
+})
+
+export const saveTranslationFn = createServerFn({ method: 'POST' }).handler(async (context): Promise<{ translation: Translation | null }> => {
+  if (!(await authorised())) return { translation: null }
+  const input = (context as unknown as Input).data
+  try {
+    return { translation: await (await import('@/server/menus-store')).saveTranslation(input?.ru, input) }
+  } catch {
+    return { translation: null }
   }
 })

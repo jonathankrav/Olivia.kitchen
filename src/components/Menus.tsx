@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
 import { Link, useRouter } from '@tanstack/react-router'
 import { logoutOrders } from '@/lib/orders'
-import { deleteMenuSet, saveMenuSet } from '@/lib/menus'
+import { deleteMenuSet, saveMenuSet, saveTranslationFn } from '@/lib/menus'
 import { sections } from '@/lib/content'
 import type { CustomDish } from '@/lib/dishes-types'
-import { kashrutText, kashrutLevels, kashrutTypes, menuKinds, presetTags, type MenuKashrut, type MenuKind, type MenuPrice, type MenuSet } from '@/lib/menus-types'
+import { kashrutText, kashrutLevels, kashrutTypes, menuKinds, presetTags, type MenuKashrut, type MenuKind, type MenuPrice, type MenuSet, type Translation } from '@/lib/menus-types'
 
 type Call<T> = (options: { data: Record<string, unknown> }) => Promise<T>
 
@@ -249,7 +249,28 @@ function minPrice(menu: MenuSet) {
   return ''
 }
 
-export function MenusApp({ initial, extras, configured }: { initial: MenuSet[]; extras: CustomDish[]; configured: boolean }) {
+function TranslationRow({ term, initial }: { term: string; initial: Translation }) {
+  const [value, setValue] = useState(initial)
+  const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
+
+  async function save(next: Translation) {
+    setState('saving')
+    const result = await (saveTranslationFn as unknown as Call<{ translation: Translation | null }>)({ data: { ru: term, en: next.en, he: next.he } })
+    setState(result.translation ? 'saved' : 'error')
+    if (result.translation) setValue(result.translation)
+  }
+
+  return (
+    <li className="menus-tr-row">
+      <b>{term}{value.auto ? <small> · авто</small> : null}</b>
+      <input dir="ltr" aria-label={`${term}: по-английски`} placeholder="English" value={value.en} maxLength={90} onChange={event => setValue({ ...value, en: event.target.value, auto: false })} onBlur={() => save(value)} />
+      <input dir="rtl" aria-label={`${term}: на иврите`} placeholder="עברית" value={value.he} maxLength={90} onChange={event => setValue({ ...value, he: event.target.value, auto: false })} onBlur={() => save(value)} />
+      <small className="menus-hint">{state === 'saving' ? 'сохраняю…' : state === 'saved' ? 'сохранено' : state === 'error' ? 'не сохранилось' : ''}</small>
+    </li>
+  )
+}
+
+export function MenusApp({ initial, extras, translations, configured }: { initial: MenuSet[]; extras: CustomDish[]; translations: Record<string, Translation>; configured: boolean }) {
   const router = useRouter()
   const [menus, setMenus] = useState(initial)
   const [kind, setKind] = useState<MenuKind>('buffet')
@@ -365,6 +386,13 @@ export function MenusApp({ initial, extras, configured }: { initial: MenuSet[]; 
           )
         })}
       </ul>
+      {Object.keys(translations).length > 0 && (
+        <details className="menus-tr">
+          <summary>Переводы блюд и признаков для сайта ({Object.keys(translations).length})</summary>
+          <p className="menus-hint">Переведено автоматически. Поправьте поле, и оно сохранится само, когда вы из него выйдете.</p>
+          <ul>{Object.entries(translations).map(([term, translation]) => <TranslationRow key={term} term={term} initial={translation} />)}</ul>
+        </details>
+      )}
     </main>
   )
 }
