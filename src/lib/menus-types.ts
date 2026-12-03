@@ -19,13 +19,13 @@ export const kashrutLevels = [
 ] as const
 export type KashrutType = (typeof kashrutTypes)[number]['id']
 export type KashrutLevel = (typeof kashrutLevels)[number]['id']
-export type MenuKashrut = { type: KashrutType | ''; level: KashrutLevel | '' }
+export type MenuKashrut = { type: KashrutType; levels: KashrutLevel[] }
 
 export function kashrutLabel(entry: MenuKashrut) {
   const type = kashrutTypes.find(item => item.id === entry.type)?.label
   if (!type) return ''
-  const level = entry.type === 'nonkosher' ? undefined : kashrutLevels.find(item => item.id === entry.level)?.label
-  return level ? `${type} · ${level.toLowerCase()}` : type
+  const levels = entry.type === 'nonkosher' ? [] : kashrutLevels.filter(item => entry.levels.includes(item.id)).map(item => item.label.toLowerCase())
+  return levels.length > 0 ? `${type} · ${levels.join(' и ')}` : type
 }
 
 export function kashrutText(list: MenuKashrut[]) {

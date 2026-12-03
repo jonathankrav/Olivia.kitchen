@@ -116,7 +116,7 @@ function Editor({ draft, categories, allTags, configured, onSaved, onCancel, onD
           {kashrutTypes.map(entry => {
             const on = value.kashrut.some(item => item.type === entry.id)
             return (
-              <button type="button" key={entry.id} className={on ? 'on' : ''} aria-pressed={on} onClick={() => setValue(current => ({ ...current, kashrut: on ? current.kashrut.filter(item => item.type !== entry.id) : [...current.kashrut, { type: entry.id, level: '' }] }))}>{entry.label}</button>
+              <button type="button" key={entry.id} className={on ? 'on' : ''} aria-pressed={on} onClick={() => setValue(current => ({ ...current, kashrut: on ? current.kashrut.filter(item => item.type !== entry.id) : [...current.kashrut, { type: entry.id, levels: [] }] }))}>{entry.label}</button>
             )
           })}
         </div>
@@ -124,7 +124,7 @@ function Editor({ draft, categories, allTags, configured, onSaved, onCancel, onD
           <div className="menus-chips menus-level" key={item.type}>
             <b>{kashrutTypes.find(entry => entry.id === item.type)?.label}:</b>
             {kashrutLevels.map(entry => (
-              <button type="button" key={entry.id} className={item.level === entry.id ? 'on' : ''} aria-pressed={item.level === entry.id} onClick={() => setValue(current => ({ ...current, kashrut: current.kashrut.map(row => (row.type === item.type ? { ...row, level: row.level === entry.id ? '' : entry.id } : row)) }))}>{entry.label}</button>
+              <button type="button" key={entry.id} className={item.levels.includes(entry.id) ? 'on' : ''} aria-pressed={item.levels.includes(entry.id)} onClick={() => setValue(current => ({ ...current, kashrut: current.kashrut.map(row => (row.type === item.type ? { ...row, levels: row.levels.includes(entry.id) ? row.levels.filter(level => level !== entry.id) : [...row.levels, entry.id] } : row)) }))}>{entry.label}</button>
             ))}
           </div>
         ))}

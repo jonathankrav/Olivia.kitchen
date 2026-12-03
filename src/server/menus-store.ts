@@ -50,8 +50,9 @@ function kashrutList(value: unknown): MenuKashrut[] {
     const item = entry && typeof entry === 'object' ? (entry as Record<string, unknown>) : {}
     const type = kashrutTypes.find(candidate => candidate.id === item.type)?.id
     if (!type || result.some(existing => existing.type === type)) continue
-    const level = type !== 'nonkosher' ? (kashrutLevels.find(candidate => candidate.id === item.level)?.id ?? '') : ''
-    result.push({ type, level })
+    const given = Array.isArray(item.levels) ? item.levels : [item.level]
+    const levels = type !== 'nonkosher' ? kashrutLevels.filter(candidate => given.includes(candidate.id)).map(candidate => candidate.id) : []
+    result.push({ type, levels })
   }
   return result
 }
