@@ -313,11 +313,11 @@ html[lang=ru] .hero-stamp{font-size:9.5px;gap:6px}
 .menus-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
 .menus-card{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .menus-card.open{border-color:#75835c}
-.menus-summary{display:grid;gap:4px;width:100%;text-align:start;padding:12px 14px;background:none;border:0;cursor:pointer;color:#25301f}
+.ord-page .menus-summary{display:grid;gap:4px;width:100%;text-align:start;padding:12px 14px;background:none;border:0;border-radius:0;cursor:pointer;color:#25301f;font-size:15px}
 .menus-name{font-weight:600;font-size:16px}
 .menus-tags{display:flex;flex-wrap:wrap;gap:5px}
-.menus-tags em{font-style:normal;font-size:12px;background:#dfe8d3;border-radius:999px;padding:2px 9px}
-.menus-summary small{color:#6d7a5e}
+.ord-page .menus-tags em{color:#25301f;font-style:normal;font-size:12px;background:#dfe8d3;border-radius:999px;padding:2px 9px}
+.ord-page .menus-summary small{color:#5d6a4f;font-size:13px}
 .menus-view{padding:18px 18px 14px;border-top:1px solid var(--line);background:linear-gradient(#fffefb,#faf6ea)}
 .menus-view-head{text-align:center;margin:0 0 16px}
 .menus-view-head p{margin:0 0 4px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#75835c;font-weight:600}
