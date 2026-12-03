@@ -338,12 +338,12 @@ html[lang=ru] .hero-stamp{font-size:9.5px;gap:6px}
 .menus-notes{background:#fbf6e6;border-radius:8px;padding:10px 12px;margin:0 0 12px}
 .menus-notes h3{color:#8a6a3c}
 .menus-notes p{margin:0;white-space:pre-wrap;color:#5a4a26}
-.menus-price-row{display:grid;grid-template-columns:70px 14px 70px 1fr 130px 40px;gap:6px;align-items:center}
+.menus-price-row{display:grid;grid-template-columns:70px 14px 70px 1fr 130px auto 40px;gap:6px;align-items:center}
 .menus-price-row span{text-align:center}
 .menus-price-row select{font:inherit;padding:10px 6px;border:1px solid #cfd6c3;border-radius:8px;background:#fffefb}
 .menus-price-row .ord-delete{padding:8px 0}
 .menus-hint{color:#6d7a5e;font-weight:400}
-@media(max-width:560px){.menus-price-row{grid-template-columns:1fr 14px 1fr 40px}.menus-price-row input[inputmode=decimal],.menus-price-row select{grid-column:1/4}}
+@media(max-width:560px){.menus-price-row{grid-template-columns:1fr 14px 1fr 40px}.menus-price-row input[inputmode=decimal],.menus-price-row select{grid-column:1/4}.menus-price-row .menus-move{grid-column:1/4}}
 .menus-editor{display:grid;gap:14px;padding:14px;border-top:1px solid var(--line)}
 .menus-editor label,.menus-field>span{display:grid;gap:5px;font-size:14px;font-weight:600}
 .menus-editor input:not([type=checkbox]),.menus-editor textarea{font:inherit;font-weight:400;padding:10px 12px;border:1px solid #cfd6c3;border-radius:8px;width:100%;background:#fffefb}
@@ -354,3 +354,12 @@ html[lang=ru] .hero-stamp{font-size:9.5px;gap:6px}
 .menus-dishes legend{font-weight:700;font-size:13px;color:#354737;padding:10px 0 4px}
 .menus-editor .menus-check{display:flex;align-items:center;gap:8px;font-weight:400;padding:4px 0}
 .menus-check input{width:18px;height:18px;flex:none}
+.menus-order{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#faf8f0}
+.menus-order>span{display:block;font-size:13px;font-weight:600;margin:0 0 6px}
+.menus-order ol{margin:0;padding:0;list-style:none;counter-reset:mo}
+.menus-order li{display:flex;align-items:center;gap:6px;padding:4px 0;counter-increment:mo}
+.menus-order li+li{border-top:1px dotted #d8dccc}
+.menus-order li:before{content:counter(mo) '.';width:24px;color:#6d7a5e;font-size:13px}
+.menus-order em{font-style:normal;flex:1;min-width:0;overflow-wrap:anywhere}
+.ord-page .menus-order button,.ord-page .menus-move button{padding:4px 11px;font-size:16px;line-height:1.2}
+.menus-move{display:flex;gap:4px}

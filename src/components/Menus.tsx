@@ -31,15 +31,17 @@ function totalLabel(price: MenuPrice) {
   return ''
 }
 
+function moved<T>(list: T[], index: number, step: -1 | 1): T[] {
+  const target = index + step
+  if (target < 0 || target >= list.length) return list
+  const copy = [...list]
+  ;[copy[index], copy[target]] = [copy[target], copy[index]]
+  return copy
+}
+
 function allDishes(menu: { dishes: string[]; extra: string }) {
   const own = menu.extra.split('\n').map(entry => entry.replace(/\s+/g, ' ').trim()).filter(Boolean)
   return [...menu.dishes, ...own.filter(entry => !menu.dishes.includes(entry))]
-}
-
-function orderedDishes(menu: { dishes: string[]; extra: string }, categories: { items: string[] }[]) {
-  const all = allDishes(menu)
-  const known = categories.flatMap(category => category.items).filter(item => all.includes(item))
-  return [...known, ...all.filter(item => !known.includes(item))]
 }
 
 function blank(kind: MenuKind): Draft {
@@ -155,6 +157,20 @@ function Editor({ draft, categories, allTags, configured, onSaved, onCancel, onD
           <input value={newDish} maxLength={120} placeholder="Добавить своё блюдо, которого нет в списке" onChange={event => setNewDish(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); addDish() } }} />
           <button type="button" className="ord-secondary" onClick={addDish}>Добавить</button>
         </div>
+        {value.dishes.length > 1 && (
+          <div className="menus-order">
+            <span>Порядок в меню</span>
+            <ol>
+              {value.dishes.map((item, index) => (
+                <li key={item}>
+                  <em>{item}</em>
+                  <button type="button" className="ord-secondary" aria-label="Выше" disabled={index === 0} onClick={() => setValue(current => ({ ...current, dishes: moved(current.dishes, index, -1) }))}>↑</button>
+                  <button type="button" className="ord-secondary" aria-label="Ниже" disabled={index === value.dishes.length - 1} onClick={() => setValue(current => ({ ...current, dishes: moved(current.dishes, index, 1) }))}>↓</button>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
       </div>
       <div className="menus-field">
         <span>Цена в зависимости от числа гостей</span>
@@ -170,6 +186,10 @@ function Editor({ draft, categories, allTags, configured, onSaved, onCancel, onD
                 <option value="person">за человека</option>
                 <option value="total">за всё меню</option>
               </select>
+              <span className="menus-move">
+                <button type="button" className="ord-secondary" aria-label="Выше" disabled={index === 0} onClick={() => setValue(current => ({ ...current, prices: moved(current.prices, index, -1) }))}>↑</button>
+                <button type="button" className="ord-secondary" aria-label="Ниже" disabled={index === value.prices.length - 1} onClick={() => setValue(current => ({ ...current, prices: moved(current.prices, index, 1) }))}>↓</button>
+              </span>
               <button type="button" className="ord-delete" aria-label="Убрать цену" onClick={() => setValue(current => ({ ...current, prices: current.prices.filter((_, position) => position !== index) }))}>×</button>
             </div>
           )
@@ -291,7 +311,7 @@ export function MenusApp({ initial, extras, configured }: { initial: MenuSet[]; 
                     )}
                     <section className="menus-courses">
                       <h3>Меню</h3>
-                      <ul>{orderedDishes(menu, categories).map(item => <li key={item}>{item}</li>)}</ul>
+                      <ul>{allDishes(menu).map(item => <li key={item}>{item}</li>)}</ul>
                     </section>
                     {menu.note && <section className="menus-notes"><h3>Примечание</h3><p>{menu.note}</p></section>}
                     {editing !== menu.id && (
