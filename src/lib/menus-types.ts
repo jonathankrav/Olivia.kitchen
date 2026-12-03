@@ -40,6 +40,8 @@ export type MenuSet = {
   name: string
   nameEn: string
   nameHe: string
+  autoEn: boolean
+  autoHe: boolean
   published: boolean
   tags: string[]
   kashrut: MenuKashrut[]

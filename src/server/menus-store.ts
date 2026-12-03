@@ -1,4 +1,5 @@
 import { command } from '@/server/orders-store'
+import { translateFromRussian } from '@/server/translate'
 import { kashrutLevels, kashrutTypes, menuKinds, type MenuKashrut, type MenuKind, type MenuPrice, type MenuSet, type PublicVariant } from '@/lib/menus-types'
 
 const hashKey = 'menu_sets'
@@ -63,7 +64,7 @@ function menu(value: unknown, id: string): MenuSet | null {
   const kind = menuKinds.some(entry => entry.id === item.kind) ? (item.kind as MenuKind) : null
   const name = line(item.name, 90)
   if (!kind || !name) return null
-  return { id, kind, name, nameEn: line(item.nameEn, 90), nameHe: line(item.nameHe, 90), published: item.published === true, tags: list(item.tags, 12, 40), kashrut: kashrutList(item.kashrut), dishes: list(item.dishes, 120, 120), extra: text(item.extra, 3000), prices: prices(item.prices), note: text(item.note, 3000), at: Number(item.at) || Date.now() }
+  return { id, kind, name, nameEn: line(item.nameEn, 90), nameHe: line(item.nameHe, 90), autoEn: item.autoEn === true, autoHe: item.autoHe === true, published: item.published === true, tags: list(item.tags, 12, 40), kashrut: kashrutList(item.kashrut), dishes: list(item.dishes, 120, 120), extra: text(item.extra, 3000), prices: prices(item.prices), note: text(item.note, 3000), at: Number(item.at) || Date.now() }
 }
 
 export async function listMenus(): Promise<MenuSet[]> {
@@ -85,6 +86,29 @@ export async function saveMenu(value: unknown): Promise<MenuSet | null> {
   const id = given || Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4)
   const clean = menu({ ...input, at: Date.now() }, id)
   if (!clean) return null
+  let prev: MenuSet | null = null
+  if (given) {
+    try {
+      const raw = (await command(['HGET', hashKey, given])) as string | null
+      prev = raw ? menu(JSON.parse(raw), given) : null
+    } catch {}
+  }
+  const renamed = !prev || prev.name !== clean.name
+  const fields = [['nameEn', 'autoEn', 'en'], ['nameHe', 'autoHe', 'he']] as const
+  for (const [nameKey, autoKey, language] of fields) {
+    const typed = clean[nameKey]
+    const edited = prev !== null && typed !== '' && typed !== prev[nameKey]
+    const created = prev === null && typed !== ''
+    if (edited || created) {
+      clean[autoKey] = false
+    } else if (typed === '' || (prev?.[autoKey] === true && renamed)) {
+      const translated = await translateFromRussian(clean.name, language)
+      clean[nameKey] = translated
+      clean[autoKey] = translated !== ''
+    } else {
+      clean[autoKey] = prev?.[autoKey] === true
+    }
+  }
   await command(['HSET', hashKey, id, JSON.stringify(clean)])
   return clean
 }

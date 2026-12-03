@@ -8,7 +8,7 @@ import { kashrutText, kashrutLevels, kashrutTypes, menuKinds, presetTags, type M
 
 type Call<T> = (options: { data: Record<string, unknown> }) => Promise<T>
 
-type Draft = { id: string; kind: MenuKind; name: string; nameEn: string; nameHe: string; published: boolean; tags: string[]; kashrut: MenuKashrut[]; dishes: string[]; extra: string; prices: MenuPrice[]; note: string }
+type Draft = { id: string; kind: MenuKind; name: string; nameEn: string; nameHe: string; autoEn?: boolean; autoHe?: boolean; published: boolean; tags: string[]; kashrut: MenuKashrut[]; dishes: string[]; extra: string; prices: MenuPrice[]; note: string }
 
 function fmt(value: number) {
   return (Math.round(value * 100) / 100).toLocaleString('ru-RU', { maximumFractionDigits: 2 })
@@ -115,11 +115,11 @@ function Editor({ draft, categories, allTags, configured, onSaved, onCancel, onD
         <span>Показывать на сайте (раздел «Варианты меню»)</span>
       </label>
       <div className="menus-names">
-        <label>Название на иврите (для сайта)
-          <input dir="rtl" value={value.nameHe} maxLength={90} placeholder="если пусто, на сайте будет русское" onChange={event => setValue({ ...value, nameHe: event.target.value })} />
+        <label>Название на иврите (для сайта){value.autoHe && value.nameHe === draft.nameHe ? <small className="menus-hint">переведено автоматически, поправьте при необходимости</small> : null}
+          <input dir="rtl" value={value.nameHe} maxLength={90} placeholder="после сохранения переведётся автоматически" onChange={event => setValue({ ...value, nameHe: event.target.value })} />
         </label>
-        <label>Название по-английски (для сайта)
-          <input dir="ltr" value={value.nameEn} maxLength={90} placeholder="если пусто, на сайте будет русское" onChange={event => setValue({ ...value, nameEn: event.target.value })} />
+        <label>Название по-английски (для сайта){value.autoEn && value.nameEn === draft.nameEn ? <small className="menus-hint">переведено автоматически, поправьте при необходимости</small> : null}
+          <input dir="ltr" value={value.nameEn} maxLength={90} placeholder="после сохранения переведётся автоматически" onChange={event => setValue({ ...value, nameEn: event.target.value })} />
         </label>
       </div>
       <div className="menus-field">
@@ -357,7 +357,7 @@ export function MenusApp({ initial, extras, configured }: { initial: MenuSet[]; 
                     )}
                   </article>
                   {editing === menu.id && (
-                    <Editor key={menu.at} draft={{ id: menu.id, kind: menu.kind, name: menu.name, nameEn: menu.nameEn, nameHe: menu.nameHe, published: menu.published, tags: menu.tags, kashrut: menu.kashrut, dishes: menu.dishes, extra: menu.extra, prices: menu.prices, note: menu.note }} categories={categories} allTags={allTags} configured={configured} onSaved={saved} onCancel={() => setEditing(null)} onDeleted={id => { setMenus(list => list.filter(item => item.id !== id)); setOpen(null); setEditing(null) }} />
+                    <Editor key={menu.at} draft={{ id: menu.id, kind: menu.kind, name: menu.name, nameEn: menu.nameEn, nameHe: menu.nameHe, autoEn: menu.autoEn, autoHe: menu.autoHe, published: menu.published, tags: menu.tags, kashrut: menu.kashrut, dishes: menu.dishes, extra: menu.extra, prices: menu.prices, note: menu.note }} categories={categories} allTags={allTags} configured={configured} onSaved={saved} onCancel={() => setEditing(null)} onDeleted={id => { setMenus(list => list.filter(item => item.id !== id)); setOpen(null); setEditing(null) }} />
                   )}
                 </>
               )}
