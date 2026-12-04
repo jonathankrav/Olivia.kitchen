@@ -365,3 +365,61 @@ html[lang=ru] .hero-stamp{font-size:9.5px;gap:6px}
 .menus-move{display:flex;gap:4px}
 .ord-page .menus-tags em.menus-kashrut{background:#f1e3c4;color:#5a4a26;font-weight:600}
 .menus-level{align-items:center}.menus-level b{font-size:13px;color:#5a4a26;min-width:72px}
+.eyebrow,.contact-email .eyebrow{font-size:11px}
+.slogan-bar{font-size:11px}
+.header-book{font-size:12px}
+.hero-actions .button{font-size:14px}
+.text-link{font-size:13px}
+.scroll-note{font-size:12px}
+.photo-label{font-size:10px}
+.values-strip{font-size:13px}
+.services-index,.cuisine-number{font-size:11px}
+.services-count span{font-size:12px}
+.cuisine-note{font-size:12px}
+.menu-tabs button,.gallery-filters button{font-size:13px}
+.menu-list li:before{font-size:11px}
+.gallery-caption{font-size:13px}
+.image-disclosure{font-size:11px}
+.video-card figcaption small{font-size:12px}
+.form-grid label{font-size:13px}
+.form-grid label small{font-size:11px}
+.form-grid input,.form-grid textarea,.form-grid select{font-size:16px}
+.submit-button{font-size:14px}
+.privacy-note{font-size:12px}
+.form-error{font-size:13px}
+.share-link{font-size:13px}
+.footer-brand small{font-size:9px}
+.footer-bottom{font-size:12px}
+@media(max-width:1100px){.header-book{font-size:12px}}
+@media(max-width:760px){
+.eyebrow,.contact-email .eyebrow{font-size:11px}
+.slogan-bar{font-size:10px}
+.hero-actions .button{font-size:14px}
+.text-link{font-size:13px}
+.scroll-note{font-size:12px}
+.photo-label{font-size:9px}
+.values-strip{font-size:12px}
+.cuisine-note{font-size:12px}
+.menu-tabs button,.gallery-filters button{font-size:13px;min-height:44px}
+.gallery-caption{font-size:12px}
+.image-disclosure{font-size:11px}
+.form-grid label{font-size:13px}
+.form-grid label small{font-size:11px}
+.privacy-note{font-size:12px}
+.footer-bottom{font-size:12px}
+.footer-brand small{font-size:8px}
+.languages a{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.video-sound{font-size:13px;min-height:44px}
+.whatsapp-link{min-height:44px}
+.menu-toggle{width:44px;height:44px}
+.back-top{width:44px;height:44px}
+.text-link,.scroll-note{min-height:44px;display:inline-flex;align-items:center}
+.footer-bottom a{display:inline-flex;align-items:center;min-height:44px}
+}
+@media(max-width:390px){
+.slogan-bar{font-size:10px}
+.hero-actions .button{font-size:13px}
+.text-link{font-size:13px}
+.values-strip{font-size:12px}
+.gallery-filters button{font-size:13px}
+}
