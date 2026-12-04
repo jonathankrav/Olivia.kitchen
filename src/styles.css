@@ -433,3 +433,9 @@ p,.hero-copy>p,.experience-copy p,.section-heading>p,.gallery-section .section-h
 h2,.contact-copy h2{font-size:var(--fs-h2)}
 h1,.hero-copy h1,.local-hero h1,.services-count strong{font-size:var(--fs-h1)}
 @media(max-width:760px){.header .languages a{padding-inline:6px}}
+.experience{grid-template-columns:minmax(240px,360px) 1fr;grid-template-areas:"photo heading" "photo copy";column-gap:9%;row-gap:26px;align-items:start}
+.experience-portrait{grid-area:photo;margin:0}
+.experience-portrait img{aspect-ratio:3/4;height:auto;border-start-start-radius:140px;object-position:50% 30%}
+.experience-heading{grid-area:heading;align-self:end}
+.experience-copy{grid-area:copy;max-width:520px}
+@media(max-width:760px){.experience{grid-template-columns:1fr;grid-template-areas:"heading" "photo" "copy";row-gap:26px}.experience-portrait{max-width:320px}.experience-portrait img{border-start-start-radius:100px}}

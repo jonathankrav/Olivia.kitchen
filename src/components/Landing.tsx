@@ -160,6 +160,7 @@ export function Landing({ language, extras }: { language: Language; extras?: Cus
         <div className="values-strip">{text.ribbon.map((value, index) => <span key={value}>{index === 0 ? <Leaf size={17} /> : <span className="value-star">✧</span>}{value}</span>)}</div>
 
         <section id="experience" className="experience section-wrap">
+          <figure className="experience-portrait"><img src={imageUrl('olivia-portrait')} srcSet={`${imageUrl('olivia-portrait-sm')} 480w, ${imageUrl('olivia-portrait')} 900w`} sizes="(max-width: 760px) 80vw, 360px" alt={text.portraitAlt} width="900" height="1200" loading="lazy" decoding="async" /></figure>
           <div className="experience-heading"><span className="eyebrow">{text.experienceLabel}</span><h2>{text.experienceTitle}</h2></div>
           <div className="experience-copy"><p>{text.experienceText}</p><p className="experience-end">{text.experienceEnd}</p><span className="signature">{text.signature}</span></div>
         </section>
