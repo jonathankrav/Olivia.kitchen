@@ -114,3 +114,24 @@ export const importOrderFn = createServerFn({ method: 'POST' }).handler(async (c
     return { order: null }
   }
 })
+
+export const getMenuImageFn = createServerFn({ method: 'POST' }).handler(async (context): Promise<{ image: string | null }> => {
+  if (!(await authorised())) return { image: null }
+  const store = await import('@/server/orders-store')
+  try {
+    return { image: await store.getMenuImage((context as unknown as Input).data?.id) }
+  } catch {
+    return { image: null }
+  }
+})
+
+export const setMenuImageFn = createServerFn({ method: 'POST' }).handler(async (context): Promise<{ order: Order | null }> => {
+  if (!(await authorised())) return { order: null }
+  const store = await import('@/server/orders-store')
+  const input = (context as unknown as Input).data
+  try {
+    return { order: await store.setMenuImage(input?.id, input?.image ?? null) }
+  } catch {
+    return { order: null }
+  }
+})

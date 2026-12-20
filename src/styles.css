@@ -469,3 +469,11 @@ h1,.hero-copy h1,.local-hero h1,.services-count strong{font-size:var(--fs-h1)}
 .menus-tr-row{display:grid;gap:6px;grid-template-columns:1fr 1fr;border-top:1px dotted #d3d9c5;padding-top:10px}
 .menus-tr-row b{grid-column:1/-1;font-size:14px}.menus-tr-row small{color:#6d7a5e;font-weight:400}.menus-tr-row .menus-hint{grid-column:1/-1}
 @media(max-width:560px){.menus-tr-row{grid-template-columns:1fr}}
+
+.ord-photo{margin:14px 0}
+.ord-photo h3{margin:0 0 8px;font-size:15px}
+.ord-photo-thumb{display:block;padding:0;border:1px solid rgba(0,0,0,.15);background:none;cursor:zoom-in;max-width:180px}
+.ord-photo-thumb img{display:block;width:100%;height:auto}
+.ord-file{display:inline-block;cursor:pointer}
+.ord-photo-full{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.8);cursor:zoom-out}
+.ord-photo-full img{max-width:100%;max-height:100%;object-fit:contain}

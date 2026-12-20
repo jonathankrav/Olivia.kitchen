@@ -43,6 +43,7 @@ export type Order = {
   otherNote: string
   notes: string
   shopping: Shopping | null
+  menuImage?: boolean
 }
 
 export type OrderPatch = Partial<Pick<Order, 'shopping' | 'status' | 'cost' | 'revenue' | 'expectations' | 'result' | 'proposedMenu' | 'finalMenu' | 'dishware' | 'other' | 'otherNote' | 'notes' | 'name' | 'phone' | 'email' | 'date' | 'guests' | 'cuisine' | 'message' | 'confirmedGuests' | 'menuApprovedAt'>>

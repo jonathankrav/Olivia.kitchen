@@ -73,6 +73,28 @@ function shopping(value: unknown): Shopping | null {
   }
 }
 
+const imageKey = 'order_menu_img'
+const imagePattern = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/
+
+export async function getMenuImage(id: unknown): Promise<string | null> {
+  if (!endpoint() || typeof id !== 'string' || id.length > 80) return null
+  const raw = await command(['HGET', imageKey, id])
+  return typeof raw === 'string' ? raw : null
+}
+
+export async function setMenuImage(id: unknown, image: unknown): Promise<Order | null> {
+  if (!endpoint() || typeof id !== 'string' || id.length > 80) return null
+  const current = parse(await command(['HGET', hashKey, id]))
+  if (!current) return null
+  if (image === null) {
+    await command(['HDEL', imageKey, id])
+    return save({ ...current, menuImage: false })
+  }
+  if (typeof image !== 'string' || image.length > 1_800_000 || !imagePattern.test(image)) return null
+  await command(['HSET', imageKey, id, image])
+  return save({ ...current, menuImage: true })
+}
+
 export async function getOrder(id: unknown): Promise<Order | null> {
   if (!endpoint() || typeof id !== 'string' || id.length > 80) return null
   return parse(await command(['HGET', hashKey, id]))
@@ -181,6 +203,7 @@ export async function updateOrder(id: unknown, patch: unknown): Promise<Order | 
 export async function deleteOrder(id: unknown): Promise<boolean> {
   if (!endpoint() || typeof id !== 'string' || id.length > 80) return false
   await command(['HDEL', hashKey, id])
+  await command(['HDEL', imageKey, id]).catch(() => null)
   return true
 }
 
@@ -194,6 +217,10 @@ export async function importOrder(input: unknown): Promise<Order | null> {
   const order = build(fields, 'manual')
   if (!order.name && !order.phone && !order.message) return null
   await save(order)
+  if (fields.menuImageSeed === 'boris-menu') {
+    const seed = await import('@/server/seed/boris-menu')
+    await setMenuImage(order.id, seed.borisMenuImage)
+  }
   return updateOrder(order.id, {
     status: fields.status,
     expectations: fields.expectations,

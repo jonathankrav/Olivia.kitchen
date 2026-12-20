@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useRouter } from '@tanstack/react-router'
-import { createOrder, emailOrder, getShopping, importOrderFn, loginOrders, logoutOrders, removeOrder, updateOrder } from '@/lib/orders'
+import { createOrder, emailOrder, getMenuImageFn, getShopping, importOrderFn, setMenuImageFn, loginOrders, logoutOrders, removeOrder, updateOrder } from '@/lib/orders'
 import { sections } from '@/lib/content'
 import type { Recipe } from '@/lib/dishes-types'
 import { todayISO } from '@/lib/form-validation'
@@ -106,6 +106,63 @@ function MenuPicker({ title, selected, onChange, hint, onReset }: { title: strin
   )
 }
 
+function MenuPhoto({ order, onChange }: { order: Order; onChange: (order: Order) => void }) {
+  const [image, setImage] = useState<string | null>(null)
+  const [open, setOpen] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(false)
+
+  useEffect(() => {
+    let alive = true
+    if (!order.menuImage) { setImage(null); return }
+    ;(getMenuImageFn as unknown as Call<{ image: string | null }>)({ data: { id: order.id } }).then(response => { if (alive) setImage(response.image) }).catch(() => null)
+    return () => { alive = false }
+  }, [order.id, order.menuImage])
+
+  async function pick(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    setBusy(true)
+    setError(false)
+    try {
+      const bitmap = await createImageBitmap(file)
+      const scale = Math.min(1, 1400 / Math.max(bitmap.width, bitmap.height))
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.round(bitmap.width * scale)
+      canvas.height = Math.round(bitmap.height * scale)
+      canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+      const data = canvas.toDataURL('image/jpeg', 0.82)
+      const response = await (setMenuImageFn as unknown as Call<{ order: Order | null }>)({ data: { id: order.id, image: data } })
+      if (response.order) { setImage(data); onChange(response.order) } else setError(true)
+    } catch {
+      setError(true)
+    }
+    setBusy(false)
+  }
+
+  async function remove() {
+    setBusy(true)
+    const response = await (setMenuImageFn as unknown as Call<{ order: Order | null }>)({ data: { id: order.id, image: null } })
+    if (response.order) { setImage(null); onChange(response.order) } else setError(true)
+    setBusy(false)
+  }
+
+  return (
+    <div className="ord-photo">
+      <h3>Фото меню</h3>
+      {image && <button type="button" className="ord-photo-thumb" onClick={() => setOpen(true)} aria-label="Открыть фото меню"><img src={image} alt="Фото меню" /></button>}
+      {order.menuImage && !image && <p className="ord-hint">Загружаю фото…</p>}
+      <div className="ord-actions">
+        <label className="ord-secondary ord-file">{busy ? 'Загружаю…' : order.menuImage ? 'Заменить фото' : 'Приложить фото'}<input type="file" accept="image/*" onChange={pick} disabled={busy} hidden /></label>
+        {order.menuImage && <button type="button" className="ord-secondary" onClick={remove} disabled={busy}>Убрать</button>}
+      </div>
+      {error && <p className="ord-error" role="alert">Не получилось сохранить фото.</p>}
+      {open && image && <div className="ord-photo-full" role="dialog" aria-label="Фото меню" onClick={() => setOpen(false)}><img src={image} alt="Фото меню" /></div>}
+    </div>
+  )
+}
+
 function OrderCard({ order, onChange, onDelete }: { order: Order; onChange: (order: Order) => void; onDelete: (id: string) => void }) {
   const [cost, setCost] = useState(order.cost === null ? '' : String(order.cost))
   const [revenue, setRevenue] = useState(order.revenue === null ? '' : String(order.revenue))
@@ -196,6 +253,7 @@ function OrderCard({ order, onChange, onDelete }: { order: Order; onChange: (ord
           onChange={list => { setFinalMenu(list); save({ finalMenu: list }) }}
           onReset={finalMenu === null ? undefined : () => { setFinalMenu(null); save({ finalMenu: null }) }}
         />
+        <MenuPhoto order={order} onChange={onChange} />
         <div className="ord-tools">
           <Link to="/shopping/$orderId" params={{ orderId: order.id }} className="ord-work">Работаем с заявкой</Link>
           <button type="button" className="ord-secondary" onClick={() => exportOrderExcel(order)}>Скачать Excel</button>
