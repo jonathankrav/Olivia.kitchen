@@ -187,3 +187,19 @@ export async function deleteOrder(id: unknown): Promise<boolean> {
 export async function claimBackupSlot(): Promise<boolean> {
   return (await command(['SET', 'backup:last', new Date().toISOString(), 'NX', 'EX', '500000'])) === 'OK'
 }
+
+export async function importOrder(input: unknown): Promise<Order | null> {
+  if (!endpoint() || typeof input !== 'object' || input === null) return null
+  const fields = input as Record<string, unknown>
+  const order = build(fields, 'manual')
+  if (!order.name && !order.phone && !order.message) return null
+  await save(order)
+  return updateOrder(order.id, {
+    status: fields.status,
+    expectations: fields.expectations,
+    proposedMenu: fields.proposedMenu,
+    notes: fields.notes,
+    revenue: fields.revenue,
+    cost: fields.cost,
+  })
+}

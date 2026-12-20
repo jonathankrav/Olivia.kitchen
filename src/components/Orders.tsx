@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useRouter } from '@tanstack/react-router'
-import { createOrder, emailOrder, getShopping, loginOrders, logoutOrders, removeOrder, updateOrder } from '@/lib/orders'
+import { createOrder, emailOrder, getShopping, importOrderFn, loginOrders, logoutOrders, removeOrder, updateOrder } from '@/lib/orders'
 import { sections } from '@/lib/content'
 import type { Recipe } from '@/lib/dishes-types'
 import { todayISO } from '@/lib/form-validation'
@@ -234,6 +234,36 @@ function OrderCard({ order, onChange, onDelete }: { order: Order; onChange: (ord
   )
 }
 
+function ImportOrderForm({ onCreated, onClose }: { onCreated: (order: Order) => void; onClose: () => void }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(false)
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const json = String(new FormData(event.currentTarget).get('json') ?? '')
+    setBusy(true)
+    setError(false)
+    const response = await (importOrderFn as unknown as Call<{ order: Order | null }>)({ data: { json } }).catch(() => ({ order: null }))
+    setBusy(false)
+    if (response.order) {
+      onCreated(response.order)
+      onClose()
+    } else setError(true)
+  }
+
+  return (
+    <form className="ord-form" onSubmit={submit}>
+      <h2>Импорт заявки</h2>
+      <label className="ord-text">Вставьте данные заявки, которые прислал Claude<textarea name="json" rows={8} spellCheck={false} required /></label>
+      {error && <p className="ord-error" role="alert">Не получилось. Проверьте, что текст вставлен целиком, от первой скобки до последней.</p>}
+      <div className="ord-actions">
+        <button type="button" className="ord-secondary" onClick={onClose}>Отмена</button>
+        <button type="submit" disabled={busy}>{busy ? 'Сохраняю…' : 'Создать заявку'}</button>
+      </div>
+    </form>
+  )
+}
+
 function NewOrderForm({ onCreated, onClose }: { onCreated: (order: Order) => void; onClose: () => void }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
@@ -381,6 +411,7 @@ export function OrdersApp({ initial, configured, extras }: { initial: Order[]; c
   const [orders, setOrders] = useState(initial)
   const [filter, setFilter] = useState<'all' | OrderStatus>('all')
   const [adding, setAdding] = useState(false)
+  const [importing, setImporting] = useState(false)
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
 
@@ -433,12 +464,14 @@ export function OrdersApp({ initial, configured, extras }: { initial: Order[]; c
         <h1>Заявки</h1>
         <div className="ord-top-actions">
           <button type="button" onClick={() => setAdding(true)} disabled={!configured}>Добавить</button>
+          <button type="button" className="ord-secondary" onClick={() => setImporting(true)} disabled={!configured}>Импорт</button>
           <button type="button" className="ord-secondary" onClick={() => exportExcel(shown)} disabled={shown.length === 0}>{periodOn || filter !== 'all' ? 'Скачать Excel (показанные)' : 'Скачать Excel'}</button>
           <Link to="/dishes" className="ord-link">Меню и рецепты</Link>
           <button type="button" className="ord-secondary" onClick={leave}>Выйти</button>
         </div>
       </header>
       {!configured && <p className="ord-warning">Хранилище заявок ещё не подключено в Vercel, поэтому новые заявки не сохраняются. Telegram и почта работают как раньше.</p>}
+      {importing && <ImportOrderForm onCreated={order => setOrders(list => [order, ...list])} onClose={() => setImporting(false)} />}
       {adding && <NewOrderForm onCreated={order => setOrders(list => [order, ...list])} onClose={() => setAdding(false)} />}
       <section className="ord-summary" aria-label="Итоги">
         <label>Показывать

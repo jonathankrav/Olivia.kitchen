@@ -102,3 +102,15 @@ export const removeOrder = createServerFn({ method: 'POST' }).handler(async (con
     return { ok: false }
   }
 })
+
+export const importOrderFn = createServerFn({ method: 'POST' }).handler(async (context): Promise<{ order: Order | null }> => {
+  if (!(await authorised())) return { order: null }
+  const store = await import('@/server/orders-store')
+  try {
+    const raw = (context as unknown as Input).data?.json
+    const parsed = typeof raw === 'string' && raw.length < 60000 ? JSON.parse(raw) : null
+    return { order: await store.importOrder(parsed) }
+  } catch {
+    return { order: null }
+  }
+})
