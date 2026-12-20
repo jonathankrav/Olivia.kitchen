@@ -198,6 +198,8 @@ export async function importOrder(input: unknown): Promise<Order | null> {
     status: fields.status,
     expectations: fields.expectations,
     proposedMenu: fields.proposedMenu,
+    ...(Array.isArray(fields.finalMenu) ? { finalMenu: fields.finalMenu } : {}),
+    ...(fields.menuApproved === true ? { menuApprovedAt: true } : {}),
     notes: fields.notes,
     revenue: fields.revenue,
     cost: fields.cost,
