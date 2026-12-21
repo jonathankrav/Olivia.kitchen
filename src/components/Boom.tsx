@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { updateOrder } from '@/lib/orders'
 import { formatEventDate, type Boom, type Order } from '@/lib/orders-types'
+import { parseNumber } from '@/lib/dishes-types'
 
 type Call<T> = (options: { data: Record<string, unknown> }) => Promise<T>
 
@@ -73,6 +74,11 @@ function BoomList({ order }: { order: Order }) {
     change({ ...current, checked: current.checked.includes(id) ? current.checked.filter(item => item !== id) : [...current.checked, id] })
   }
 
+  function setPrice(id: string, price: string) {
+    const current = latest.current
+    change({ ...current, items: current.items.map(item => item.id === id ? { ...item, price } : item) })
+  }
+
   function add(event: React.FormEvent) {
     event.preventDefault()
     if (!name.trim()) return
@@ -85,6 +91,9 @@ function BoomList({ order }: { order: Order }) {
   const title = `${order.name || 'Без имени'}${order.date ? `, ${formatEventDate(order.date)}` : ''}`
   const bought = boom.items.filter(item => boom.checked.includes(item.id)).length
 
+  const priced = boom.items.reduce((sum, item) => sum + (parseNumber(item.price ?? '') ?? 0), 0)
+  const pricedText = (Math.round(priced * 100) / 100).toLocaleString('ru-RU', { maximumFractionDigits: 2 })
+
   return (
     <main className="ord-page shop-page boom-page" dir="ltr" lang="ru">
       <header className="ord-top">
@@ -93,6 +102,8 @@ function BoomList({ order }: { order: Order }) {
       </header>
       <section className="shop-head"><strong>{title}</strong></section>
       {boom.items.length === 0 ? <p className="ord-empty">Список пуст.</p> : (
+        <>
+        <div className="boom-columns" aria-hidden="true"><span>Товар</span><span>Цена, ₪</span></div>
         <ul className="shop-list">
           {boom.items.map(item => {
             const checked = boom.checked.includes(item.id)
@@ -103,10 +114,12 @@ function BoomList({ order }: { order: Order }) {
                   <span className="shop-name"><b>{item.name}</b></span>
                   <span className="shop-qty">{item.qty}</span>
                 </label>
+                <input className="boom-price" inputMode="decimal" maxLength={20} value={item.price ?? ''} placeholder="₪" aria-label={`Цена, ₪: ${item.name}`} onChange={event => setPrice(item.id, event.target.value)} />
               </li>
             )
           })}
         </ul>
+        </>
       )}
       <form className="boom-add" onSubmit={add}>
         <input value={name} maxLength={200} onChange={event => setName(event.target.value)} placeholder="Добавить в список" aria-label="Что добавить" />
@@ -115,6 +128,11 @@ function BoomList({ order }: { order: Order }) {
       </form>
       <section className="shop-total" aria-label="Итого">
         <div className="shop-total-row"><span>Куплено</span><strong>{bought} из {boom.items.length}</strong></div>
+        <div className="shop-total-row"><span>По ценам в списке</span><strong>{pricedText} ₪</strong></div>
+        <label className="shop-total-row">
+          <span>Общая сумма, ₪</span>
+          <input inputMode="decimal" maxLength={20} value={boom.total ?? ''} placeholder="по чеку" onChange={event => change({ ...latest.current, total: event.target.value })} />
+        </label>
         <span className="ord-state" role="status">{state === 'saving' ? 'Сохраняю…' : state === 'saved' ? 'Сохранено' : state === 'error' ? 'Нет связи, отметки ещё не сохранены. Не закрывайте страницу, пробую снова.' : ''}</span>
       </section>
     </main>

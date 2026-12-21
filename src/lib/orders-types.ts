@@ -17,8 +17,9 @@ export type Shopping = {
 }
 
 export type Boom = {
-  items: { id: string; name: string; qty: string }[]
+  items: { id: string; name: string; qty: string; price?: string }[]
   checked: string[]
+  total?: string
 }
 
 export type Order = {

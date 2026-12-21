@@ -74,6 +74,10 @@ function shopping(value: unknown): Shopping | null {
   }
 }
 
+function priceText(value: unknown) {
+  return oneLine(value, 20).replace(/[^\d.,]/g, '')
+}
+
 function boom(value: unknown): Boom | null {
   if (!value || typeof value !== 'object') return null
   const input = value as Record<string, unknown>
@@ -82,10 +86,10 @@ function boom(value: unknown): Boom | null {
     const item = (entry ?? {}) as Record<string, unknown>
     const id = oneLine(item.id, 60)
     const name = oneLine(item.name, 200)
-    if (id && name && !items.some(known => known.id === id)) items.push({ id, name, qty: oneLine(item.qty, 40) })
+    if (id && name && !items.some(known => known.id === id)) items.push({ id, name, qty: oneLine(item.qty, 40), price: priceText(item.price) })
   }
   const checked = Array.isArray(input.checked) ? input.checked : []
-  return { items, checked: items.map(item => item.id).filter(id => checked.includes(id)) }
+  return { items, checked: items.map(item => item.id).filter(id => checked.includes(id)), total: priceText(input.total) }
 }
 
 export async function getOrder(id: unknown): Promise<Order | null> {

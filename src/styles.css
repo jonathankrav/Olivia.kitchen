@@ -445,3 +445,7 @@ h1,.hero-copy h1,.local-hero h1,.services-count strong{font-size:var(--fs-h1)}
 .boom-add{display:grid;grid-template-columns:1fr 90px;gap:8px;margin-top:14px}
 .boom-add input{min-height:44px;font-size:16px}
 .boom-add button{grid-column:1/-1;min-height:44px}
+.boom-page .shop-list li{display:flex;align-items:center;padding-right:10px}
+.boom-page .shop-list label{flex:1;min-width:0}
+.boom-page .boom-price{width:84px;flex:none;min-height:44px;font-size:16px;text-align:right}
+.boom-columns{display:flex;justify-content:space-between;padding:0 14px 6px;font-size:13px;opacity:.7}
