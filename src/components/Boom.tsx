@@ -6,6 +6,21 @@ import { parseNumber } from '@/lib/dishes-types'
 
 type Call<T> = (options: { data: Record<string, unknown> }) => Promise<T>
 
+function quantity(value: string) {
+  if (!value.trim()) return 1
+  const match = /\d+(?:[.,]\d+)?/.exec(value)
+  return match ? parseNumber(match[0]) ?? 1 : 1
+}
+
+function lineSum(item: Boom['items'][number]) {
+  const price = parseNumber(item.price ?? '')
+  return price === null ? null : price * quantity(item.qty)
+}
+
+function money(value: number) {
+  return `${(Math.round(value * 100) / 100).toLocaleString('ru-RU', { maximumFractionDigits: 2 })} ₪`
+}
+
 export function BoomApp({ order }: { order: Order | null }) {
   if (!order) {
     return (
@@ -74,9 +89,9 @@ function BoomList({ order }: { order: Order }) {
     change({ ...current, checked: current.checked.includes(id) ? current.checked.filter(item => item !== id) : [...current.checked, id] })
   }
 
-  function setPrice(id: string, price: string) {
+  function edit(id: string, patch: { qty?: string; price?: string }) {
     const current = latest.current
-    change({ ...current, items: current.items.map(item => item.id === id ? { ...item, price } : item) })
+    change({ ...current, items: current.items.map(item => item.id === id ? { ...item, ...patch } : item) })
   }
 
   function add(event: React.FormEvent) {
@@ -91,8 +106,7 @@ function BoomList({ order }: { order: Order }) {
   const title = `${order.name || 'Без имени'}${order.date ? `, ${formatEventDate(order.date)}` : ''}`
   const bought = boom.items.filter(item => boom.checked.includes(item.id)).length
 
-  const priced = boom.items.reduce((sum, item) => sum + (parseNumber(item.price ?? '') ?? 0), 0)
-  const pricedText = (Math.round(priced * 100) / 100).toLocaleString('ru-RU', { maximumFractionDigits: 2 })
+  const total = boom.items.reduce((sum, item) => sum + (lineSum(item) ?? 0), 0)
 
   return (
     <main className="ord-page shop-page boom-page" dir="ltr" lang="ru">
@@ -102,33 +116,36 @@ function BoomList({ order }: { order: Order }) {
       </header>
       <section className="shop-head"><strong>{title}</strong></section>
       {boom.items.length === 0 ? <p className="ord-empty">Список пуст.</p> : (
-        <>
-        <div className="boom-columns" aria-hidden="true"><span>Товар</span><span>Цена, ₪</span></div>
         <ul className="shop-list">
           {boom.items.map(item => {
             const checked = boom.checked.includes(item.id)
+            const sum = lineSum(item)
             return (
               <li key={item.id} className={checked ? 'done' : ''}>
                 <label>
                   <input type="checkbox" checked={checked} onChange={() => toggle(item.id)} />
                   <span className="shop-name"><b>{item.name}</b></span>
-                  <span className="shop-qty">{item.qty}</span>
                 </label>
-                <input className="boom-price" inputMode="decimal" maxLength={20} value={item.price ?? ''} placeholder="₪" aria-label={`Цена, ₪: ${item.name}`} onChange={event => setPrice(item.id, event.target.value)} />
+                <div className="boom-line">
+                  <span>Кол-во</span>
+                  <input inputMode="decimal" maxLength={40} value={item.qty.replace(/\s*шт\.?$/, '')} placeholder="1" aria-label={`Количество: ${item.name}`} onChange={event => edit(item.id, { qty: event.target.value })} />
+                  <span>× цена за шт.</span>
+                  <input inputMode="decimal" maxLength={20} value={item.price ?? ''} placeholder="₪" aria-label={`Цена за штуку, ₪: ${item.name}`} onChange={event => edit(item.id, { price: event.target.value })} />
+                  <strong>{sum === null ? '' : `= ${money(sum)}`}</strong>
+                </div>
               </li>
             )
           })}
         </ul>
-        </>
       )}
       <form className="boom-add" onSubmit={add}>
         <input value={name} maxLength={200} onChange={event => setName(event.target.value)} placeholder="Добавить в список" aria-label="Что добавить" />
-        <input value={qty} maxLength={40} onChange={event => setQty(event.target.value)} placeholder="Кол-во" aria-label="Количество" />
+        <input value={qty} maxLength={40} inputMode="decimal" onChange={event => setQty(event.target.value)} placeholder="Кол-во" aria-label="Количество" />
         <button type="submit" className="ord-secondary">Добавить</button>
       </form>
       <section className="shop-total" aria-label="Итого">
         <div className="shop-total-row"><span>Куплено</span><strong>{bought} из {boom.items.length}</strong></div>
-        <div className="shop-total-row"><span>Общая сумма</span><strong>{pricedText} ₪</strong></div>
+        <div className="shop-total-row"><span>Общая сумма</span><strong>{money(total)}</strong></div>
         <label className="shop-total-row">
           <span>Сумма по чеку, ₪</span>
           <input inputMode="decimal" maxLength={20} value={boom.total ?? ''} placeholder="₪" onChange={event => change({ ...latest.current, total: event.target.value })} />
