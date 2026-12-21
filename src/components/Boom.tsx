@@ -128,10 +128,10 @@ function BoomList({ order }: { order: Order }) {
       </form>
       <section className="shop-total" aria-label="Итого">
         <div className="shop-total-row"><span>Куплено</span><strong>{bought} из {boom.items.length}</strong></div>
-        <div className="shop-total-row"><span>По ценам в списке</span><strong>{pricedText} ₪</strong></div>
+        <div className="shop-total-row"><span>Общая сумма</span><strong>{pricedText} ₪</strong></div>
         <label className="shop-total-row">
-          <span>Общая сумма, ₪</span>
-          <input inputMode="decimal" maxLength={20} value={boom.total ?? ''} placeholder="по чеку" onChange={event => change({ ...latest.current, total: event.target.value })} />
+          <span>Сумма по чеку, ₪</span>
+          <input inputMode="decimal" maxLength={20} value={boom.total ?? ''} placeholder="₪" onChange={event => change({ ...latest.current, total: event.target.value })} />
         </label>
         <span className="ord-state" role="status">{state === 'saving' ? 'Сохраняю…' : state === 'saved' ? 'Сохранено' : state === 'error' ? 'Нет связи, отметки ещё не сохранены. Не закрывайте страницу, пробую снова.' : ''}</span>
       </section>
