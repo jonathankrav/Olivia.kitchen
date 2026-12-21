@@ -51,3 +51,5 @@ Use pnpm for dependency management. Local development is `pnpm dev`. During agen
 - Hero live photo: src/components/live-photo (WebGL steam, glints) drawn over the hero image via LivePhoto.tsx, depth mask public/img/hero-depth.jpg (fits only the hero photo; change both together). Falls back to the plain photo with reduced motion or no WebGL.
 
 - `/shopping/$orderId` (private, noindex): shopping list built from the order's final or proposed menu and `/dishes` recipes (portions = ceil(guests / people-per-portion)); checked items, actual sum and archive state are stored in `order.shopping`. Orders have buttons for Excel download and Excel by email.
+
+- `/boom/$orderId` (private, noindex): dishware and packaging checklist for the Boom store, opened by «Закупка Boom» in the order card (src/components/Boom.tsx). Items and marks are stored in `order.boom`; the button shows only for orders that have it. The list for Boris (2027-01-02) comes from src/server/seed/boris-boom.ts until the first save.
