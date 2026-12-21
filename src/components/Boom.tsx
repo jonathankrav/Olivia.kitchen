@@ -129,7 +129,7 @@ function BoomList({ order }: { order: Order }) {
                 <div className="boom-line">
                   <span>Кол-во</span>
                   <input inputMode="decimal" maxLength={40} value={item.qty.replace(/\s*шт\.?$/, '')} placeholder="1" aria-label={`Количество: ${item.name}`} onChange={event => edit(item.id, { qty: event.target.value })} />
-                  <span>× цена за шт.</span>
+                  <span>× ₪/шт</span>
                   <input inputMode="decimal" maxLength={20} value={item.price ?? ''} placeholder="₪" aria-label={`Цена за штуку, ₪: ${item.name}`} onChange={event => edit(item.id, { price: event.target.value })} />
                   <strong>{sum === null ? '' : `= ${money(sum)}`}</strong>
                 </div>

@@ -483,6 +483,6 @@ h1,.hero-copy h1,.local-hero h1,.services-count strong{font-size:var(--fs-h1)}
 .boom-add input{min-height:44px;font-size:16px}
 .boom-add button{grid-column:1/-1;min-height:44px}
 .boom-page .shop-list label{padding-bottom:6px}
-.boom-line{display:grid;grid-template-columns:auto 56px auto 72px 1fr;align-items:center;gap:6px;padding:0 12px 10px;font-size:13px}
+.boom-line{display:grid;grid-template-columns:auto 52px auto 68px 1fr;align-items:center;gap:6px;padding:0 12px 10px;font-size:13px}
 .boom-page .boom-line input{min-height:44px;padding:6px;font-size:16px;text-align:center}
 .boom-line strong{text-align:right;font-size:15px;overflow-wrap:anywhere}
