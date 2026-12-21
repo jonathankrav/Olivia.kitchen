@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { orderStatuses, type Order, type OrderPatch, type OrderStatus, type Shopping } from '@/lib/orders-types'
+import { boomSeed } from '@/server/seed/boris-boom'
+import { orderStatuses, type Boom, type Order, type OrderPatch, type OrderStatus, type Shopping } from '@/lib/orders-types'
 
 const hashKey = 'orders'
 const statusValues = orderStatuses.map(item => item.value)
@@ -73,6 +74,20 @@ function shopping(value: unknown): Shopping | null {
   }
 }
 
+function boom(value: unknown): Boom | null {
+  if (!value || typeof value !== 'object') return null
+  const input = value as Record<string, unknown>
+  const items: Boom['items'] = []
+  for (const entry of Array.isArray(input.items) ? input.items.slice(0, 300) : []) {
+    const item = (entry ?? {}) as Record<string, unknown>
+    const id = oneLine(item.id, 60)
+    const name = oneLine(item.name, 200)
+    if (id && name && !items.some(known => known.id === id)) items.push({ id, name, qty: oneLine(item.qty, 40) })
+  }
+  const checked = Array.isArray(input.checked) ? input.checked : []
+  return { items, checked: items.map(item => item.id).filter(id => checked.includes(id)) }
+}
+
 export async function getOrder(id: unknown): Promise<Order | null> {
   if (!endpoint() || typeof id !== 'string' || id.length > 80) return null
   return parse(await command(['HGET', hashKey, id]))
@@ -85,6 +100,7 @@ function parse(raw: unknown): Order | null {
     order.proposedMenu = dishes(order.proposedMenu)
     const legacy = typeof order.finalMenu === 'string' && !(order.finalMenu as string).trim()
     order.finalMenu = order.finalMenu === null || order.finalMenu === undefined || legacy ? null : dishes(order.finalMenu)
+    order.boom = order.boom ?? boomSeed(order)
     return order
   } catch {
     return null
@@ -169,6 +185,7 @@ export async function updateOrder(id: unknown, patch: unknown): Promise<Order | 
   if ('proposedMenu' in changes) next.proposedMenu = dishes(changes.proposedMenu)
   if ('finalMenu' in changes) next.finalMenu = changes.finalMenu === null ? null : dishes(changes.finalMenu)
   if ('shopping' in changes) next.shopping = shopping(changes.shopping)
+  if ('boom' in changes) next.boom = boom(changes.boom)
   if ('notes' in changes) next.notes = text(changes.notes, 8000)
   if ('otherNote' in changes) next.otherNote = text(changes.otherNote, 2000)
   for (const [key, limit] of [['name', 200], ['phone', 80], ['email', 200], ['date', 120], ['guests', 60], ['cuisine', 120]] as const) {
