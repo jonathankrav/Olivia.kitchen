@@ -10,7 +10,6 @@ export const Route = createRootRoute({
       { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg?v=3', sizes: 'any' },
       { rel: 'icon', type: 'image/png', href: '/favicon-192.png?v=3', sizes: '192x192' },
       { rel: 'apple-touch-icon', href: '/apple-touch-icon.png?v=3' },
-      { rel: 'manifest', href: '/manifest.webmanifest' },
     ],
     meta: [
       {
@@ -20,7 +19,6 @@ export const Route = createRootRoute({
         name: 'viewport',
         content: 'width=device-width, initial-scale=1',
       },
-      { name: 'theme-color', content: '#354737' },
     ],
   }),
   shellComponent: RootDocument,
