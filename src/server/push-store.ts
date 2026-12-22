@@ -81,11 +81,11 @@ export async function sendPush(payload: Payload): Promise<{ sent: number; failed
   return { sent, failed }
 }
 
-export async function notifyNewOrder(input: unknown): Promise<boolean> {
+export async function notifyNewOrder(input: unknown, orderId?: string | null): Promise<boolean> {
   if (!pushReady() || !input || typeof input !== 'object') return false
   const fields = input as Record<string, unknown>
   const text = (key: string) => (typeof fields[key] === 'string' ? (fields[key] as string).trim().slice(0, 80) : '')
   const parts = [text('name'), text('date'), text('guests') ? `${text('guests')} гост.` : ''].filter(Boolean)
-  const result = await sendPush({ title: 'Новая заявка с сайта', body: parts.join(', ') || 'Откройте заявки', url: '/orders' })
+  const result = await sendPush({ title: 'Новая заявка с сайта', body: parts.join(', ') || 'Откройте заявки', url: orderId ? `/orders?open=${orderId}` : '/orders' })
   return result.sent > 0
 }

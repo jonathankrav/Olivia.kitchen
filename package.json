@@ -7,6 +7,8 @@
     "build": "vite build"
   },
   "dependencies": {
+    "@simplewebauthn/browser": "^14.2.0",
+    "@simplewebauthn/server": "^14.2.1",
     "@tailwindcss/vite": "4.2.2",
     "@tanstack/react-router": "1.170.40",
     "@tanstack/react-start": "1.168.60",

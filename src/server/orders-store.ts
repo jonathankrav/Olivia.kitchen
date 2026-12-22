@@ -212,17 +212,21 @@ function build(fields: Record<string, unknown>, source: Order['source']): Order 
 }
 
 export async function saveSiteOrder(input: unknown): Promise<boolean> {
-  if (!endpoint() || typeof input !== 'object' || input === null) return false
+  return (await saveSiteOrderId(input)) !== null
+}
+
+export async function saveSiteOrderId(input: unknown): Promise<string | null> {
+  if (!endpoint() || typeof input !== 'object' || input === null) return null
   const fields = input as Record<string, unknown>
-  if (oneLine(fields._honey, 20)) return false
+  if (oneLine(fields._honey, 20)) return null
   const order = build(fields, 'site')
-  if (!order.name && !order.phone && !order.email && !order.message) return false
+  if (!order.name && !order.phone && !order.email && !order.message) return null
   const now = Date.now()
   while (recent.length > 0 && now - recent[0] > 60_000) recent.shift()
-  if (recent.length >= 20) return false
+  if (recent.length >= 20) return null
   recent.push(now)
   await save(order)
-  return true
+  return order.id
 }
 
 export async function createManualOrder(input: unknown): Promise<Order | null> {

@@ -18,11 +18,11 @@ function validInquiry(input: unknown) {
 export const notifyRequest = createServerFn({ method: 'POST' }).handler(async (context): Promise<{ ok: boolean; mail: boolean }> => {
   const input = (context as unknown as { data?: unknown }).data
   if (!validInquiry(input)) return { ok: false, mail: true }
-  const { saveSiteOrder } = await import('@/server/orders-store')
+  const { saveSiteOrderId } = await import('@/server/orders-store')
   const { sendRequestNotification } = await import('@/server/telegram')
   const { sendRequestEmail, sendClientReply } = await import('@/server/mail')
   const { notifyNewOrder } = await import('@/server/push-store')
-  const [saved, sent, mailed] = await Promise.allSettled([saveSiteOrder(input), sendRequestNotification(input), sendRequestEmail(input), sendClientReply(input), notifyNewOrder(input)])
+  const [saved, sent, mailed] = await Promise.allSettled([saveSiteOrderId(input).then(async id => { if (id) await notifyNewOrder(input, id).catch(() => false); return id !== null }), sendRequestNotification(input), sendRequestEmail(input), sendClientReply(input)])
   const yes = (result: PromiseSettledResult<boolean>) => result.status === 'fulfilled' && result.value
   return { ok: yes(saved) || yes(sent) || yes(mailed), mail: yes(mailed) }
 })

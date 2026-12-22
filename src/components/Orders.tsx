@@ -1,7 +1,9 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useRouter } from '@tanstack/react-router'
 import { createOrder, emailOrder, getMenuImageFn, getShopping, importOrderFn, setMenuImageFn, loginOrders, logoutOrders, removeOrder, updateOrder } from '@/lib/orders'
+import { startAuthentication } from '@simplewebauthn/browser'
+import { passkeyLoginOptions, passkeyLoginVerify } from '@/lib/passkeys'
 import { sections } from '@/lib/content'
 import type { Recipe } from '@/lib/dishes-types'
 import { todayISO } from '@/lib/form-validation'
@@ -41,6 +43,30 @@ export function OrdersLogin({ title = 'Заявки' }: { title?: string }) {
     else setError(true)
   }
 
+  const [faceMessage, setFaceMessage] = useState('')
+  const [faceBusy, setFaceBusy] = useState(false)
+  const [faceSupported, setFaceSupported] = useState(false)
+
+  useEffect(() => {
+    setFaceSupported(typeof window !== 'undefined' && 'PublicKeyCredential' in window)
+  }, [])
+
+  async function faceLogin() {
+    setFaceBusy(true)
+    setFaceMessage('')
+    try {
+      const { options } = await (passkeyLoginOptions as unknown as () => Promise<{ options: unknown | null }>)()
+      if (!options) { setFaceMessage('Вход по Face ID ещё не включён на этом адресе. Войдите по паролю, затем включите его в разделе «Ещё».'); setFaceBusy(false); return }
+      const response = await startAuthentication({ optionsJSON: options as never })
+      const result = await (passkeyLoginVerify as unknown as Call<{ ok: boolean }>)({ data: { response } })
+      if (result.ok) await router.invalidate()
+      else setFaceMessage('Не получилось войти. Попробуйте ещё раз или войдите по паролю.')
+    } catch {
+      setFaceMessage('Вход отменён.')
+    }
+    setFaceBusy(false)
+  }
+
   return (
     <main className="book-login" dir="ltr" lang="ru">
       <form className="book-login-card" onSubmit={submit}>
@@ -50,6 +76,8 @@ export function OrdersLogin({ title = 'Заявки' }: { title?: string }) {
         <input type="password" autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} aria-label="Пароль" required autoFocus />
         {error && <p className="book-login-error" role="alert">Пароль не подошёл. Попробуйте ещё раз.</p>}
         <button type="submit" disabled={busy}>{busy ? 'Проверяю…' : 'Открыть'}</button>
+        {faceSupported && <button type="button" className="book-login-face" onClick={faceLogin} disabled={faceBusy}>{faceBusy ? 'Жду Face ID…' : 'Войти по Face ID'}</button>}
+        {faceMessage && <p className="book-login-error" role="status">{faceMessage}</p>}
       </form>
     </main>
   )
@@ -163,7 +191,13 @@ function MenuPhoto({ order, onChange }: { order: Order; onChange: (order: Order)
   )
 }
 
-function OrderCard({ order, onChange, onDelete }: { order: Order; onChange: (order: Order) => void; onDelete: (id: string) => void }) {
+function OrderCard({ order, onChange, onDelete, focused }: { order: Order; onChange: (order: Order) => void; onDelete: (id: string) => void; focused?: boolean }) {
+  const card = useRef<HTMLDetailsElement>(null)
+  useEffect(() => {
+    if (!focused || !card.current) return
+    card.current.open = true
+    card.current.scrollIntoView({ block: 'start' })
+  }, [focused])
   const [cost, setCost] = useState(order.cost === null ? '' : String(order.cost))
   const [revenue, setRevenue] = useState(order.revenue === null ? '' : String(order.revenue))
   const [expectations, setExpectations] = useState(order.expectations)
@@ -199,7 +233,7 @@ function OrderCard({ order, onChange, onDelete }: { order: Order; onChange: (ord
   }
 
   return (
-    <details className="ord-card">
+    <details className="ord-card" ref={card} id={`order-${order.id}`}>
       <summary>
         <span className="ord-name">{order.name || order.phone || 'Без имени'}</span>
         <span className={`ord-badge ord-${order.status}`}>{statusLabel(order.status)}</span>
@@ -473,6 +507,17 @@ export function OrdersApp({ initial, configured, extras }: { initial: Order[]; c
   const [importing, setImporting] = useState(false)
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
+  const [openId, setOpenId] = useState<string | null>(null)
+
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('open')
+    if (id) {
+      setFilter('all')
+      setFrom('')
+      setTo('')
+      setOpenId(id)
+    }
+  }, [])
 
   const periodOn = from !== '' || to !== ''
   const undated = useMemo(() => (periodOn ? orders.filter(order => (filter === 'all' || order.status === filter) && eventDateISO(order.date) === null).length : 0), [orders, filter, periodOn])
@@ -557,7 +602,7 @@ export function OrdersApp({ initial, configured, extras }: { initial: Order[]; c
         {periodOn && <span className="ord-state">Показано заявок: {shown.length}{undated > 0 ? `. Скрыто без даты мероприятия: ${undated}` : ''}</span>}
       </div>
       <div className="ord-list">
-        {shown.length === 0 ? <p className="ord-empty">Заявок пока нет.</p> : shown.map(order => <OrderCard key={order.id} order={order} onChange={replace} onDelete={remove} />)}
+        {shown.length === 0 ? <p className="ord-empty">Заявок пока нет.</p> : shown.map(order => <OrderCard key={order.id} order={order} onChange={replace} onDelete={remove} focused={order.id === openId} />)}
       </div>
     </main>
     </ExtrasContext.Provider>

@@ -31,7 +31,7 @@ async function networkFirst(request) {
     if (response.ok && response.type === 'basic') cache.put(request.url, response.clone())
     return response
   } catch (error) {
-    const cached = await cache.match(request.url)
+    const cached = (await cache.match(request.url)) || (await cache.match(request.url, { ignoreSearch: true }))
     if (cached) return cached
     return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Нет сети</title><body style="font:16px system-ui;padding:24px"><h1>Нет сети</h1><p>Эта страница ещё не сохранена на телефоне. Откройте её один раз при подключении к интернету.</p><p><a href="/app">На главную</a></p>', { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } })
   }

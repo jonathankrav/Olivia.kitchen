@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { startRegistration } from '@simplewebauthn/browser'
+import { listPasskeysFn, passkeyRegisterOptions, passkeyRegisterVerify, passkeyRemoveFn, type PasskeyInfo } from '@/lib/passkeys'
 import { eventDateISO, formatEventDate, orderStatuses, type Order } from '@/lib/orders-types'
 import { getPushState, pushSubscribe, pushTest, pushUnsubscribe, type PushState } from '@/lib/push'
 import { logoutOrders } from '@/lib/orders'
@@ -60,9 +62,9 @@ export function TodayPage({ orders }: { orders: Order[] }) {
       <section className="app-block">
         <h2>Требует внимания</h2>
         {fresh.length === 0 && attention.length === 0 && <p className="app-muted">Всё спокойно: новых заявок нет, меню ближайших мероприятий согласованы.</p>}
-        {fresh.length > 0 && <a className="app-alert" href="/orders">Новых заявок: {fresh.length}<span>Открыть заявки</span></a>}
+        {fresh.length > 0 && <a className="app-alert" href={fresh.length === 1 ? `/orders?open=${fresh[0].id}` : '/orders'}>Новых заявок: {fresh.length}<span>Открыть заявки</span></a>}
         {attention.map(({ order, days }) => (
-          <a key={order.id} className="app-alert" href="/orders">Меню не согласовано: {who(order)}<span>{dayWord(days)}</span></a>
+          <a key={order.id} className="app-alert" href={`/orders?open=${order.id}`}>Меню не согласовано: {who(order)}<span>{dayWord(days)}</span></a>
         ))}
       </section>
 
@@ -83,7 +85,7 @@ export function TodayPage({ orders }: { orders: Order[] }) {
                 {order.shopping?.finished && <span className="chip ok">Закупка завершена</span>}
               </div>
               <div className="app-card-links">
-                <a href="/orders">Заявка</a>
+                <a href={`/orders?open=${order.id}`}>Заявка</a>
                 <a href={`/shopping/${order.id}`}>Закупка</a>
                 {order.boom && <a href={`/boom/${order.id}`}>Boom</a>}
                 {order.phone && <a href={`tel:${order.phone.replace(/[^\d+]/g, '')}`}>Позвонить</a>}
@@ -126,7 +128,7 @@ export function ShoppingHub({ orders }: { orders: Order[] }) {
                   <span className={order.menuApprovedAt ? 'chip ok' : 'chip warn'}>{order.menuApprovedAt ? 'Меню согласовано' : 'Меню не согласовано'}</span>
                 </div>
               </a>
-              {order.boom && <div className="app-card-links"><a href={`/boom/${order.id}`}>Чек-лист Boom</a></div>}
+              <div className="app-card-links"><a href={`/orders?open=${order.id}`}>Заявка</a>{order.boom && <a href={`/boom/${order.id}`}>Чек-лист Boom</a>}</div>
             </li>
           )
         })}
@@ -223,6 +225,65 @@ function PushSettings() {
   )
 }
 
+function PasskeySettings() {
+  const [keys, setKeys] = useState<PasskeyInfo[] | null>(null)
+  const [supported, setSupported] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const [info, setInfo] = useState('')
+
+  async function load() {
+    const result = await (listPasskeysFn as unknown as Call<{ ok: boolean; keys: PasskeyInfo[]; supported: boolean }>)().catch(() => null)
+    if (result?.ok) { setKeys(result.keys); setSupported(result.supported) } else setKeys([])
+  }
+
+  useEffect(() => { void load() }, [])
+
+  async function add() {
+    setBusy(true)
+    setInfo('')
+    try {
+      const { options } = await (passkeyRegisterOptions as unknown as Call<{ options: unknown | null }>)()
+      if (!options) { setInfo('На этом адресе Face ID включить нельзя. Откройте приложение с olivia.kitchen или olivia-kitchen-test.vercel.app.'); setBusy(false); return }
+      const response = await startRegistration({ optionsJSON: options as never })
+      const result = await (passkeyRegisterVerify as unknown as Call<{ ok: boolean }>)({ data: { response } })
+      setInfo(result.ok ? 'Face ID включён на этом телефоне.' : 'Не получилось сохранить. Попробуйте ещё раз.')
+      await load()
+    } catch {
+      setInfo('Включение отменено.')
+    }
+    setBusy(false)
+  }
+
+  async function remove(id: string) {
+    setBusy(true)
+    await (passkeyRemoveFn as unknown as Call<{ ok: boolean }>)({ data: { id } }).catch(() => null)
+    await load()
+    setBusy(false)
+  }
+
+  return (
+    <section className="app-block">
+      <h2>Вход по Face ID</h2>
+      {keys === null && <p className="app-muted">Проверяю…</p>}
+      {keys !== null && !supported && <p className="app-muted">Здесь Face ID включить нельзя, только на olivia.kitchen и olivia-kitchen-test.vercel.app.</p>}
+      {keys !== null && supported && (
+        <>
+          <p className="app-muted">{keys.length === 0 ? 'Пока не включён. После включения вход будет по Face ID, а пароль останется запасным.' : 'Включён на устройствах:'}</p>
+          {keys.length > 0 && (
+            <ul className="app-links">
+              {keys.map(key => (
+                <li key={key.id} className="app-key"><span>{key.name}</span><button type="button" className="ord-secondary" onClick={() => remove(key.id)} disabled={busy}>Убрать</button></li>
+              ))}
+            </ul>
+          )}
+          <div className="ord-actions"><button type="button" onClick={add} disabled={busy}>{keys.length === 0 ? 'Включить Face ID' : 'Добавить это устройство'}</button></div>
+        </>
+      )}
+      {info && <p className="app-muted" role="status">{info}</p>}
+    </section>
+  )
+}
+
 export function MorePage() {
   async function leave() {
     await (logoutOrders as unknown as Call<{ ok: boolean }>)()
@@ -241,6 +302,7 @@ export function MorePage() {
         </ul>
       </section>
       <PushSettings />
+      <PasskeySettings />
       <section className="app-block">
         <h2>Сайт</h2>
         <ul className="app-links">
