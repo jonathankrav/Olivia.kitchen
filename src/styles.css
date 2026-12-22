@@ -450,8 +450,8 @@ h1,.hero-copy h1,.local-hero h1,.services-count strong{font-size:var(--fs-h1)}
 .boom-line strong{text-align:right;font-size:15px;overflow-wrap:anywhere}
 .boom-top{display:flex;align-items:flex-start}
 .boom-page .boom-top label{flex:1;min-width:0}
-.boom-photo{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px;max-width:130px;padding:10px 12px 8px 0}
-.boom-photo .ord-secondary{min-height:44px;padding:6px 12px;font-size:13px}
+.boom-photo{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px;max-width:150px;padding:8px 12px 8px 0}
+.boom-photo>.ord-secondary{min-height:44px;padding:6px 10px;font-size:13px;white-space:nowrap}
 .boom-photo small{font-size:12px;text-align:right}
 .boom-page .boom-thumb{display:block;width:96px;height:96px;padding:0;border:1px solid rgba(0,0,0,.15);border-radius:10px;overflow:hidden;background:none;cursor:zoom-in}
 .boom-thumb img{display:block;width:100%;height:100%;object-fit:cover}
