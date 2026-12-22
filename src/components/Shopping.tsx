@@ -26,7 +26,7 @@ export function ShoppingApp({ order, recipes }: { order: Order | null; recipes: 
 function ShoppingList({ order, recipes }: { order: Order; recipes: Record<string, Recipe> }) {
   const list = useMemo(() => buildShoppingList(order, recipes), [order, recipes])
   const [saved, setSaved] = useState<Shopping>(order.shopping ?? { checked: [], actual: '', finished: false, estimate: null, finishedAt: null })
-  const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
+  const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'error' | 'queued'>('idle')
   const latest = useRef(saved)
   const timer = useRef<number | null>(null)
   const dirty = useRef(false)
@@ -37,16 +37,51 @@ function ShoppingList({ order, recipes }: { order: Order; recipes: Record<string
   const actual = parseNumber(saved.actual)
   const bought = list.lines.filter(line => saved.checked.includes(line.key)).length
 
+  const pendingKey = `shop-pending:${order.id}`
+
+  function readPending(): Shopping | null {
+    try {
+      const raw = window.localStorage.getItem(pendingKey)
+      return raw ? (JSON.parse(raw) as Shopping) : null
+    } catch {
+      return null
+    }
+  }
+
   async function persist(next: Shopping) {
     setState('saving')
     dirty.current = false
-    const result = await (updateOrder as unknown as Call<{ order: Order | null }>)({ data: { id: order.id, patch: { shopping: next } } })
-    setState(result.order ? 'saved' : 'error')
+    const body = JSON.stringify(next)
+    try {
+      const result = await (updateOrder as unknown as Call<{ order: Order | null }>)({ data: { id: order.id, patch: { shopping: next } } })
+      if (result.order) {
+        try { if (window.localStorage.getItem(pendingKey) === body) window.localStorage.removeItem(pendingKey) } catch { /* storage unavailable */ }
+        setState('saved')
+      } else setState('queued')
+    } catch {
+      setState('queued')
+    }
   }
+
+  useEffect(() => {
+    const pending = readPending()
+    if (pending) {
+      latest.current = pending
+      setSaved(pending)
+      void persist(pending)
+    }
+    const flush = () => {
+      const waiting = readPending()
+      if (waiting) void persist(waiting)
+    }
+    window.addEventListener('online', flush)
+    return () => window.removeEventListener('online', flush)
+  }, [])
 
   function change(next: Shopping, immediate = false) {
     latest.current = next
     dirty.current = true
+    try { window.localStorage.setItem(pendingKey, JSON.stringify(next)) } catch { /* storage unavailable */ }
     setSaved(next)
     setState('idle')
     if (timer.current !== null) window.clearTimeout(timer.current)
@@ -80,7 +115,7 @@ function ShoppingList({ order, recipes }: { order: Order; recipes: Record<string
     <main className="ord-page shop-page" dir="ltr" lang="ru">
       <header className="ord-top">
         <h1>Закупка</h1>
-        <div className="ord-top-actions"><Link to="/orders" className="ord-link">К заявкам</Link></div>
+        <div className="ord-top-actions"><a href="/app/shopping" className="ord-link">К закупкам</a></div>
       </header>
       <section className="shop-head">
         <strong>{title}</strong>
@@ -120,7 +155,7 @@ function ShoppingList({ order, recipes }: { order: Order; recipes: Record<string
           {saved.finished
             ? <button type="button" className="ord-secondary" onClick={reopen}>Вернуть в работу</button>
             : <button type="button" className="ord-save" onClick={finish} disabled={list.lines.length === 0}>Завершить закупку</button>}
-          <span className="ord-state" role="status">{state === 'saving' ? 'Сохраняю…' : state === 'saved' ? 'Сохранено' : state === 'error' ? 'Не удалось сохранить' : ''}</span>
+          <span className="ord-state" role="status">{state === 'saving' ? 'Сохраняю…' : state === 'saved' ? 'Сохранено' : state === 'queued' ? 'Нет сети. Сохранено на телефоне, отправится позже' : state === 'error' ? 'Не удалось сохранить' : ''}</span>
         </div>
       </section>
     </main>

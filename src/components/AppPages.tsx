@@ -1,0 +1,255 @@
+import { useEffect, useState } from 'react'
+import { eventDateISO, formatEventDate, orderStatuses, type Order } from '@/lib/orders-types'
+import { getPushState, pushSubscribe, pushTest, pushUnsubscribe, type PushState } from '@/lib/push'
+import { logoutOrders } from '@/lib/orders'
+import { useOnline } from '@/components/AppShell'
+
+type Call<T> = (options?: { data: Record<string, unknown> }) => Promise<T>
+
+function todayIsrael() {
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' })
+}
+
+function daysUntil(iso: string) {
+  const [ty, tm, td] = todayIsrael().split('-').map(Number)
+  const [y, m, d] = iso.split('-').map(Number)
+  return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(ty, tm - 1, td)) / 86400000)
+}
+
+function dayWord(days: number) {
+  if (days === 0) return 'сегодня'
+  if (days === 1) return 'завтра'
+  const last = days % 10
+  const tail = days % 100
+  const word = tail >= 11 && tail <= 14 ? 'дней' : last === 1 ? 'день' : last >= 2 && last <= 4 ? 'дня' : 'дней'
+  return `через ${days} ${word}`
+}
+
+function statusLabel(status: Order['status']) {
+  return orderStatuses.find(item => item.value === status)?.label ?? status
+}
+
+type Upcoming = { order: Order; iso: string; days: number }
+
+function upcomingOrders(orders: Order[]): Upcoming[] {
+  const list: Upcoming[] = []
+  for (const order of orders) {
+    if (order.status === 'cancelled' || order.status === 'done') continue
+    const iso = eventDateISO(order.date)
+    if (!iso) continue
+    const days = daysUntil(iso)
+    if (days >= 0) list.push({ order, iso, days })
+  }
+  return list.sort((a, b) => a.iso.localeCompare(b.iso))
+}
+
+function who(order: Order) {
+  return order.name || order.phone || 'Без имени'
+}
+
+export function TodayPage({ orders }: { orders: Order[] }) {
+  const upcoming = upcomingOrders(orders)
+  const fresh = orders.filter(order => order.status === 'new')
+  const attention = upcoming.filter(item => item.days <= 14 && !item.order.menuApprovedAt)
+  const today = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Jerusalem' })
+
+  return (
+    <main className="ord-page app-page" dir="ltr" lang="ru">
+      <header className="ord-top"><h1>Сегодня</h1><span className="app-date">{today}</span></header>
+
+      <section className="app-block">
+        <h2>Требует внимания</h2>
+        {fresh.length === 0 && attention.length === 0 && <p className="app-muted">Всё спокойно: новых заявок нет, меню ближайших мероприятий согласованы.</p>}
+        {fresh.length > 0 && <a className="app-alert" href="/orders">Новых заявок: {fresh.length}<span>Открыть заявки</span></a>}
+        {attention.map(({ order, days }) => (
+          <a key={order.id} className="app-alert" href="/orders">Меню не согласовано: {who(order)}<span>{dayWord(days)}</span></a>
+        ))}
+      </section>
+
+      <section className="app-block">
+        <h2>Ближайшие мероприятия</h2>
+        {upcoming.length === 0 && <p className="app-muted">Мероприятий с датой пока нет.</p>}
+        <ul className="app-cards">
+          {upcoming.map(({ order, days }) => (
+            <li key={order.id} className="app-card">
+              <div className="app-card-top">
+                <strong>{who(order)}</strong>
+                <span className={`ord-badge ord-${order.status}`}>{statusLabel(order.status)}</span>
+              </div>
+              <div className="app-card-meta">{formatEventDate(order.date)} · {dayWord(days)}{order.guests ? ` · ${order.confirmedGuests || order.guests} гост.` : ''}</div>
+              <div className="app-chips">
+                <span className={order.menuApprovedAt ? 'chip ok' : 'chip warn'}>{order.menuApprovedAt ? 'Меню согласовано' : 'Меню не согласовано'}</span>
+                {order.menuImage && <span className="chip">Есть фото меню</span>}
+                {order.shopping?.finished && <span className="chip ok">Закупка завершена</span>}
+              </div>
+              <div className="app-card-links">
+                <a href="/orders">Заявка</a>
+                <a href={`/shopping/${order.id}`}>Закупка</a>
+                {order.phone && <a href={`tel:${order.phone.replace(/[^\d+]/g, '')}`}>Позвонить</a>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
+  )
+}
+
+export function ShoppingHub({ orders }: { orders: Order[] }) {
+  const upcoming = upcomingOrders(orders)
+  const online = useOnline()
+  const [saved, setSaved] = useState(0)
+
+  useEffect(() => {
+    if (!navigator.onLine) return
+    let done = 0
+    const urls = ['/app', '/app/shopping', '/app/more', '/orders', ...upcoming.map(item => `/shopping/${item.order.id}`)]
+    Promise.all(urls.map(url => fetch(url, { credentials: 'same-origin' }).then(response => { if (response.ok) done += 1 }).catch(() => null))).then(() => setSaved(done))
+  }, [])
+
+  return (
+    <main className="ord-page app-page" dir="ltr" lang="ru">
+      <header className="ord-top"><h1>Закупки</h1></header>
+      <p className="app-muted">{online ? (saved > 0 ? 'Списки сохранены на телефоне и будут открываться без интернета.' : 'Сохраняю списки на телефон…') : 'Нет сети. Списки открываются из сохранённого.'}</p>
+      {upcoming.length === 0 && <p className="ord-empty">Для закупок нужна заявка с датой в будущем.</p>}
+      <ul className="app-cards">
+        {upcoming.map(({ order, days }) => {
+          const bought = order.shopping?.checked.length ?? 0
+          return (
+            <li key={order.id} className="app-card">
+              <a className="app-card-main" href={`/shopping/${order.id}`}>
+                <div className="app-card-top"><strong>{who(order)}</strong><span className="app-go">Список →</span></div>
+                <div className="app-card-meta">{formatEventDate(order.date)} · {dayWord(days)}{order.guests ? ` · ${order.confirmedGuests || order.guests} гост.` : ''}</div>
+                <div className="app-chips">
+                  {order.shopping?.finished ? <span className="chip ok">Закупка завершена</span> : <span className="chip">{bought > 0 ? `Куплено позиций: ${bought}` : 'Ещё не начата'}</span>}
+                  <span className={order.menuApprovedAt ? 'chip ok' : 'chip warn'}>{order.menuApprovedAt ? 'Меню согласовано' : 'Меню не согласовано'}</span>
+                </div>
+              </a>
+            </li>
+          )
+        })}
+      </ul>
+    </main>
+  )
+}
+
+function urlBase64ToBytes(value: string) {
+  const padded = value + '='.repeat((4 - (value.length % 4)) % 4)
+  const raw = atob(padded.replace(/-/g, '+').replace(/_/g, '/'))
+  return Uint8Array.from(raw, char => char.charCodeAt(0))
+}
+
+type PushMode = 'loading' | 'unsupported' | 'install' | 'blocked' | 'off' | 'on' | 'server'
+
+function PushSettings() {
+  const [mode, setMode] = useState<PushMode>('loading')
+  const [info, setInfo] = useState<string>('')
+  const [busy, setBusy] = useState(false)
+  const [key, setKey] = useState('')
+
+  useEffect(() => {
+    let alive = true
+    async function detect() {
+      const state = await (getPushState as unknown as Call<PushState>)()
+      if (!alive) return
+      if (!state.authed || !state.ready) { setMode('server'); return }
+      setKey(state.publicKey)
+      const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
+      if (!supported) { setMode(/iphone|ipad|ipod/i.test(navigator.userAgent) ? 'install' : 'unsupported'); return }
+      if (Notification.permission === 'denied') { setMode('blocked'); return }
+      const registration = await navigator.serviceWorker.ready
+      const subscription = await registration.pushManager.getSubscription()
+      if (alive) setMode(subscription && Notification.permission === 'granted' ? 'on' : 'off')
+    }
+    detect().catch(() => alive && setMode('unsupported'))
+    return () => { alive = false }
+  }, [])
+
+  async function enable() {
+    setBusy(true)
+    setInfo('')
+    try {
+      const permission = await Notification.requestPermission()
+      if (permission !== 'granted') { setMode(permission === 'denied' ? 'blocked' : 'off'); setBusy(false); return }
+      const registration = await navigator.serviceWorker.ready
+      const existing = await registration.pushManager.getSubscription()
+      const subscription = existing ?? await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToBytes(key) as unknown as BufferSource })
+      const response = await (pushSubscribe as unknown as Call<{ ok: boolean }>)({ data: { subscription: subscription.toJSON() } })
+      setMode(response.ok ? 'on' : 'off')
+      if (!response.ok) setInfo('Не удалось сохранить подписку. Попробуйте ещё раз.')
+    } catch {
+      setInfo('Не получилось включить уведомления.')
+    }
+    setBusy(false)
+  }
+
+  async function disable() {
+    setBusy(true)
+    try {
+      const registration = await navigator.serviceWorker.ready
+      const subscription = await registration.pushManager.getSubscription()
+      if (subscription) {
+        await (pushUnsubscribe as unknown as Call<{ ok: boolean }>)({ data: { endpoint: subscription.endpoint } })
+        await subscription.unsubscribe()
+      }
+      setMode('off')
+    } catch {
+      setInfo('Не получилось выключить.')
+    }
+    setBusy(false)
+  }
+
+  async function test() {
+    setBusy(true)
+    const result = await (pushTest as unknown as Call<{ sent: number; failed: number }>)().catch(() => ({ sent: 0, failed: 1 }))
+    setInfo(result.sent > 0 ? 'Отправлено. Уведомление должно прийти через пару секунд.' : 'Не отправилось. Выключите и включите уведомления заново.')
+    setBusy(false)
+  }
+
+  return (
+    <section className="app-block">
+      <h2>Уведомления</h2>
+      {mode === 'loading' && <p className="app-muted">Проверяю…</p>}
+      {mode === 'server' && <p className="app-muted">Уведомления на сервере ещё не настроены.</p>}
+      {mode === 'unsupported' && <p className="app-muted">Этот браузер не поддерживает уведомления.</p>}
+      {mode === 'install' && <p className="app-muted">На iPhone уведомления работают только в установленном приложении. Откройте этот адрес в Safari, нажмите «Поделиться», затем «На экран Домой», откройте приложение с экрана и вернитесь сюда.</p>}
+      {mode === 'blocked' && <p className="app-muted">Уведомления запрещены. Разрешите их в Настройки, Уведомления, Olivia.</p>}
+      {mode === 'off' && <><p className="app-muted">О новых заявках с сайта будет приходить уведомление.</p><button type="button" onClick={enable} disabled={busy}>Включить уведомления</button></>}
+      {mode === 'on' && <><p className="app-muted">Уведомления включены на этом телефоне.</p><div className="ord-actions"><button type="button" className="ord-secondary" onClick={test} disabled={busy}>Тестовое уведомление</button><button type="button" className="ord-secondary" onClick={disable} disabled={busy}>Выключить</button></div></>}
+      {info && <p className="app-muted" role="status">{info}</p>}
+    </section>
+  )
+}
+
+export function MorePage() {
+  async function leave() {
+    await (logoutOrders as unknown as Call<{ ok: boolean }>)()
+    window.location.href = '/app'
+  }
+
+  return (
+    <main className="ord-page app-page" dir="ltr" lang="ru">
+      <header className="ord-top"><h1>Ещё</h1></header>
+      <section className="app-block">
+        <h2>Рабочее</h2>
+        <ul className="app-links">
+          <li><a href="/dishes">Блюда и рецепты<small>Меню сайта, ингредиенты, цены</small></a></li>
+          <li><a href="/kniga">Книга рецептов<small>Русская версия</small></a></li>
+          <li><a href="/kniga_germ">Rezeptbuch<small>Немецкая версия</small></a></li>
+        </ul>
+      </section>
+      <PushSettings />
+      <section className="app-block">
+        <h2>Сайт</h2>
+        <ul className="app-links">
+          <li><a href="https://olivia.kitchen">https://olivia.kitchen<small>Открыть публичный сайт</small></a></li>
+        </ul>
+      </section>
+      <section className="app-block">
+        <h2>Установка на iPhone</h2>
+        <p className="app-muted">Откройте https://olivia.kitchen/app в Safari, нажмите «Поделиться» и выберите «На экран Домой». Дальше приложение открывается с иконки, без адресной строки.</p>
+      </section>
+      <section className="app-block"><button type="button" className="ord-secondary" onClick={leave}>Выйти</button></section>
+    </main>
+  )
+}

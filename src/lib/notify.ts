@@ -21,7 +21,8 @@ export const notifyRequest = createServerFn({ method: 'POST' }).handler(async (c
   const { saveSiteOrder } = await import('@/server/orders-store')
   const { sendRequestNotification } = await import('@/server/telegram')
   const { sendRequestEmail, sendClientReply } = await import('@/server/mail')
-  const [saved, sent, mailed] = await Promise.allSettled([saveSiteOrder(input), sendRequestNotification(input), sendRequestEmail(input), sendClientReply(input)])
+  const { notifyNewOrder } = await import('@/server/push-store')
+  const [saved, sent, mailed] = await Promise.allSettled([saveSiteOrder(input), sendRequestNotification(input), sendRequestEmail(input), sendClientReply(input), notifyNewOrder(input)])
   const yes = (result: PromiseSettledResult<boolean>) => result.status === 'fulfilled' && result.value
   return { ok: yes(saved) || yes(sent) || yes(mailed), mail: yes(mailed) }
 })
