@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { updateOrder } from '@/lib/orders'
+import { BoomPhoto } from '@/components/BoomPhoto'
+import { listBoomPhotosFn, updateOrder } from '@/lib/orders'
 import { formatEventDate, type Boom, type Order } from '@/lib/orders-types'
 import { parseNumber } from '@/lib/dishes-types'
 
@@ -38,6 +39,8 @@ function BoomList({ order }: { order: Order }) {
   const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
   const [name, setName] = useState('')
   const [qty, setQty] = useState('')
+  const [photos, setPhotos] = useState<string[]>([])
+  const [photoError, setPhotoError] = useState(false)
   const latest = useRef(boom)
   const timer = useRef<number | null>(null)
   const dirty = useRef(false)
@@ -84,6 +87,18 @@ function BoomList({ order }: { order: Order }) {
     }
   }, [])
 
+  async function loadPhotos() {
+    setPhotoError(false)
+    const result = await (listBoomPhotosFn as unknown as Call<{ items: string[] | null }>)({ data: { id: order.id } }).catch(() => ({ items: null }))
+    if (!alive.current) return
+    if (result.items) setPhotos(result.items)
+    else setPhotoError(true)
+  }
+
+  useEffect(() => {
+    void loadPhotos()
+  }, [])
+
   function toggle(id: string) {
     const current = latest.current
     change({ ...current, checked: current.checked.includes(id) ? current.checked.filter(item => item !== id) : [...current.checked, id] })
@@ -115,6 +130,7 @@ function BoomList({ order }: { order: Order }) {
         <div className="ord-top-actions"><Link to="/orders" className="ord-link">К заявкам</Link></div>
       </header>
       <section className="shop-head"><strong>{title}</strong></section>
+      {photoError && <p className="ord-warning">Не удалось загрузить фото. <button type="button" className="ord-secondary" onClick={() => void loadPhotos()}>Повторить</button></p>}
       {boom.items.length === 0 ? <p className="ord-empty">Список пуст.</p> : (
         <ul className="shop-list">
           {boom.items.map(item => {
@@ -122,10 +138,13 @@ function BoomList({ order }: { order: Order }) {
             const sum = lineSum(item)
             return (
               <li key={item.id} className={checked ? 'done' : ''}>
+                <div className="boom-top">
                 <label>
                   <input type="checkbox" checked={checked} onChange={() => toggle(item.id)} />
                   <span className="shop-name"><b>{item.name}</b></span>
                 </label>
+                <BoomPhoto orderId={order.id} itemId={item.id} name={item.name} stored={photos.includes(item.id)} />
+                </div>
                 <div className="boom-line">
                   <span>Кол-во</span>
                   <input inputMode="decimal" maxLength={40} value={item.qty.replace(/\s*шт\.?$/, '')} placeholder="1" aria-label={`Количество: ${item.name}`} onChange={event => edit(item.id, { qty: event.target.value })} />

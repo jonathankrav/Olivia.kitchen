@@ -92,6 +92,45 @@ function boom(value: unknown): Boom | null {
   return { items, checked: items.map(item => item.id).filter(id => checked.includes(id)), total: priceText(input.total) }
 }
 
+const boomPhotoPattern = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/
+
+function boomPhotoKey(id: unknown) {
+  return endpoint() && typeof id === 'string' && /^[\w-]{1,80}$/.test(id) ? `order_boom_img:${id}` : null
+}
+
+function boomItemId(value: unknown) {
+  return typeof value === 'string' && /^[\w-]{1,60}$/.test(value) ? value : null
+}
+
+export async function listBoomPhotos(id: unknown): Promise<string[]> {
+  const key = boomPhotoKey(id)
+  if (!key) return []
+  const items = await command(['HKEYS', key])
+  return Array.isArray(items) ? items.map(String) : []
+}
+
+export async function getBoomPhoto(id: unknown, item: unknown): Promise<string | null> {
+  const key = boomPhotoKey(id)
+  const field = boomItemId(item)
+  if (!key || !field) return null
+  const raw = await command(['HGET', key, field])
+  return typeof raw === 'string' ? raw : null
+}
+
+export async function setBoomPhoto(id: unknown, item: unknown, image: unknown): Promise<boolean> {
+  const key = boomPhotoKey(id)
+  const field = boomItemId(item)
+  if (!key || !field) return false
+  if (image === null) {
+    await command(['HDEL', key, field])
+    return true
+  }
+  if (typeof image !== 'string' || image.length > 950_000 || !boomPhotoPattern.test(image)) return false
+  if (!(await getOrder(id))) return false
+  await command(['HSET', key, field, image])
+  return true
+}
+
 export async function getOrder(id: unknown): Promise<Order | null> {
   if (!endpoint() || typeof id !== 'string' || id.length > 80) return null
   return parse(await command(['HGET', hashKey, id]))
@@ -202,6 +241,7 @@ export async function updateOrder(id: unknown, patch: unknown): Promise<Order | 
 export async function deleteOrder(id: unknown): Promise<boolean> {
   if (!endpoint() || typeof id !== 'string' || id.length > 80) return false
   await command(['HDEL', hashKey, id])
+  await command(['DEL', `order_boom_img:${id}`]).catch(() => null)
   return true
 }
 

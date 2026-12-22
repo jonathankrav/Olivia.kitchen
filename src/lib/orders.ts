@@ -102,3 +102,35 @@ export const removeOrder = createServerFn({ method: 'POST' }).handler(async (con
     return { ok: false }
   }
 })
+
+export const listBoomPhotosFn = createServerFn({ method: 'POST' }).handler(async (context): Promise<{ items: string[] | null }> => {
+  if (!(await authorised())) return { items: null }
+  const store = await import('@/server/orders-store')
+  try {
+    return { items: await store.listBoomPhotos((context as unknown as Input).data?.id) }
+  } catch {
+    return { items: null }
+  }
+})
+
+export const getBoomPhotoFn = createServerFn({ method: 'POST' }).handler(async (context): Promise<{ image: string | null }> => {
+  if (!(await authorised())) return { image: null }
+  const store = await import('@/server/orders-store')
+  const input = (context as unknown as Input).data
+  try {
+    return { image: await store.getBoomPhoto(input?.id, input?.item) }
+  } catch {
+    return { image: null }
+  }
+})
+
+export const setBoomPhotoFn = createServerFn({ method: 'POST' }).handler(async (context): Promise<{ ok: boolean }> => {
+  if (!(await authorised())) return { ok: false }
+  const store = await import('@/server/orders-store')
+  const input = (context as unknown as Input).data
+  try {
+    return { ok: await store.setBoomPhoto(input?.id, input?.item, input?.image ?? null) }
+  } catch {
+    return { ok: false }
+  }
+})
