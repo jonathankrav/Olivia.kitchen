@@ -33,5 +33,6 @@ export function boomSeed(order: Pick<Order, 'name' | 'date'>): Boom | null {
   if (!/борис|boris|בוריס/i.test(order.name)) return null
   const date = eventDateISO(order.date)
   if (date !== null && date !== '2027-01-02') return null
-  return { items: rows.map(([name, qty], index) => ({ id: `boris-${index + 1}`, name, qty })), checked: [] }
+  const items = rows.map(([name, qty], index) => ({ id: `boris-${index + 1}`, name, qty }))
+  return { items: items.filter(item => item.id !== 'boris-18'), checked: [] }
 }

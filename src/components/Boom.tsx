@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { BoomPhoto } from '@/components/BoomPhoto'
-import { listBoomPhotosFn, updateOrder } from '@/lib/orders'
+import { BoomReceipts } from '@/components/BoomReceipts'
+import { listBoomPhotosFn, setBoomPhotoFn, updateOrder } from '@/lib/orders'
 import { formatEventDate, type Boom, type Order } from '@/lib/orders-types'
 import { parseNumber } from '@/lib/dishes-types'
 
@@ -40,6 +41,7 @@ function BoomList({ order }: { order: Order }) {
   const [name, setName] = useState('')
   const [qty, setQty] = useState('')
   const [photos, setPhotos] = useState<string[]>([])
+  const [removing, setRemoving] = useState(false)
   const [photoError, setPhotoError] = useState(false)
   const latest = useRef(boom)
   const timer = useRef<number | null>(null)
@@ -109,6 +111,13 @@ function BoomList({ order }: { order: Order }) {
     change({ ...current, items: current.items.map(item => item.id === id ? { ...item, ...patch } : item) })
   }
 
+  function removeItem(id: string, itemName: string) {
+    if (!window.confirm(`Удалить из списка: ${itemName}?`)) return
+    const current = latest.current
+    change({ ...current, items: current.items.filter(item => item.id !== id), checked: current.checked.filter(item => item !== id) })
+    void (setBoomPhotoFn as unknown as Call<{ ok: boolean }>)({ data: { id: order.id, item: id, image: null } }).catch(() => null)
+  }
+
   function add(event: React.FormEvent) {
     event.preventDefault()
     if (!name.trim()) return
@@ -152,6 +161,7 @@ function BoomList({ order }: { order: Order }) {
                   <input inputMode="decimal" maxLength={20} value={item.price ?? ''} placeholder="₪" aria-label={`Цена за штуку, ₪: ${item.name}`} onChange={event => edit(item.id, { price: event.target.value })} />
                   <strong>{sum === null ? '' : `= ${money(sum)}`}</strong>
                 </div>
+                {removing && <button type="button" className="ord-secondary boom-remove" onClick={() => removeItem(item.id, item.name)}>Удалить из списка</button>}
               </li>
             )
           })}
@@ -162,6 +172,8 @@ function BoomList({ order }: { order: Order }) {
         <input value={qty} maxLength={40} inputMode="decimal" onChange={event => setQty(event.target.value)} placeholder="Кол-во" aria-label="Количество" />
         <button type="submit" className="ord-secondary">Добавить</button>
       </form>
+      {boom.items.length > 0 && <button type="button" className="boom-toggle" aria-pressed={removing} onClick={() => setRemoving(!removing)}>{removing ? 'Готово' : 'Удалить лишние позиции'}</button>}
+      <BoomReceipts orderId={order.id} stored={photos.filter(id => id.startsWith('receipt-'))} />
       <section className="shop-total" aria-label="Итого">
         <div className="shop-total-row"><span>Куплено</span><strong>{bought} из {boom.items.length}</strong></div>
         <div className="shop-total-row"><span>Общая сумма</span><strong>{money(total)}</strong></div>

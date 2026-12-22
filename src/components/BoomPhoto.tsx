@@ -3,9 +3,9 @@ import { getBoomPhotoFn, setBoomPhotoFn } from '@/lib/orders'
 
 type Call<T> = (options: { data: Record<string, unknown> }) => Promise<T>
 
-async function shrink(file: File) {
+async function shrink(file: File, side: number) {
   const bitmap = await createImageBitmap(file)
-  const scale = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height))
+  const scale = Math.min(1, side / Math.max(bitmap.width, bitmap.height))
   const canvas = document.createElement('canvas')
   canvas.width = Math.round(bitmap.width * scale)
   canvas.height = Math.round(bitmap.height * scale)
@@ -13,10 +13,15 @@ async function shrink(file: File) {
   if (!context) throw new Error('Canvas is not available')
   context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
   bitmap.close()
-  return canvas.toDataURL('image/jpeg', 0.8)
+  for (const quality of [0.8, 0.65, 0.5, 0.35]) {
+    const data = canvas.toDataURL('image/jpeg', quality)
+    if (data.length < 900_000) return data
+  }
+  if (side <= 800) throw new Error('The photo is too large')
+  return shrink(file, Math.round(side * 0.7))
 }
 
-export function BoomPhoto({ orderId, itemId, name, stored }: { orderId: string; itemId: string; name: string; stored: boolean }) {
+export function BoomPhoto({ orderId, itemId, name, stored, file, receipt = false, onRemoved }: { orderId: string; itemId: string; name: string; stored: boolean; file?: File; receipt?: boolean; onRemoved?: () => void }) {
   const [image, setImage] = useState<string | null>(null)
   const [state, setState] = useState<'idle' | 'loading' | 'saving' | 'unsaved' | 'unread' | 'missing'>('idle')
   const [open, setOpen] = useState(false)
@@ -37,6 +42,10 @@ export function BoomPhoto({ orderId, itemId, name, stored }: { orderId: string; 
   }, [stored])
 
   useEffect(() => {
+    if (file) void attach(file)
+  }, [])
+
+  useEffect(() => {
     if (open) dialog.current?.showModal()
   }, [open])
 
@@ -47,14 +56,18 @@ export function BoomPhoto({ orderId, itemId, name, stored }: { orderId: string; 
   }
 
   async function pick(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]
+    const picked = event.target.files?.[0]
     event.target.value = ''
-    if (!file) return
+    if (picked) await attach(picked)
+  }
+
+  async function attach(source: File) {
     touched.current = true
     setOpen(false)
+    setState('saving')
     let data = ''
     try {
-      data = await shrink(file)
+      data = await shrink(source, receipt ? 2400 : 1200)
     } catch {
       setState('unread')
       return
@@ -76,6 +89,7 @@ export function BoomPhoto({ orderId, itemId, name, stored }: { orderId: string; 
     setOpen(false)
     setImage(null)
     setState('idle')
+    onRemoved?.()
   }
 
   const busy = state === 'saving' || state === 'loading'
@@ -92,7 +106,7 @@ export function BoomPhoto({ orderId, itemId, name, stored }: { orderId: string; 
       {image && state === 'unsaved' && <button type="button" className="boom-retry" onClick={() => void save(image)}>Не сохранено. Повторить</button>}
       {state === 'unread' && <small role="status">Не удалось открыть этот файл</small>}
       {open && image && (
-        <dialog ref={dialog} className="boom-dialog" onClose={() => setOpen(false)} aria-label={name}>
+        <dialog ref={dialog} className={receipt ? 'boom-dialog boom-dialog-tall' : 'boom-dialog'} onClose={() => setOpen(false)} aria-label={name}>
           <strong>{name}</strong>
           <img src={image} alt={name} />
           <div>
