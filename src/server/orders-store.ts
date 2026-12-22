@@ -89,7 +89,11 @@ function boom(value: unknown): Boom | null {
     if (id && name && !items.some(known => known.id === id)) items.push({ id, name, qty: oneLine(item.qty, 40), price: priceText(item.price) })
   }
   const checked = Array.isArray(input.checked) ? input.checked : []
-  return { items, checked: items.map(item => item.id).filter(id => checked.includes(id)), total: priceText(input.total) }
+  const known = items.map(item => item.id).filter(id => checked.includes(id))
+  if (!Array.isArray(input.receipts)) return { items, checked: known, total: priceText(input.total) }
+  const receipts = input.receipts.slice(0, 30).map(priceText)
+  const sum = receipts.reduce((total, entry) => total + (Number(entry.replace(',', '.')) || 0), 0)
+  return { items, checked: known, receipts, total: sum > 0 ? String(Math.round(sum * 100) / 100) : '' }
 }
 
 const imageKey = 'order_menu_img'

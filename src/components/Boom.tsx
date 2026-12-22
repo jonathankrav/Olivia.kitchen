@@ -131,6 +131,12 @@ function BoomList({ order }: { order: Order }) {
   const bought = boom.items.filter(item => boom.checked.includes(item.id)).length
 
   const total = boom.items.reduce((sum, item) => sum + (lineSum(item) ?? 0), 0)
+  const receipts = boom.receipts ?? (boom.total ? [boom.total] : [''])
+  const receiptsTotal = receipts.reduce((sum, entry) => sum + (parseNumber(entry) ?? 0), 0)
+
+  function setReceipts(list: string[]) {
+    change({ ...latest.current, receipts: list })
+  }
 
   return (
     <main className="ord-page shop-page boom-page" dir="ltr" lang="ru">
@@ -177,10 +183,17 @@ function BoomList({ order }: { order: Order }) {
       <section className="shop-total" aria-label="Итого">
         <div className="shop-total-row"><span>Куплено</span><strong>{bought} из {boom.items.length}</strong></div>
         <div className="shop-total-row"><span>Общая сумма</span><strong>{money(total)}</strong></div>
-        <label className="shop-total-row">
-          <span>Сумма по чеку, ₪</span>
-          <input inputMode="decimal" maxLength={20} value={boom.total ?? ''} placeholder="₪" onChange={event => change({ ...latest.current, total: event.target.value })} />
-        </label>
+        <div className="boom-receipts-sum">
+          {receipts.map((value, index) => (
+            <label className="shop-total-row" key={index}>
+              <span>Чек {index + 1}, ₪</span>
+              <input inputMode="decimal" maxLength={20} value={value} placeholder="₪" onChange={event => setReceipts(receipts.map((entry, position) => (position === index ? event.target.value : entry)))} />
+              {receipts.length > 1 && <button type="button" className="ord-secondary boom-receipt-del" aria-label={`Убрать чек ${index + 1}`} onClick={() => setReceipts(receipts.filter((_, position) => position !== index))}>×</button>}
+            </label>
+          ))}
+        </div>
+        <button type="button" className="ord-secondary" onClick={() => setReceipts([...receipts, ''])}>+ Ещё чек</button>
+        <div className="shop-total-row"><span>Сумма по чекам</span><strong>{money(receiptsTotal)}</strong></div>
         <span className="ord-state" role="status">{state === 'saving' ? 'Сохраняю…' : state === 'saved' ? 'Сохранено' : state === 'error' ? 'Нет связи, отметки ещё не сохранены. Не закрывайте страницу, пробую снова.' : ''}</span>
       </section>
     </main>

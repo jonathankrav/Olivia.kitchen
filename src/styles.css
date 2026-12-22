@@ -544,3 +544,7 @@ h1,.hero-copy h1,.local-hero h1,.services-count strong{font-size:var(--fs-h1)}
 
 .app-key{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;font-size:15px}
 .book-login-face{margin-top:10px;background:transparent;color:#354737;border:1px solid #9aa690}
+
+.boom-receipts-sum{display:flex;flex-direction:column;gap:8px;max-height:26vh;overflow-y:auto}
+.boom-receipts-sum .shop-total-row input{min-width:0;flex:1}
+.ord-page .boom-receipt-del{padding:6px 12px;min-width:40px}

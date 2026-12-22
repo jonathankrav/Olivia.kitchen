@@ -20,6 +20,7 @@ export type Boom = {
   items: { id: string; name: string; qty: string; price?: string }[]
   checked: string[]
   total?: string
+  receipts?: string[]
 }
 
 export type Order = {
