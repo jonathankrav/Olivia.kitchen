@@ -461,3 +461,13 @@ h1,.hero-copy h1,.local-hero h1,.services-count strong{font-size:var(--fs-h1)}
 .boom-dialog img{display:block;width:100%;max-height:70dvh;margin:10px 0;object-fit:contain}
 .boom-dialog div{display:flex;flex-wrap:wrap;gap:8px}
 .boom-dialog button{min-height:44px}
+.boom-page .boom-remove{margin:0 12px 12px;min-height:44px;color:#b3261e;border-color:#d9b3b3}
+.boom-page .boom-toggle{display:block;min-height:44px;margin-top:6px;padding:8px 0;border:0;background:none;color:#354737;text-decoration:underline}
+.boom-receipts{margin-top:18px;padding:14px;border:1px solid rgba(0,0,0,.12);border-radius:14px;background:#fff}
+.boom-receipts h2{margin:0 0 10px;font-size:18px}
+.boom-receipts>.ord-secondary{min-height:44px}
+.boom-receipt-list{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.boom-receipt-list .boom-photo{align-items:flex-start;padding:0}
+.boom-dialog-tall{overflow:auto}
+.boom-dialog-tall img{max-height:none}
+.boom-dialog-tall div{position:sticky;bottom:0;padding:8px 0;background:#fffefb}
