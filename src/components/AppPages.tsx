@@ -85,6 +85,7 @@ export function TodayPage({ orders }: { orders: Order[] }) {
               <div className="app-card-links">
                 <a href="/orders">Заявка</a>
                 <a href={`/shopping/${order.id}`}>Закупка</a>
+                {order.boom && <a href={`/boom/${order.id}`}>Boom</a>}
                 {order.phone && <a href={`tel:${order.phone.replace(/[^\d+]/g, '')}`}>Позвонить</a>}
               </div>
             </li>
@@ -103,7 +104,7 @@ export function ShoppingHub({ orders }: { orders: Order[] }) {
   useEffect(() => {
     if (!navigator.onLine) return
     let done = 0
-    const urls = ['/app', '/app/shopping', '/app/more', '/orders', ...upcoming.map(item => `/shopping/${item.order.id}`)]
+    const urls = ['/app', '/app/shopping', '/app/more', '/orders', ...upcoming.flatMap(item => [`/shopping/${item.order.id}`, ...(item.order.boom ? [`/boom/${item.order.id}`] : [])])]
     Promise.all(urls.map(url => fetch(url, { credentials: 'same-origin' }).then(response => { if (response.ok) done += 1 }).catch(() => null))).then(() => setSaved(done))
   }, [])
 
@@ -125,6 +126,7 @@ export function ShoppingHub({ orders }: { orders: Order[] }) {
                   <span className={order.menuApprovedAt ? 'chip ok' : 'chip warn'}>{order.menuApprovedAt ? 'Меню согласовано' : 'Меню не согласовано'}</span>
                 </div>
               </a>
+              {order.boom && <div className="app-card-links"><a href={`/boom/${order.id}`}>Чек-лист Boom</a></div>}
             </li>
           )
         })}
