@@ -20,7 +20,9 @@ function free(row: CostRow) {
 export function FinishCheck({ missed, noReceipts, emptyReceipts, costs, money, onFinish, onCancel }: Props) {
   const [choice, setChoice] = useState<Partial<Record<CostRow['field'], boolean>>>({})
   const panel = useRef<HTMLElement>(null)
-  useEffect(() => panel.current?.scrollIntoView({ block: 'start' }), [])
+  useEffect(() => {
+    panel.current?.scrollIntoView({ block: 'start' })
+  }, [])
   const chosen = (row: CostRow) => choice[row.field] ?? free(row)
   const missedCount = missed.reduce((sum, entry) => sum + entry.names.length, 0)
   const clean = missedCount === 0 && noReceipts.length === 0 && emptyReceipts.length === 0
