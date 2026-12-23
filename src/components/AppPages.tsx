@@ -297,6 +297,7 @@ export function MorePage() {
         <h2>Рабочее</h2>
         <ul className="app-links">
           <li><a href="/dishes">Блюда и рецепты<small>Меню сайта, ингредиенты, цены</small></a></li>
+          <li><a href="/app/shops">Магазины<small>Список и магазины по умолчанию</small></a></li>
           <li><a href="/kniga">Книга рецептов<small>Русская версия</small></a></li>
           <li><a href="/kniga_germ">Rezeptbuch<small>Немецкая версия</small></a></li>
         </ul>

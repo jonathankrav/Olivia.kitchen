@@ -548,3 +548,25 @@ h1,.hero-copy h1,.local-hero h1,.services-count strong{font-size:var(--fs-h1)}
 .boom-receipts-sum{display:flex;flex-direction:column;gap:8px;max-height:26vh;overflow-y:auto}
 .boom-receipts-sum .shop-total-row input{min-width:0;flex:1}
 .ord-page .boom-receipt-del{padding:6px 12px;min-width:40px}
+.shop-links{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.shop-filters{display:flex;gap:6px;margin:0 -14px 8px;padding:0 14px;overflow-x:auto;scrollbar-width:none}
+.shop-filters::-webkit-scrollbar{display:none}
+.ord-page .shop-filters button{flex:none;min-height:40px;padding:6px 14px;border:1px solid #9aa690;border-radius:999px;background:transparent;color:#354737;font-size:14px;white-space:nowrap}
+.ord-page .shop-filters button[aria-pressed=true]{background:#354737;border-color:#354737;color:#fffefb}
+.shop-agent{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 0 10px;font-size:13px;line-height:1.4;color:#4a4f45}
+.ord-page .shop-agent button{min-height:40px;padding:4px 0;border:0;background:none;color:#354737;font-size:13px;text-decoration:underline}
+.shop-tags{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 12px 58px}
+.ord-page .shop-tags select{width:auto;max-width:170px;min-height:40px;padding:4px 10px;border:1px solid #c9cfbf;border-radius:999px;background:#f4f1e8;color:#25301f;font-size:16px}
+.ord-page .shop-tags select.kind-food{background:#dfe8d3}
+.ord-page .shop-tags select.kind-dishware{background:#f1e3c4}
+.ord-page .shop-tags button{min-height:40px;padding:4px 6px;border:0;background:none;color:#b3261e;font-size:13px;text-decoration:underline}
+.shop-add{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.ord-page .shop-add textarea{width:100%;padding:10px 12px;font-size:16px;line-height:1.4}
+.shop-add button{min-height:44px}
+.shops-list{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:10px}
+.shops-list li{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid #dce0d3;border-radius:10px;background:#fffefb}
+.ord-page .shops-list label,.ord-page .shops-defaults label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#4a4f45}
+.ord-page .shops-list input{width:100%;min-height:44px;padding:8px 10px;font-size:16px}
+.shops-defaults{display:grid;gap:10px;margin:0 0 20px}
+.ord-page .shops-defaults select{width:100%;min-height:44px;padding:8px 10px;font-size:16px}
+.ord-page .shops-list button{align-self:flex-start;min-height:40px;padding:4px 0;border:0;background:none;color:#b3261e;font-size:14px;text-decoration:underline}

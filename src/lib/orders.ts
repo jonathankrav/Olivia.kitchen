@@ -2,8 +2,11 @@ import { createServerFn } from '@tanstack/react-start'
 import { deleteCookie, getCookie, setCookie } from '@tanstack/react-start/server'
 import type { Order, OrdersState } from '@/lib/orders-types'
 import type { Recipe } from '@/lib/dishes-types'
+import type { ItemTag, ShopSettings } from '@/lib/shops-types'
 
-export type ShoppingState = { authed: false } | { authed: true; order: Order | null; recipes: Record<string, Recipe> }
+export type ShoppingState = { authed: false } | { authed: true; order: Order | null; recipes: Record<string, Recipe>; shopping: ShopSettings; tags: Record<string, ItemTag> }
+
+const noShops: ShopSettings = { shops: [], defaults: { food: '', dishware: '' } }
 
 type Input = { data?: Record<string, unknown> }
 
@@ -64,11 +67,13 @@ export const getShopping = createServerFn({ method: 'GET' }).handler(async (cont
   const store = await import('@/server/orders-store')
   try {
     const order = await store.getOrder((context as unknown as Input).data?.id)
-    if (!order) return { authed: true, order: null, recipes: {} }
+    if (!order) return { authed: true, order: null, recipes: {}, shopping: noShops, tags: {} }
     const dishes = await import('@/server/dishes-store')
-    return { authed: true, order, recipes: await dishes.listRecipes() }
+    const sorting = await import('@/server/shops-store')
+    const [recipes, shopping, tags] = await Promise.all([dishes.listRecipes(), sorting.getSettings(), sorting.listTags()])
+    return { authed: true, order, recipes, shopping, tags }
   } catch {
-    return { authed: true, order: null, recipes: {} }
+    return { authed: true, order: null, recipes: {}, shopping: noShops, tags: {} }
   }
 })
 

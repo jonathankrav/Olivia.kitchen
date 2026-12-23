@@ -60,7 +60,18 @@ function dishes(value: unknown): string[] {
   return [...seen]
 }
 
-function shopping(value: unknown): Shopping | null {
+function extraItems(value: unknown): NonNullable<Shopping['extra']> {
+  const items: NonNullable<Shopping['extra']> = []
+  for (const entry of Array.isArray(value) ? value.slice(0, 300) : []) {
+    const item = (entry ?? {}) as Record<string, unknown>
+    const id = oneLine(item.id, 60)
+    const name = oneLine(item.name, 200)
+    if (id && name && !items.some(known => known.id === id)) items.push({ id, name, qty: oneLine(item.qty, 40) })
+  }
+  return items
+}
+
+function shopping(value: unknown, previous: Shopping | null): Shopping | null {
   if (!value || typeof value !== 'object') return null
   const item = value as Record<string, unknown>
   const checked = (Array.isArray(item.checked) ? item.checked : []).map(entry => oneLine(entry, 200)).filter(Boolean).slice(0, 400)
@@ -71,6 +82,7 @@ function shopping(value: unknown): Shopping | null {
     finished,
     estimate: amount(item.estimate),
     finishedAt: finished ? (typeof item.finishedAt === 'string' && item.finishedAt ? item.finishedAt.slice(0, 40) : new Date().toISOString()) : null,
+    extra: extraItems('extra' in item ? item.extra : previous?.extra),
   }
 }
 
@@ -257,8 +269,13 @@ export async function updateOrder(id: unknown, patch: unknown): Promise<Order | 
   if ('other' in changes) next.other = amount(changes.other)
   if ('proposedMenu' in changes) next.proposedMenu = dishes(changes.proposedMenu)
   if ('finalMenu' in changes) next.finalMenu = changes.finalMenu === null ? null : dishes(changes.finalMenu)
-  if ('shopping' in changes) next.shopping = shopping(changes.shopping)
+  if ('shopping' in changes) next.shopping = shopping(changes.shopping, current.shopping)
   if ('boom' in changes) next.boom = boom(changes.boom)
+  if (next.boom && changes.boomMarks && typeof changes.boomMarks === 'object') {
+    const marks = changes.boomMarks
+    const before = next.boom.checked
+    next.boom = { ...next.boom, checked: next.boom.items.map(item => item.id).filter(id => (typeof marks[id] === 'boolean' ? marks[id] : before.includes(id))) }
+  }
   if ('notes' in changes) next.notes = text(changes.notes, 8000)
   if ('otherNote' in changes) next.otherNote = text(changes.otherNote, 2000)
   for (const [key, limit] of [['name', 200], ['phone', 80], ['email', 200], ['date', 120], ['guests', 60], ['cuisine', 120]] as const) {

@@ -20,5 +20,5 @@ export const Route = createFileRoute('/shopping/$orderId')({
 function ShoppingPage() {
   const state = Route.useLoaderData()
   if (!state.authed) return <OrdersLogin title="Закупка" />
-  return <ShoppingApp order={state.order} recipes={state.recipes} />
+  return <ShoppingApp order={state.order} recipes={state.recipes} settings={state.shopping} tags={state.tags} />
 }
