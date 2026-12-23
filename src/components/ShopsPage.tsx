@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { saveShopsFn } from '@/lib/shops'
-import { itemKinds, kindLabels, type Shop, type ShopSettings } from '@/lib/shops-types'
+import { itemKinds, kindLabels, mainSide, type CostSide, type Shop, type ShopSettings } from '@/lib/shops-types'
 
 type Call<T> = (options: { data: Record<string, unknown> }) => Promise<T>
 
 export function ShopsPage({ initial }: { initial: ShopSettings | null }) {
-  const [settings, setSettings] = useState<ShopSettings>(initial ?? { shops: [], defaults: { food: '', produce: '', dishware: '' } })
+  const [settings, setSettings] = useState<ShopSettings>(initial ?? { shops: [], defaults: { food: '', produce: '', dishware: '' }, main: {} })
   const [state, setState] = useState<'idle' | 'dirty' | 'saving' | 'saved' | 'error'>('idle')
   const { shops, defaults } = settings
 
@@ -51,10 +51,17 @@ export function ShopsPage({ initial }: { initial: ShopSettings | null }) {
           </section>
           <section className="app-block">
             <h2>Список магазинов</h2>
+            <p className="app-muted">Купленное из другой категории считается по ценам из списка, остаток чека идёт в основную категорию магазина.</p>
             <ul className="shops-list">
               {shops.map(shop => (
                 <li key={shop.id}>
                   <label>Название<input value={shop.name} maxLength={40} required onChange={event => update({ shops: shops.map(item => (item.id === shop.id ? { ...item, name: event.target.value } : item)) })} /></label>
+                  <label>Основная категория
+                    <select value={mainSide(shop.id, settings.main)} onChange={event => update({ main: { ...settings.main, [shop.id]: event.target.value as CostSide } })}>
+                      <option value="cost">Продукты</option>
+                      <option value="dishware">Посуда</option>
+                    </select>
+                  </label>
                   <button type="button" onClick={() => remove(shop)}>Убрать магазин</button>
                 </li>
               ))}

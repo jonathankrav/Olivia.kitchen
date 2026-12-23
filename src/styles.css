@@ -573,7 +573,7 @@ h1,.hero-copy h1,.local-hero h1,.services-count strong{font-size:var(--fs-h1)}
 .ord-page .shops-list label,.ord-page .shops-defaults label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#4a4f45}
 .ord-page .shops-list input{width:100%;min-height:44px;padding:8px 10px;font-size:16px}
 .shops-defaults{display:grid;gap:10px;margin:0 0 20px}
-.ord-page .shops-defaults select{width:100%;min-height:44px;padding:8px 10px;font-size:16px}
+.ord-page .shops-list select,.ord-page .shops-defaults select{width:100%;min-height:44px;padding:8px 10px;font-size:16px}
 .ord-page .shops-list button{align-self:flex-start;min-height:40px;padding:4px 0;border:0;background:none;color:#b3261e;font-size:14px;text-decoration:underline}
 .shop-sum{display:flex;flex-direction:column;gap:10px;margin-top:18px;padding:14px;border:1px solid rgba(0,0,0,.15);border-radius:14px;background:#fffdf9}
 .shop-bar{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;margin-top:14px;padding:10px 16px;border-radius:12px;background:#354737;color:#fffefb;box-shadow:0 4px 14px rgba(0,0,0,.18)}
@@ -608,8 +608,11 @@ h1,.hero-copy h1,.local-hero h1,.services-count strong{font-size:var(--fs-h1)}
 .finish-warn{padding:10px 12px;border:1px solid #e0c681;border-radius:8px;background:#fff3d6}
 .finish-check fieldset{margin:0;padding:0;border:0}
 .finish-check legend{margin-bottom:6px;padding:0;font-weight:600}
-.ord-page .finish-check label{display:flex;align-items:flex-start;gap:12px;padding:8px 0;cursor:pointer}
-.ord-page .finish-check input{flex:none;width:26px;height:26px;margin:0}
+.finish-cost{display:flex;align-items:center;gap:12px;padding:8px 0}
+.ord-page .finish-check label{flex:1;min-width:0;display:flex;align-items:flex-start;gap:12px;cursor:pointer}
+.ord-page .finish-cost>input{flex:none;width:96px;min-height:44px;padding:8px 10px;font-size:16px;text-align:right}
+.finish-check .finish-note{font-size:13px;color:#4a4f45}
+.ord-page .finish-check input[type=checkbox]{flex:none;width:26px;height:26px;margin:0}
 .finish-check label span{display:flex;flex-direction:column;gap:2px}
 .finish-check small{font-size:13px;color:#4a4f45}
 .finish-check .shop-actions button{min-height:44px}

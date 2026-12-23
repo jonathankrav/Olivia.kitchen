@@ -1,5 +1,5 @@
 import { command } from '@/server/orders-store'
-import { asKind, itemKinds, tagKey, type ItemKind, type ItemTag, type Shop, type ShopSettings } from '@/lib/shops-types'
+import { asKind, itemKinds, mainSide, tagKey, type ItemKind, type ItemTag, type Shop, type ShopSettings } from '@/lib/shops-types'
 
 const settingsKey = 'shop_settings'
 const tagsKey = 'shop_tags'
@@ -14,6 +14,7 @@ const initial: ShopSettings = {
     { id: 'veg', name: 'Овощной' },
   ],
   defaults: { food: 'rami-levy', produce: 'veg', dishware: 'boom' },
+  main: {},
 }
 
 function line(value: unknown, limit: number) {
@@ -21,7 +22,7 @@ function line(value: unknown, limit: number) {
 }
 
 function cleanSettings(value: unknown): ShopSettings {
-  const input = (value ?? {}) as { shops?: unknown; defaults?: Record<string, unknown> }
+  const input = (value ?? {}) as { shops?: unknown; defaults?: Record<string, unknown>; main?: Record<string, unknown> }
   const shops: Shop[] = []
   for (const entry of Array.isArray(input.shops) ? input.shops.slice(0, 30) : []) {
     const item = (entry ?? {}) as Record<string, unknown>
@@ -30,7 +31,7 @@ function cleanSettings(value: unknown): ShopSettings {
     if (/^[\w-]+$/.test(id) && name && !shops.some(shop => shop.id === id)) shops.push({ id, name })
   }
   const pick = (id: unknown) => (shops.some(shop => shop.id === id) ? String(id) : '')
-  return { shops, defaults: { food: pick(input.defaults?.food), produce: pick(input.defaults?.produce ?? 'veg'), dishware: pick(input.defaults?.dishware) } }
+  return { shops, defaults: { food: pick(input.defaults?.food), produce: pick(input.defaults?.produce ?? 'veg'), dishware: pick(input.defaults?.dishware) }, main: Object.fromEntries(shops.map(shop => [shop.id, mainSide(shop.id, input.main)])) }
 }
 
 export async function getSettings(): Promise<ShopSettings> {

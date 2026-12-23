@@ -1,16 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { BoomPhoto } from '@/components/BoomPhoto'
-import { FinishCheck, type CostRow } from '@/components/FinishCheck'
+import { FinishCheck } from '@/components/FinishCheck'
 import { NumberField } from '@/components/NumberField'
 import { ShopReceipts } from '@/components/ShopReceipts'
 import { listBoomPhotosFn, setBoomPhotoFn, updateOrder } from '@/lib/orders'
 import { formatEventDate, type Order, type PostedCosts, type Receipt, type Shopping } from '@/lib/orders-types'
 import { parseNumber, type Recipe } from '@/lib/dishes-types'
 import { buildShoppingList, displayQty } from '@/lib/shopping-calc'
-import { applyShopEdits, boomShop, dishwareShops, emptyShopping, hasEdits, joinQty, mergeEdits, noEdits, priced, receiptName, receiptsOf, receiptsSum, splitQty, type ItemEdit, type ShopEdits } from '@/lib/shop-edits'
+import { applyShopEdits, boomShop, emptyShopping, hasEdits, joinQty, mergeEdits, noEdits, priced, receiptName, receiptsOf, receiptsSum, splitQty, type ItemEdit, type ShopEdits } from '@/lib/shop-edits'
+import { splitCosts } from '@/lib/cost-split'
 import { carryTagFn, classifyFn, saveTagFn } from '@/lib/shops'
-import { itemKinds, kindLabels, storeOf, tagKey, type ItemKind, type ItemTag, type ShopSettings } from '@/lib/shops-types'
+import { itemKinds, kindLabels, mainSide, sideOf, storeOf, tagKey, type ItemKind, type ItemTag, type ShopSettings } from '@/lib/shops-types'
 
 type Call<T> = (options: { data: Record<string, unknown> }) => Promise<T>
 
@@ -378,11 +379,18 @@ function ShoppingList({ order: loaded, recipes, settings, tags: storedTags }: Pr
   const missed = shopRows.map(entry => ({ shop: entry.name, names: entry.items.filter(item => !isChecked(item)).map(item => item.name) })).filter(entry => entry.names.length > 0)
   const noReceipts = shopRows.filter(entry => entry.id !== '' && entry.receipts === 0 && entry.items.some(isChecked)).map(entry => entry.name)
   const emptyReceipts = receiptShops.flatMap(id => receiptsOf(order, id).filter(receipt => parseNumber(receipt.sum) === null).map(receipt => receiptName(settings.shops.find(entry => entry.id === id)?.name ?? 'Удалённый магазин', receipt)))
-  const dishwareSpent = Math.round(dishwareShops.reduce((sum, id) => sum + receiptsSum(receiptsOf(order, id)), 0) * 100) / 100
-  const costRows: CostRow[] = [
-    { field: 'cost' as const, label: 'Себестоимость', hint: 'чеки всех магазинов, кроме Boom и Max', sum: Math.round((receiptsTotal - dishwareSpent) * 100) / 100, current: order.cost, posted: saved.posted?.cost },
-    { field: 'dishware' as const, label: 'Посуда', hint: 'чеки Boom и Max', sum: dishwareSpent, current: order.dishware, posted: saved.posted?.dishware },
-  ].filter(row => row.sum > 0 || (row.current !== null && row.current > 0 && row.current === row.posted))
+  const split = splitCosts(shopRows.filter(entry => entry.id !== '').map(entry => {
+    const main = mainSide(entry.id, settings.main)
+    return {
+      name: entry.name,
+      main,
+      receipts: entry.receipts,
+      bought: entry.items.filter(isChecked).map(item => {
+        const tag = tagOf(item)
+        return { name: item.name, side: tag ? sideOf(tag.kind) : main, cost: item.cost }
+      }),
+    }
+  }))
 
   const deviation = actual !== null ? actual - plannedTotal : null
   const title = `${order.name || 'Без имени'}${order.date ? `, ${formatEventDate(order.date)}` : ''}`
@@ -517,7 +525,7 @@ function ShoppingList({ order: loaded, recipes, settings, tags: storedTags }: Pr
               ? <button type="button" className="ord-secondary" onClick={reopen}>Вернуть в работу</button>
               : !finishing && <button type="button" className="ord-save" onClick={() => setFinishing(true)} disabled={items.length === 0}>Завершить закупку</button>}
           </div>
-          {finishing && !saved.finished && <FinishCheck missed={missed} noReceipts={noReceipts} emptyReceipts={emptyReceipts} costs={costRows} money={money} onFinish={finish} onCancel={() => setFinishing(false)} />}
+          {finishing && !saved.finished && <FinishCheck missed={missed} noReceipts={noReceipts} emptyReceipts={emptyReceipts} split={split} current={{ cost: order.cost, dishware: order.dishware }} posted={saved.posted ?? {}} money={money} onFinish={finish} onCancel={() => setFinishing(false)} />}
         </section>
       )}
       {items.length > 0 && (
