@@ -68,7 +68,7 @@ export function FinishCheck({ missed, noReceipts, emptyReceipts, split, current,
       {split.unpriced.length > 0 && (
         <div className="finish-warn">
           <strong>Нет цены, категория посчитается неточно</strong>
-          {split.unpriced.map(entry => <p key={entry.shop}>{entry.shop}: {entry.names.join(', ')}. Без цены войдёт в «{costLabels[entry.main]}».</p>)}
+          {split.unpriced.map(entry => <p key={entry.shop}>{entry.shop}: {entry.names.join(', ')}. Без цены попадёт в категорию «{costLabels[entry.main]}».</p>)}
         </div>
       )}
       {split.over.length > 0 && (
