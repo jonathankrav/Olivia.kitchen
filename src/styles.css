@@ -592,4 +592,4 @@ h1,.hero-copy h1,.local-hero h1,.services-count strong{font-size:var(--fs-h1)}
 .ord-page .shop-stores button{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;min-height:52px;padding:8px 12px;border:1px solid #c9cfbf;border-radius:10px;background:#fffefb;color:#25301f;font-size:16px;text-align:left}
 .shop-stores small{font-size:12px;color:#4a4f45}
 .shop-stores strong,.shop-stores small:last-child{text-align:right}
-.ord-page .shop-page .ord-top-actions button.ord-link,.shop-page .ord-top-actions button.ord-link{font:inherit;cursor:pointer}
+.ord-page.shop-page .ord-top-actions button.ord-link{padding:11px 18px;border:1px solid #9aa690;background:transparent;color:#354737;font-size:14px}
