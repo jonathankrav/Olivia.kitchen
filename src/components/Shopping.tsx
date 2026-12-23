@@ -8,7 +8,7 @@ import { listBoomPhotosFn, setBoomPhotoFn, updateOrder } from '@/lib/orders'
 import { formatEventDate, type Order, type PostedCosts, type Receipt, type Shopping } from '@/lib/orders-types'
 import { parseNumber, type Recipe } from '@/lib/dishes-types'
 import { buildShoppingList, displayQty } from '@/lib/shopping-calc'
-import { applyShopEdits, boomShop, emptyShopping, hasEdits, joinQty, mergeEdits, noEdits, priced, receiptName, receiptsOf, receiptsSum, splitQty, type ItemEdit, type ShopEdits } from '@/lib/shop-edits'
+import { applyShopEdits, boomShop, dishwareShops, emptyShopping, hasEdits, joinQty, mergeEdits, noEdits, priced, receiptName, receiptsOf, receiptsSum, splitQty, type ItemEdit, type ShopEdits } from '@/lib/shop-edits'
 import { carryTagFn, classifyFn, saveTagFn } from '@/lib/shops'
 import { itemKinds, kindLabels, storeOf, tagKey, type ItemKind, type ItemTag, type ShopSettings } from '@/lib/shops-types'
 
@@ -378,10 +378,10 @@ function ShoppingList({ order: loaded, recipes, settings, tags: storedTags }: Pr
   const missed = shopRows.map(entry => ({ shop: entry.name, names: entry.items.filter(item => !isChecked(item)).map(item => item.name) })).filter(entry => entry.names.length > 0)
   const noReceipts = shopRows.filter(entry => entry.id !== '' && entry.receipts === 0 && entry.items.some(isChecked)).map(entry => entry.name)
   const emptyReceipts = receiptShops.flatMap(id => receiptsOf(order, id).filter(receipt => parseNumber(receipt.sum) === null).map(receipt => receiptName(settings.shops.find(entry => entry.id === id)?.name ?? 'Удалённый магазин', receipt)))
-  const dishwareSpent = receiptsSum(receiptsOf(order, boomShop))
+  const dishwareSpent = Math.round(dishwareShops.reduce((sum, id) => sum + receiptsSum(receiptsOf(order, id)), 0) * 100) / 100
   const costRows: CostRow[] = [
-    { field: 'cost' as const, label: 'Себестоимость', hint: 'чеки всех магазинов, кроме Boom', sum: Math.round((receiptsTotal - dishwareSpent) * 100) / 100, current: order.cost, posted: saved.posted?.cost },
-    { field: 'dishware' as const, label: 'Посуда', hint: 'чеки Boom', sum: dishwareSpent, current: order.dishware, posted: saved.posted?.dishware },
+    { field: 'cost' as const, label: 'Себестоимость', hint: 'чеки всех магазинов, кроме Boom и Max', sum: Math.round((receiptsTotal - dishwareSpent) * 100) / 100, current: order.cost, posted: saved.posted?.cost },
+    { field: 'dishware' as const, label: 'Посуда', hint: 'чеки Boom и Max', sum: dishwareSpent, current: order.dishware, posted: saved.posted?.dishware },
   ].filter(row => row.sum > 0 || (row.current !== null && row.current > 0 && row.current === row.posted))
 
   const deviation = actual !== null ? actual - plannedTotal : null

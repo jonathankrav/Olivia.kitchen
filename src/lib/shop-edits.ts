@@ -10,6 +10,7 @@ export type FinishEdit = { finished: boolean; finishedAt: string | null; estimat
 export type ShopEdits = { items: Record<string, ItemEdit>; added: ExtraItem[]; receipts: Record<string, Receipt[]>; finish?: FinishEdit }
 
 export const boomShop = 'boom'
+export const dishwareShops = [boomShop, 'max']
 
 export const emptyShopping: Shopping = { checked: [], actual: '', finished: false, estimate: null, finishedAt: null }
 
