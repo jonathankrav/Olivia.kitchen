@@ -382,7 +382,7 @@ function ShoppingList({ order: loaded, recipes, settings, tags: storedTags }: Pr
   const costRows: CostRow[] = [
     { field: 'cost' as const, label: 'Себестоимость', hint: 'чеки всех магазинов, кроме Boom', sum: Math.round((receiptsTotal - dishwareSpent) * 100) / 100, current: order.cost, posted: saved.posted?.cost },
     { field: 'dishware' as const, label: 'Посуда', hint: 'чеки Boom', sum: dishwareSpent, current: order.dishware, posted: saved.posted?.dishware },
-  ].filter(row => row.sum > 0)
+  ].filter(row => row.sum > 0 || (row.current !== null && row.current > 0 && row.current === row.posted))
 
   const deviation = actual !== null ? actual - plannedTotal : null
   const title = `${order.name || 'Без имени'}${order.date ? `, ${formatEventDate(order.date)}` : ''}`
