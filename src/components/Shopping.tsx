@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { BoomPhoto } from '@/components/BoomPhoto'
-import { BoomReceipts } from '@/components/BoomReceipts'
+import { NumberField } from '@/components/NumberField'
+import { ShopReceipts } from '@/components/ShopReceipts'
 import { listBoomPhotosFn, setBoomPhotoFn, updateOrder } from '@/lib/orders'
-import { formatEventDate, type Order, type Shopping } from '@/lib/orders-types'
+import { formatEventDate, type Order, type Receipt, type Shopping } from '@/lib/orders-types'
 import { parseNumber, type Recipe } from '@/lib/dishes-types'
 import { buildShoppingList, displayQty } from '@/lib/shopping-calc'
 import { applyShopEdits, boomShop, emptyShopping, hasEdits, joinQty, mergeEdits, noEdits, priced, receiptsOf, receiptsSum, splitQty, type ItemEdit, type ShopEdits } from '@/lib/shop-edits'
@@ -65,11 +66,6 @@ function fromOldPending(old: OldPending): ShopEdits {
   for (const [id, name] of Object.entries(old.names ?? {})) put(`boom:${id}`, { name })
   edits.added = old.shopping?.extra ?? []
   return edits
-}
-
-function NumberField({ value, label, placeholder, disabled, onText, onFocus }: { value: string; label: string; placeholder: string; disabled: boolean; onText: (value: string) => void; onFocus?: () => void }) {
-  const [text, setText] = useState<string | null>(null)
-  return <input inputMode="decimal" maxLength={20} value={text ?? value} placeholder={placeholder} disabled={disabled} aria-label={label} onFocus={() => { setText(value); onFocus?.() }} onBlur={() => setText(null)} onChange={event => { setText(event.target.value); onText(event.target.value) }} />
 }
 
 function PriceLine({ item, disabled, onEdit }: { item: Item; disabled: boolean; onEdit: (edit: ItemEdit) => void }) {
@@ -163,7 +159,6 @@ function ShoppingList({ order: loaded, recipes, settings, tags: storedTags }: Pr
   const inShop = shopFilter !== 'all'
   const shop = settings.shops.find(entry => entry.id === shopFilter) ?? null
   const shopReceipts = shop ? receiptsOf(order, shop.id) : []
-  const receiptFields = shopReceipts.length > 0 ? shopReceipts : ['']
   const receiptShops = [...new Set([...Object.keys(saved.receipts ?? {}), ...(boom ? [boomShop] : [])])]
   const receiptsTotal = receiptShops.reduce((sum, id) => sum + receiptsSum(receiptsOf(order, id)), 0)
   const plannedTotal = saved.finished && saved.estimate !== null ? saved.estimate : sumOf(items)
@@ -364,7 +359,7 @@ function ShoppingList({ order: loaded, recipes, settings, tags: storedTags }: Pr
     void sortItems(fresh.map(item => item.name))
   }, [unsortedKey])
 
-  function setReceipts(next: string[]) {
+  function setReceipts(next: Receipt[]) {
     if (shop) change({ receipts: { [shop.id]: next } })
   }
 
@@ -480,18 +475,10 @@ function ShoppingList({ order: loaded, recipes, settings, tags: storedTags }: Pr
       )}
       {shop && (
         <>
-          <BoomReceipts key={shop.id} orderId={loaded.id} prefix={receiptPrefix(shop.id)} stored={photos.filter(id => id.startsWith(receiptPrefix(shop.id)))} onSaved={keepPhoto} onRemoved={dropPhoto} />
+          <ShopReceipts key={shop.id} orderId={loaded.id} shop={shop.name} prefix={receiptPrefix(shop.id)} receipts={shopReceipts} photos={photos} disabled={saved.finished} onChange={setReceipts} onSaved={keepPhoto} onRemoved={dropPhoto} />
           <section className="shop-sum" aria-label={`Итого: ${shop.name}`}>
             <div className="shop-total-row"><span>Сумма по списку</span><strong>{money(sumOf(shown))}</strong></div>
-            {receiptFields.map((value, index) => (
-              <div className="shop-total-row" key={index}>
-                <span>Чек {index + 1}, ₪</span>
-                <NumberField value={value} label={`Чек ${index + 1}, ₪`} placeholder="₪" disabled={saved.finished} onText={text => setReceipts(receiptFields.map((entry, position) => (position === index ? text : entry)))} />
-                {receiptFields.length > 1 && !saved.finished && <button type="button" className="ord-secondary boom-receipt-del" aria-label={`Убрать чек ${index + 1}`} onClick={() => setReceipts(receiptFields.filter((_, position) => position !== index))}>×</button>}
-              </div>
-            ))}
-            {!saved.finished && <button type="button" className="ord-secondary" onClick={() => setReceipts([...receiptFields, ''])}>+ Ещё чек</button>}
-            <div className="shop-total-row"><span>Сумма по чекам</span><strong>{money(receiptsSum(shopReceipts))}</strong></div>
+            <div className="shop-total-row"><span>Сумма по чекам ({shopReceipts.length})</span><strong>{money(receiptsSum(shopReceipts))}</strong></div>
           </section>
         </>
       )}

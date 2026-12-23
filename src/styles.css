@@ -593,3 +593,12 @@ h1,.hero-copy h1,.local-hero h1,.services-count strong{font-size:var(--fs-h1)}
 .shop-stores small{font-size:12px;color:#4a4f45}
 .shop-stores strong,.shop-stores small:last-child{text-align:right}
 .ord-page.shop-page .ord-top-actions button.ord-link{padding:11px 18px;border:1px solid #9aa690;background:transparent;color:#354737;font-size:14px}
+.receipt-cards{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:10px}
+.receipt-cards li{padding:12px;border:1px solid #c9cfbf;border-radius:10px}
+.receipt-cards li>strong{display:block;margin-bottom:8px;overflow-wrap:anywhere}
+.receipt-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.ord-page .receipt-fields label{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:13px;color:#4a4f45}
+.ord-page .receipt-fields input{width:100%;min-width:0;min-height:44px;padding:8px 10px;font-size:16px}
+.receipt-tools,.receipt-add{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.receipt-tools button,.receipt-add button{min-height:44px}
+.ord-page .receipt-remove{margin-left:auto;padding:4px 6px;border:0;background:none;color:#b3261e;font-size:13px;text-decoration:underline}

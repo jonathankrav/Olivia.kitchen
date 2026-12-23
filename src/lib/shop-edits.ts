@@ -1,5 +1,5 @@
 import { parseNumber } from '@/lib/dishes-types'
-import type { Boom, Order, Shopping } from '@/lib/orders-types'
+import type { Boom, Order, Receipt, Shopping } from '@/lib/orders-types'
 
 export type ItemEdit = { checked?: boolean; name?: string; qty?: string; price?: string; removed?: boolean }
 
@@ -7,7 +7,7 @@ export type ExtraItem = NonNullable<Shopping['extra']>[number]
 
 export type FinishEdit = { finished: boolean; finishedAt: string | null; estimate: number | null; actual: string }
 
-export type ShopEdits = { items: Record<string, ItemEdit>; added: ExtraItem[]; receipts: Record<string, string[]>; finish?: FinishEdit }
+export type ShopEdits = { items: Record<string, ItemEdit>; added: ExtraItem[]; receipts: Record<string, Receipt[]>; finish?: FinishEdit }
 
 export const boomShop = 'boom'
 
@@ -32,13 +32,39 @@ export function mergeEdits(first: ShopEdits, second: Partial<ShopEdits>): ShopEd
   }
 }
 
-export function receiptsSum(list: string[]) {
-  return Math.round(list.reduce((sum, entry) => sum + (parseNumber(entry) ?? 0), 0) * 100) / 100
+export function receiptsSum(list: Receipt[]) {
+  return Math.round(list.reduce((sum, entry) => sum + (parseNumber(entry.sum) ?? 0), 0) * 100) / 100
 }
 
-export function receiptsOf(order: Pick<Order, 'boom' | 'shopping'>, shop: string): string[] {
-  if (shop === boomShop && order.boom) return order.boom.receipts ?? (order.boom.total ? [order.boom.total] : [])
-  return order.shopping?.receipts?.[shop] ?? []
+export function toReceipts(value: unknown): Receipt[] {
+  const list: Receipt[] = []
+  for (const [index, entry] of (Array.isArray(value) ? value.slice(0, 60) : []).entries()) {
+    if (typeof entry === 'string') {
+      if (entry) list.push({ id: `old-${index}`, date: '', no: index + 1, sum: entry })
+      continue
+    }
+    const item = (entry ?? {}) as Record<string, unknown>
+    const id = String(item.id ?? '')
+    if (!/^[\w-]{1,60}$/.test(id) || list.some(known => known.id === id)) continue
+    const no = Math.round(Number(item.no))
+    list.push({ id, date: /^\d{4}-\d{2}-\d{2}$/.test(String(item.date)) ? String(item.date) : '', no: no >= 1 && no <= 999 ? no : 1, sum: typeof item.sum === 'string' ? item.sum : '' })
+  }
+  return list
+}
+
+export function nextReceiptNo(list: Receipt[], date: string, except = '') {
+  return list.reduce((top, entry) => (entry.date === date && entry.id !== except ? Math.max(top, entry.no) : top), 0) + 1
+}
+
+export function receiptName(shop: string, receipt: Pick<Receipt, 'date' | 'no'>) {
+  return `${shop}_${receipt.date ? receipt.date.split('-').reverse().join('/') : 'без даты'}_${receipt.no}`
+}
+
+export function receiptsOf(order: Pick<Order, 'boom' | 'shopping'>, shop: string): Receipt[] {
+  const boom = shop === boomShop ? order.boom : null
+  if (!boom) return toReceipts(order.shopping?.receipts?.[shop])
+  const sums = boom.receipts ?? (boom.total ? [boom.total] : [])
+  return toReceipts(sums.map((sum, index) => (boom.slips?.[index] ? { ...boom.slips[index], sum } : sum)))
 }
 
 export function splitQty(qty: string) {
@@ -102,10 +128,11 @@ export function applyShopEdits<T extends Pick<Order, 'shopping' | 'boom'>>(order
     }
   }
 
-  for (const [shop, list] of Object.entries(edits.receipts)) {
+  for (const [shop, entries] of Object.entries(edits.receipts)) {
+    const list = toReceipts(entries)
     if (shop === boomShop && boom) {
       const sum = receiptsSum(list)
-      boom = { ...boom, receipts: list, total: sum > 0 ? String(sum) : '' }
+      boom = { ...boom, receipts: list.map(entry => entry.sum), slips: list.map(({ id, date, no }) => ({ id, date, no })), total: sum > 0 ? String(sum) : '' }
     } else shopping = { ...shopping, receipts: { ...shopping.receipts, [shop]: list } }
   }
 

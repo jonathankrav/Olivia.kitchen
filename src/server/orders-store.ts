@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { boomSeed } from '@/server/seed/boris-boom'
-import { applyShopEdits, type ItemEdit, type ShopEdits } from '@/lib/shop-edits'
+import { applyShopEdits, toReceipts, type ItemEdit, type ShopEdits } from '@/lib/shop-edits'
 import { orderStatuses, type Boom, type Order, type OrderPatch, type OrderStatus, type Shopping } from '@/lib/orders-types'
 
 const hashKey = 'orders'
@@ -78,9 +78,9 @@ function itemNames(value: unknown): Record<string, string> {
   return Object.fromEntries(pairs.filter(([key, name]) => key && name))
 }
 
-function receiptMap(value: unknown): Record<string, string[]> {
+function receiptMap(value: unknown): ShopEdits['receipts'] {
   if (!value || typeof value !== 'object') return {}
-  const pairs = Object.entries(value).slice(0, 40).map(([key, list]) => [key, (Array.isArray(list) ? list : []).slice(0, 30).map(priceText)] as const)
+  const pairs = Object.entries(value).slice(0, 40).map(([key, list]) => [key, toReceipts(list).map(entry => ({ ...entry, sum: priceText(entry.sum) }))] as const)
   return Object.fromEntries(pairs.filter(([key]) => /^[\w-]{1,40}$/.test(key)))
 }
 
@@ -316,7 +316,10 @@ export async function updateOrder(id: unknown, patch: unknown): Promise<Order | 
   if ('proposedMenu' in changes) next.proposedMenu = dishes(changes.proposedMenu)
   if ('finalMenu' in changes) next.finalMenu = changes.finalMenu === null ? null : dishes(changes.finalMenu)
   if ('shopping' in changes) next.shopping = shopping(changes.shopping, current.shopping)
-  if ('boom' in changes) next.boom = boom(changes.boom)
+  if ('boom' in changes) {
+    next.boom = boom(changes.boom)
+    if (next.boom && current.boom?.slips) next.boom.slips = current.boom.slips
+  }
   if (next.boom && changes.boomMarks && typeof changes.boomMarks === 'object') {
     const marks = changes.boomMarks
     const before = next.boom.checked

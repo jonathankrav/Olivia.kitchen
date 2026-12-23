@@ -8,6 +8,8 @@ export const orderStatuses: { value: OrderStatus; label: string }[] = [
   { value: 'cancelled', label: 'Отменена' },
 ]
 
+export type Receipt = { id: string; date: string; no: number; sum: string }
+
 export type Shopping = {
   checked: string[]
   actual: string
@@ -18,7 +20,7 @@ export type Shopping = {
   names?: Record<string, string>
   qtys?: Record<string, string>
   prices?: Record<string, string>
-  receipts?: Record<string, string[]>
+  receipts?: Record<string, Receipt[]>
 }
 
 export type Boom = {
@@ -26,6 +28,7 @@ export type Boom = {
   checked: string[]
   total?: string
   receipts?: string[]
+  slips?: Omit<Receipt, 'sum'>[]
 }
 
 export type Order = {
