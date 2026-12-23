@@ -549,8 +549,7 @@ h1,.hero-copy h1,.local-hero h1,.services-count strong{font-size:var(--fs-h1)}
 .boom-receipts-sum .shop-total-row input{min-width:0;flex:1}
 .ord-page .boom-receipt-del{padding:6px 12px;min-width:40px}
 .shop-links{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
-.shop-filters{display:flex;gap:6px;margin:0 -14px 8px;padding:0 14px;overflow-x:auto;scrollbar-width:none}
-.shop-filters::-webkit-scrollbar{display:none}
+.shop-filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
 .ord-page .shop-filters button{flex:none;min-height:40px;padding:6px 14px;border:1px solid #9aa690;border-radius:999px;background:transparent;color:#354737;font-size:14px;white-space:nowrap}
 .ord-page .shop-filters button[aria-pressed=true]{background:#354737;border-color:#354737;color:#fffefb}
 .shop-agent{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 0 10px;font-size:13px;line-height:1.4;color:#4a4f45}
