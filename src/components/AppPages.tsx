@@ -87,7 +87,7 @@ export function TodayPage({ orders }: { orders: Order[] }) {
               <div className="app-card-links">
                 <a href={`/orders?open=${order.id}`}>Заявка</a>
                 <a href={`/shopping/${order.id}`}>Закупка</a>
-                {order.boom && <a href={`/boom/${order.id}`}>Boom</a>}
+                {order.boom && <a href={`/shopping/${order.id}?shop=boom`}>Boom</a>}
                 {order.phone && <a href={`tel:${order.phone.replace(/[^\d+]/g, '')}`}>Позвонить</a>}
               </div>
             </li>
@@ -106,7 +106,7 @@ export function ShoppingHub({ orders }: { orders: Order[] }) {
   useEffect(() => {
     if (!navigator.onLine) return
     let done = 0
-    const urls = ['/app', '/app/shopping', '/app/more', '/orders', ...upcoming.flatMap(item => [`/shopping/${item.order.id}`, ...(item.order.boom ? [`/boom/${item.order.id}`] : [])])]
+    const urls = ['/app', '/app/shopping', '/app/more', '/orders', ...upcoming.flatMap(item => [`/shopping/${item.order.id}`])]
     Promise.all(urls.map(url => fetch(url, { credentials: 'same-origin' }).then(response => { if (response.ok) done += 1 }).catch(() => null))).then(() => setSaved(done))
   }, [])
 
@@ -117,7 +117,7 @@ export function ShoppingHub({ orders }: { orders: Order[] }) {
       {upcoming.length === 0 && <p className="ord-empty">Для закупок нужна заявка с датой в будущем.</p>}
       <ul className="app-cards">
         {upcoming.map(({ order, days }) => {
-          const bought = order.shopping?.checked.length ?? 0
+          const bought = (order.shopping?.checked.length ?? 0) + (order.boom?.checked.length ?? 0)
           return (
             <li key={order.id} className="app-card">
               <a className="app-card-main" href={`/shopping/${order.id}`}>
@@ -128,7 +128,7 @@ export function ShoppingHub({ orders }: { orders: Order[] }) {
                   <span className={order.menuApprovedAt ? 'chip ok' : 'chip warn'}>{order.menuApprovedAt ? 'Меню согласовано' : 'Меню не согласовано'}</span>
                 </div>
               </a>
-              <div className="app-card-links"><a href={`/orders?open=${order.id}`}>Заявка</a>{order.boom && <a href={`/boom/${order.id}`}>Чек-лист Boom</a>}</div>
+              <div className="app-card-links"><a href={`/orders?open=${order.id}`}>Заявка</a>{order.boom && <a href={`/shopping/${order.id}?shop=boom`}>Список Boom</a>}</div>
             </li>
           )
         })}

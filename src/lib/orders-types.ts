@@ -14,8 +14,11 @@ export type Shopping = {
   finished: boolean
   estimate: number | null
   finishedAt: string | null
-  extra?: { id: string; name: string; qty: string }[]
+  extra?: { id: string; name: string; qty: string; price?: string }[]
   names?: Record<string, string>
+  qtys?: Record<string, string>
+  prices?: Record<string, string>
+  receipts?: Record<string, string[]>
 }
 
 export type Boom = {
@@ -56,7 +59,7 @@ export type Order = {
   boom?: Boom | null
 }
 
-export type OrderPatch = Partial<Pick<Order, 'shopping' | 'boom' | 'status' | 'cost' | 'revenue' | 'expectations' | 'result' | 'proposedMenu' | 'finalMenu' | 'dishware' | 'other' | 'otherNote' | 'notes' | 'name' | 'phone' | 'email' | 'date' | 'guests' | 'cuisine' | 'message' | 'confirmedGuests' | 'menuApprovedAt'>> & { boomMarks?: Record<string, boolean>; boomNames?: Record<string, string> }
+export type OrderPatch = Partial<Pick<Order, 'shopping' | 'boom' | 'status' | 'cost' | 'revenue' | 'expectations' | 'result' | 'proposedMenu' | 'finalMenu' | 'dishware' | 'other' | 'otherNote' | 'notes' | 'name' | 'phone' | 'email' | 'date' | 'guests' | 'cuisine' | 'message' | 'confirmedGuests' | 'menuApprovedAt'>> & { boomMarks?: Record<string, boolean>; boomNames?: Record<string, string>; shopEdits?: unknown }
 
 export type OrdersState = { authed: false } | { authed: true; configured: boolean; orders: Order[]; extras: { ru: string; category: number }[] }
 

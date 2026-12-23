@@ -21,8 +21,11 @@ async function shrink(file: File, side: number) {
   return shrink(file, Math.round(side * 0.7))
 }
 
-export function BoomPhoto({ orderId, itemId, name, stored, file, receipt = false, onRemoved }: { orderId: string; itemId: string; name: string; stored: boolean; file?: File; receipt?: boolean; onRemoved?: () => void }) {
-  const [image, setImage] = useState<string | null>(null)
+const loaded = new Map<string, string>()
+
+export function BoomPhoto({ orderId, itemId, name, stored, file, receipt = false, onRemoved, onSaved }: { orderId: string; itemId: string; name: string; stored: boolean; file?: File; receipt?: boolean; onRemoved?: () => void; onSaved?: () => void }) {
+  const cacheKey = `${orderId}:${itemId}`
+  const [image, setImage] = useState<string | null>(loaded.get(cacheKey) ?? null)
   const [state, setState] = useState<'idle' | 'loading' | 'saving' | 'unsaved' | 'unread' | 'missing'>('idle')
   const [open, setOpen] = useState(false)
   const input = useRef<HTMLInputElement>(null)
@@ -33,12 +36,13 @@ export function BoomPhoto({ orderId, itemId, name, stored, file, receipt = false
     setState('loading')
     const result = await (getBoomPhotoFn as unknown as Call<{ image: string | null }>)({ data: { id: orderId, item: itemId } }).catch(() => ({ image: null }))
     if (touched.current) return
+    if (result.image) loaded.set(cacheKey, result.image)
     setImage(result.image)
     setState(result.image ? 'idle' : 'missing')
   }
 
   useEffect(() => {
-    if (stored && !touched.current) void load()
+    if (stored && !touched.current && !loaded.has(cacheKey)) void load()
   }, [stored])
 
   useEffect(() => {
@@ -53,6 +57,9 @@ export function BoomPhoto({ orderId, itemId, name, stored, file, receipt = false
     setState('saving')
     const result = await (setBoomPhotoFn as unknown as Call<{ ok: boolean }>)({ data: { id: orderId, item: itemId, image: data } }).catch(() => ({ ok: false }))
     setState(result.ok ? 'idle' : 'unsaved')
+    if (!result.ok) return
+    loaded.set(cacheKey, data)
+    onSaved?.()
   }
 
   async function pick(event: React.ChangeEvent<HTMLInputElement>) {
@@ -87,6 +94,7 @@ export function BoomPhoto({ orderId, itemId, name, stored, file, receipt = false
       return
     }
     setOpen(false)
+    loaded.delete(cacheKey)
     setImage(null)
     setState('idle')
     onRemoved?.()

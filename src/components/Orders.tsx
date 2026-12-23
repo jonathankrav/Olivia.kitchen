@@ -290,7 +290,7 @@ function OrderCard({ order, onChange, onDelete, focused }: { order: Order; onCha
         <MenuPhoto order={order} onChange={onChange} />
         <div className="ord-tools">
           <Link to="/shopping/$orderId" params={{ orderId: order.id }} className="ord-work">Работаем с заявкой</Link>
-          {order.boom && <Link to="/boom/$orderId" params={{ orderId: order.id }} className="ord-work">Закупка Boom</Link>}
+          {order.boom && <a href={`/shopping/${order.id}?shop=boom`} className="ord-work">Закупка Boom</a>}
           <button type="button" className="ord-secondary" onClick={() => exportOrderExcel(order)}>Скачать Excel</button>
           <button type="button" className="ord-secondary" onClick={sendExcel} disabled={mailState === 'sending'}>{mailState === 'sending' ? 'Отправляю…' : 'Отправить Excel на почту'}</button>
           {mailState === 'sent' && <span className="ord-state">Отправлено на почту</span>}

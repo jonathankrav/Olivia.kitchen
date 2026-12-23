@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { boomSeed } from '@/server/seed/boris-boom'
+import { applyShopEdits, type ItemEdit, type ShopEdits } from '@/lib/shop-edits'
 import { orderStatuses, type Boom, type Order, type OrderPatch, type OrderStatus, type Shopping } from '@/lib/orders-types'
 
 const hashKey = 'orders'
@@ -66,7 +67,7 @@ function extraItems(value: unknown): NonNullable<Shopping['extra']> {
     const item = (entry ?? {}) as Record<string, unknown>
     const id = oneLine(item.id, 60)
     const name = oneLine(item.name, 200)
-    if (id && name && !items.some(known => known.id === id)) items.push({ id, name, qty: oneLine(item.qty, 40) })
+    if (id && name && !items.some(known => known.id === id)) items.push({ id, name, qty: oneLine(item.qty, 40), price: priceText(item.price) })
   }
   return items
 }
@@ -75,6 +76,41 @@ function itemNames(value: unknown): Record<string, string> {
   if (!value || typeof value !== 'object') return {}
   const pairs = Object.entries(value).slice(0, 400).map(([key, name]) => [oneLine(key, 200), oneLine(name, 200)])
   return Object.fromEntries(pairs.filter(([key, name]) => key && name))
+}
+
+function receiptMap(value: unknown): Record<string, string[]> {
+  if (!value || typeof value !== 'object') return {}
+  const pairs = Object.entries(value).slice(0, 40).map(([key, list]) => [key, (Array.isArray(list) ? list : []).slice(0, 30).map(priceText)] as const)
+  return Object.fromEntries(pairs.filter(([key]) => /^[\w-]{1,40}$/.test(key)))
+}
+
+function shopEdits(value: unknown): ShopEdits {
+  const input = (value ?? {}) as Record<string, unknown>
+  const items: ShopEdits['items'] = {}
+  for (const [rawKey, entry] of Object.entries((input.items ?? {}) as Record<string, unknown>).slice(0, 700)) {
+    const key = oneLine(rawKey, 200)
+    if (!key || !entry || typeof entry !== 'object') continue
+    const raw = entry as Record<string, unknown>
+    const edit: ItemEdit = {}
+    if (typeof raw.checked === 'boolean') edit.checked = raw.checked
+    if (typeof raw.name === 'string' && oneLine(raw.name, 200)) edit.name = oneLine(raw.name, 200)
+    if (typeof raw.qty === 'string') edit.qty = oneLine(raw.qty, 40)
+    if (typeof raw.price === 'string') edit.price = priceText(raw.price)
+    if (raw.removed === true) edit.removed = true
+    items[key] = edit
+  }
+  const finish = input.finish && typeof input.finish === 'object' ? (input.finish as Record<string, unknown>) : null
+  return {
+    items,
+    added: extraItems(input.added),
+    receipts: receiptMap(input.receipts),
+    ...(finish ? { finish: {
+      finished: finish.finished === true,
+      finishedAt: finish.finished === true ? oneLine(finish.finishedAt, 40) || new Date().toISOString() : null,
+      estimate: amount(finish.estimate),
+      actual: priceText(finish.actual),
+    } } : {}),
+  }
 }
 
 function shopping(value: unknown, previous: Shopping | null): Shopping | null {
@@ -88,7 +124,10 @@ function shopping(value: unknown, previous: Shopping | null): Shopping | null {
     finished,
     estimate: amount(item.estimate),
     finishedAt: finished ? (typeof item.finishedAt === 'string' && item.finishedAt ? item.finishedAt.slice(0, 40) : new Date().toISOString()) : null,
-    extra: extraItems('extra' in item ? item.extra : previous?.extra),
+    extra: extraItems('extra' in item ? item.extra : previous?.extra).map(entry => ({ ...entry, price: entry.price || previous?.extra?.find(known => known.id === entry.id)?.price || '' })),
+    qtys: previous?.qtys,
+    prices: previous?.prices,
+    receipts: previous?.receipts,
     names: itemNames('names' in item ? item.names : previous?.names),
   }
 }
@@ -287,6 +326,7 @@ export async function updateOrder(id: unknown, patch: unknown): Promise<Order | 
     const names = changes.boomNames
     next.boom = { ...next.boom, items: next.boom.items.map(item => ({ ...item, name: oneLine(names[item.id], 200) || item.name })) }
   }
+  if (changes.shopEdits && typeof changes.shopEdits === 'object') Object.assign(next, applyShopEdits(next, shopEdits(changes.shopEdits)))
   if ('notes' in changes) next.notes = text(changes.notes, 8000)
   if ('otherNote' in changes) next.otherNote = text(changes.otherNote, 2000)
   for (const [key, limit] of [['name', 200], ['phone', 80], ['email', 200], ['date', 120], ['guests', 60], ['cuisine', 120]] as const) {

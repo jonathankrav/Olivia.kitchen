@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { BoomPhoto } from '@/components/BoomPhoto'
 
-export function BoomReceipts({ orderId, stored }: { orderId: string; stored: string[] }) {
+export function BoomReceipts({ orderId, prefix, stored, onSaved, onRemoved }: { orderId: string; prefix: string; stored: string[]; onSaved: (id: string) => void; onRemoved: (id: string) => void }) {
   const [added, setAdded] = useState<{ id: string; file: File }[]>([])
   const [removed, setRemoved] = useState<string[]>([])
   const input = useRef<HTMLInputElement>(null)
@@ -10,7 +10,7 @@ export function BoomReceipts({ orderId, stored }: { orderId: string; stored: str
     const files = [...(event.target.files ?? [])]
     event.target.value = ''
     const stamp = Date.now()
-    setAdded(current => [...current, ...files.map((file, index) => ({ id: `receipt-${stamp}-${String(index).padStart(2, '0')}`, file }))])
+    setAdded(current => [...current, ...files.map((file, index) => ({ id: `${prefix}${stamp}-${String(index).padStart(2, '0')}`, file }))])
   }
 
   const ids = [...new Set([...stored, ...added.map(item => item.id)])].filter(id => !removed.includes(id)).sort()
@@ -30,7 +30,8 @@ export function BoomReceipts({ orderId, stored }: { orderId: string; stored: str
               stored={stored.includes(id)}
               file={added.find(item => item.id === id)?.file}
               receipt
-              onRemoved={() => setRemoved(current => [...current, id])}
+              onSaved={() => onSaved(id)}
+              onRemoved={() => { setRemoved(current => [...current, id]); onRemoved(id) }}
             />
           ))}
         </div>
