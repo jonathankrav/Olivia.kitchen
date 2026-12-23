@@ -602,7 +602,7 @@ h1,.hero-copy h1,.local-hero h1,.services-count strong{font-size:var(--fs-h1)}
 .receipt-tools,.receipt-add{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .receipt-tools button,.receipt-add button{min-height:44px}
 .ord-page .receipt-remove{margin-left:auto;padding:4px 6px;border:0;background:none;color:#b3261e;font-size:13px;text-decoration:underline}
-.finish-check{display:flex;flex-direction:column;gap:12px;padding:14px;border:1px solid #9aa690;border-radius:12px;background:#fffefb}
+.finish-check{scroll-margin:14px;display:flex;flex-direction:column;gap:12px;padding:14px;border:1px solid #9aa690;border-radius:12px;background:#fffefb}
 .finish-check h2{margin:0;font-size:18px}
 .finish-check p{margin:4px 0 0;line-height:1.45;overflow-wrap:anywhere}
 .finish-warn{padding:10px 12px;border:1px solid #e0c681;border-radius:8px;background:#fff3d6}

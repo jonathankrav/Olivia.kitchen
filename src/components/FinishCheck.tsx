@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { PostedCosts } from '@/lib/orders-types'
 
 export type CostRow = { field: 'cost' | 'dishware'; label: string; hint: string; sum: number; current: number | null; posted?: number }
@@ -19,6 +19,8 @@ function free(row: CostRow) {
 
 export function FinishCheck({ missed, noReceipts, emptyReceipts, costs, money, onFinish, onCancel }: Props) {
   const [choice, setChoice] = useState<Partial<Record<CostRow['field'], boolean>>>({})
+  const panel = useRef<HTMLElement>(null)
+  useEffect(() => panel.current?.scrollIntoView({ block: 'start' }), [])
   const chosen = (row: CostRow) => choice[row.field] ?? free(row)
   const missedCount = missed.reduce((sum, entry) => sum + entry.names.length, 0)
   const clean = missedCount === 0 && noReceipts.length === 0 && emptyReceipts.length === 0
@@ -30,7 +32,7 @@ export function FinishCheck({ missed, noReceipts, emptyReceipts, costs, money, o
   }
 
   return (
-    <section className="finish-check" aria-label="Проверка перед завершением">
+    <section ref={panel} className="finish-check" aria-label="Проверка перед завершением">
       <h2>Проверка перед завершением</h2>
       {clean && <p>Всё куплено, у чеков указаны суммы.</p>}
       {missedCount > 0 && (
