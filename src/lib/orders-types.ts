@@ -10,6 +10,8 @@ export const orderStatuses: { value: OrderStatus; label: string }[] = [
 
 export type Receipt = { id: string; date: string; no: number; sum: string }
 
+export type PostedCosts = { cost?: number; dishware?: number }
+
 export type Shopping = {
   checked: string[]
   actual: string
@@ -21,6 +23,7 @@ export type Shopping = {
   qtys?: Record<string, string>
   prices?: Record<string, string>
   receipts?: Record<string, Receipt[]>
+  posted?: PostedCosts
 }
 
 export type Boom = {

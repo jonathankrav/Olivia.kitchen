@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { BoomPhoto } from '@/components/BoomPhoto'
+import { FinishCheck, type CostRow } from '@/components/FinishCheck'
 import { NumberField } from '@/components/NumberField'
 import { ShopReceipts } from '@/components/ShopReceipts'
 import { listBoomPhotosFn, setBoomPhotoFn, updateOrder } from '@/lib/orders'
-import { formatEventDate, type Order, type Receipt, type Shopping } from '@/lib/orders-types'
+import { formatEventDate, type Order, type PostedCosts, type Receipt, type Shopping } from '@/lib/orders-types'
 import { parseNumber, type Recipe } from '@/lib/dishes-types'
 import { buildShoppingList, displayQty } from '@/lib/shopping-calc'
-import { applyShopEdits, boomShop, emptyShopping, hasEdits, joinQty, mergeEdits, noEdits, priced, receiptsOf, receiptsSum, splitQty, type ItemEdit, type ShopEdits } from '@/lib/shop-edits'
+import { applyShopEdits, boomShop, emptyShopping, hasEdits, joinQty, mergeEdits, noEdits, priced, receiptName, receiptsOf, receiptsSum, splitQty, type ItemEdit, type ShopEdits } from '@/lib/shop-edits'
 import { carryTagFn, classifyFn, saveTagFn } from '@/lib/shops'
 import { itemKinds, kindLabels, storeOf, tagKey, type ItemKind, type ItemTag, type ShopSettings } from '@/lib/shops-types'
 
@@ -110,6 +111,7 @@ function ShoppingList({ order: loaded, recipes, settings, tags: storedTags }: Pr
   const [kindFilter, setKindFilter] = useState<ItemKind | 'all'>('all')
   const [shopFilter, setShopFilter] = useState('all')
   const [draft, setDraft] = useState('')
+  const [finishing, setFinishing] = useState(false)
   const [managing, setManaging] = useState(false)
   const [editing, setEditing] = useState<{ key: string; name: string; qty: string } | null>(null)
   const [photos, setPhotos] = useState<string[]>([])
@@ -175,6 +177,7 @@ function ShoppingList({ order: loaded, recipes, settings, tags: storedTags }: Pr
     setKindFilter(kind)
     setShopFilter(nextShop)
     setEditing(null)
+    setFinishing(false)
     writeStored(filterKey, { kind, shop: nextShop })
   }
 
@@ -192,7 +195,7 @@ function ShoppingList({ order: loaded, recipes, settings, tags: storedTags }: Pr
     busy.current = false
     const unchanged = JSON.stringify(pending.current) === body
     if (result.order) {
-      writeStored(lastKey, { shopping: result.order.shopping, boom: result.order.boom })
+      writeStored(lastKey, { shopping: result.order.shopping, boom: result.order.boom, cost: result.order.cost, dishware: result.order.dishware })
       if (unchanged) {
         pending.current = noEdits()
         if (JSON.stringify(readStored(pendingKey)) === body) writeStored(pendingKey, null)
@@ -240,7 +243,7 @@ function ShoppingList({ order: loaded, recipes, settings, tags: storedTags }: Pr
 
   useEffect(() => {
     alive.current = true
-    const last = readStored<Pick<Order, 'shopping' | 'boom'>>(lastKey)
+    const last = readStored<Partial<Pick<Order, 'shopping' | 'boom' | 'cost' | 'dishware'>>>(lastKey)
     if (!navigator.onLine && last) setBase({ ...loaded, ...last })
     const old = readStored<OldPending>(oldPendingKey)
     const waiting = readStored<ShopEdits>(pendingKey)
@@ -363,14 +366,23 @@ function ShoppingList({ order: loaded, recipes, settings, tags: storedTags }: Pr
     if (shop) change({ receipts: { [shop.id]: next } })
   }
 
-  function finish() {
-    if (!window.confirm('Завершить закупку? Список уйдёт в архив заявки, а сумма и отклонение сохранятся в карточке.')) return
-    change({ finish: { finished: true, finishedAt: new Date().toISOString(), estimate: Math.round(sumOf(items) * 100) / 100, actual: actual === null ? '' : String(Math.round(actual * 100) / 100) } }, 0)
+  function finish(costs: PostedCosts) {
+    setFinishing(false)
+    change({ finish: { finished: true, finishedAt: new Date().toISOString(), estimate: Math.round(sumOf(items) * 100) / 100, actual: actual === null ? '' : String(Math.round(actual * 100) / 100), ...(Object.keys(costs).length > 0 ? { costs } : {}) } }, 0)
   }
 
   function reopen() {
     change({ finish: { finished: false, finishedAt: null, estimate: saved.estimate, actual: saved.actual } }, 0)
   }
+
+  const missed = shopRows.map(entry => ({ shop: entry.name, names: entry.items.filter(item => !isChecked(item)).map(item => item.name) })).filter(entry => entry.names.length > 0)
+  const noReceipts = shopRows.filter(entry => entry.id !== '' && entry.receipts === 0 && entry.items.some(isChecked)).map(entry => entry.name)
+  const emptyReceipts = receiptShops.flatMap(id => receiptsOf(order, id).filter(receipt => parseNumber(receipt.sum) === null).map(receipt => receiptName(settings.shops.find(entry => entry.id === id)?.name ?? 'Удалённый магазин', receipt)))
+  const dishwareSpent = receiptsSum(receiptsOf(order, boomShop))
+  const costRows: CostRow[] = [
+    { field: 'cost' as const, label: 'Себестоимость', hint: 'чеки всех магазинов, кроме Boom', sum: Math.round((receiptsTotal - dishwareSpent) * 100) / 100, current: order.cost, posted: saved.posted?.cost },
+    { field: 'dishware' as const, label: 'Посуда', hint: 'чеки Boom', sum: dishwareSpent, current: order.dishware, posted: saved.posted?.dishware },
+  ].filter(row => row.sum > 0)
 
   const deviation = actual !== null ? actual - plannedTotal : null
   const title = `${order.name || 'Без имени'}${order.date ? `, ${formatEventDate(order.date)}` : ''}`
@@ -503,8 +515,9 @@ function ShoppingList({ order: loaded, recipes, settings, tags: storedTags }: Pr
           <div className="shop-actions">
             {saved.finished
               ? <button type="button" className="ord-secondary" onClick={reopen}>Вернуть в работу</button>
-              : <button type="button" className="ord-save" onClick={finish} disabled={items.length === 0}>Завершить закупку</button>}
+              : !finishing && <button type="button" className="ord-save" onClick={() => setFinishing(true)} disabled={items.length === 0}>Завершить закупку</button>}
           </div>
+          {finishing && !saved.finished && <FinishCheck missed={missed} noReceipts={noReceipts} emptyReceipts={emptyReceipts} costs={costRows} money={money} onFinish={finish} onCancel={() => setFinishing(false)} />}
         </section>
       )}
       {items.length > 0 && (

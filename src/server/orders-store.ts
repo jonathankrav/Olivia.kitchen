@@ -100,6 +100,11 @@ function shopEdits(value: unknown): ShopEdits {
     items[key] = edit
   }
   const finish = input.finish && typeof input.finish === 'object' ? (input.finish as Record<string, unknown>) : null
+  const costs: NonNullable<Shopping['posted']> = {}
+  for (const field of ['cost', 'dishware'] as const) {
+    const value = amount((finish?.costs as Record<string, unknown> | undefined)?.[field])
+    if (value !== null && value >= 0) costs[field] = value
+  }
   return {
     items,
     added: extraItems(input.added),
@@ -109,6 +114,7 @@ function shopEdits(value: unknown): ShopEdits {
       finishedAt: finish.finished === true ? oneLine(finish.finishedAt, 40) || new Date().toISOString() : null,
       estimate: amount(finish.estimate),
       actual: priceText(finish.actual),
+      ...(finish.finished === true && Object.keys(costs).length > 0 ? { costs } : {}),
     } } : {}),
   }
 }
@@ -128,6 +134,7 @@ function shopping(value: unknown, previous: Shopping | null): Shopping | null {
     qtys: previous?.qtys,
     prices: previous?.prices,
     receipts: previous?.receipts,
+    posted: previous?.posted,
     names: itemNames('names' in item ? item.names : previous?.names),
   }
 }

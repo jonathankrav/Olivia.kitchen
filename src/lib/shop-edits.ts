@@ -1,11 +1,11 @@
 import { parseNumber } from '@/lib/dishes-types'
-import type { Boom, Order, Receipt, Shopping } from '@/lib/orders-types'
+import type { Boom, Order, PostedCosts, Receipt, Shopping } from '@/lib/orders-types'
 
 export type ItemEdit = { checked?: boolean; name?: string; qty?: string; price?: string; removed?: boolean }
 
 export type ExtraItem = NonNullable<Shopping['extra']>[number]
 
-export type FinishEdit = { finished: boolean; finishedAt: string | null; estimate: number | null; actual: string }
+export type FinishEdit = { finished: boolean; finishedAt: string | null; estimate: number | null; actual: string; costs?: PostedCosts }
 
 export type ShopEdits = { items: Record<string, ItemEdit>; added: ExtraItem[]; receipts: Record<string, Receipt[]>; finish?: FinishEdit }
 
@@ -94,7 +94,7 @@ function withValue(map: Record<string, string> | undefined, key: string, value: 
   return next
 }
 
-export function applyShopEdits<T extends Pick<Order, 'shopping' | 'boom'>>(order: T, edits: ShopEdits): T {
+export function applyShopEdits<T extends Pick<Order, 'shopping' | 'boom' | 'cost' | 'dishware'>>(order: T, edits: ShopEdits): T {
   let shopping: Shopping = { ...emptyShopping, ...order.shopping }
   let boom: Boom | null = order.boom ?? null
   const extra = [...(shopping.extra ?? [])]
@@ -136,6 +136,7 @@ export function applyShopEdits<T extends Pick<Order, 'shopping' | 'boom'>>(order
     } else shopping = { ...shopping, receipts: { ...shopping.receipts, [shop]: list } }
   }
 
-  if (edits.finish) shopping = { ...shopping, ...edits.finish }
-  return { ...order, shopping, boom }
+  if (!edits.finish) return { ...order, shopping, boom }
+  const { costs, ...finish } = edits.finish
+  return { ...order, ...costs, shopping: { ...shopping, ...finish, posted: { ...shopping.posted, ...costs } }, boom }
 }
