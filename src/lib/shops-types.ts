@@ -1,4 +1,4 @@
-export type ItemKind = 'food' | 'dishware'
+export type ItemKind = 'food' | 'produce' | 'dishware'
 
 export type Shop = { id: string; name: string }
 
@@ -6,9 +6,13 @@ export type ShopSettings = { shops: Shop[]; defaults: Record<ItemKind, string> }
 
 export type ItemTag = { kind: ItemKind; by: 'ai' | 'user'; store: string | null }
 
-export const itemKinds: ItemKind[] = ['food', 'dishware']
+export const itemKinds: ItemKind[] = ['food', 'produce', 'dishware']
 
-export const kindLabels: Record<ItemKind, string> = { food: 'Продукты', dishware: 'Посуда' }
+export const kindLabels: Record<ItemKind, string> = { food: 'Продукты', produce: 'Овощи и фрукты', dishware: 'Посуда' }
+
+export function asKind(value: unknown): ItemKind | null {
+  return itemKinds.find(kind => kind === value) ?? null
+}
 
 export function tagKey(name: string, boom = false) {
   const key = name.toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim().slice(0, 200)

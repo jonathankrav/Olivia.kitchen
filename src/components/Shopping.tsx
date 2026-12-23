@@ -287,7 +287,7 @@ function ShoppingList({ order, recipes, settings, tags: storedTags }: Props & { 
             })}
           </div>
           <p className="shop-agent" role="status">
-            {agent === 'working' ? 'Агент разбирает список на продукты и посуду…' : agent === 'error' ? 'Агент разобрал не всё. Поставьте тип сами или повторите.' : agent === 'done' ? 'Агент разобрал список. Если ошибся, поправьте, он запомнит.' : ''}
+            {agent === 'working' ? 'Агент разбирает список на продукты, овощи и посуду…' : agent === 'error' ? 'Агент разобрал не всё. Поставьте тип сами или повторите.' : agent === 'done' ? 'Агент разобрал список. Если ошибся, поправьте, он запомнит.' : ''}
             {agent === 'error' && unsorted.length > 0 && <button type="button" onClick={() => void sortItems(unsorted.map(item => item.name))}>Повторить</button>}
           </p>
           {tagError && <p className="ord-warning">Признак не сохранился, нет связи. Попробуйте ещё раз.</p>}

@@ -5,7 +5,7 @@ import { itemKinds, kindLabels, type Shop, type ShopSettings } from '@/lib/shops
 type Call<T> = (options: { data: Record<string, unknown> }) => Promise<T>
 
 export function ShopsPage({ initial }: { initial: ShopSettings | null }) {
-  const [settings, setSettings] = useState<ShopSettings>(initial ?? { shops: [], defaults: { food: '', dishware: '' } })
+  const [settings, setSettings] = useState<ShopSettings>(initial ?? { shops: [], defaults: { food: '', produce: '', dishware: '' } })
   const [state, setState] = useState<'idle' | 'dirty' | 'saving' | 'saved' | 'error'>('idle')
   const { shops, defaults } = settings
 
@@ -18,7 +18,7 @@ export function ShopsPage({ initial }: { initial: ShopSettings | null }) {
     if (!window.confirm(`Убрать магазин «${shop.name || 'без названия'}»? Его товары перейдут в магазин по умолчанию.`)) return
     update({
       shops: shops.filter(item => item.id !== shop.id),
-      defaults: { food: defaults.food === shop.id ? '' : defaults.food, dishware: defaults.dishware === shop.id ? '' : defaults.dishware },
+      defaults: { food: defaults.food === shop.id ? '' : defaults.food, produce: defaults.produce === shop.id ? '' : defaults.produce, dishware: defaults.dishware === shop.id ? '' : defaults.dishware },
     })
   }
 

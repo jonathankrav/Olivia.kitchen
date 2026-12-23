@@ -6,7 +6,7 @@ import type { ItemTag, ShopSettings } from '@/lib/shops-types'
 
 export type ShoppingState = { authed: false } | { authed: true; order: Order | null; recipes: Record<string, Recipe>; shopping: ShopSettings; tags: Record<string, ItemTag> }
 
-const noShops: ShopSettings = { shops: [], defaults: { food: '', dishware: '' } }
+const noShops: ShopSettings = { shops: [], defaults: { food: '', produce: '', dishware: '' } }
 
 type Input = { data?: Record<string, unknown> }
 
