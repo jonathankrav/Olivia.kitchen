@@ -311,7 +311,7 @@ function ShoppingList({ order, recipes, settings, tags: storedTags }: Props & { 
                     {!tag && <option value="" disabled>Тип?</option>}
                     {itemKinds.map(kind => <option key={kind} value={kind}>{kindLabels[kind]}</option>)}
                   </select>
-                  <select value={shopOf(item)} disabled={!tag} aria-label={`Магазин: ${item.name}`} onChange={event => void setTag(item, { store: event.target.value })}>
+                  <select value={shopOf(item)} disabled={!tag} aria-label={`Магазин: ${item.name}`} onChange={event => void setTag(item, { store: item.source !== 'boom' && tag && event.target.value === storeOf({ ...tag, store: null }, settings) ? null : event.target.value })}>
                     <option value="">Без магазина</option>
                     {settings.shops.map(shop => <option key={shop.id} value={shop.id}>{shop.name}</option>)}
                   </select>
