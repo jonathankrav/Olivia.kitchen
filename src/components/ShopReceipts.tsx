@@ -46,8 +46,7 @@ export function ShopReceipts({ orderId, shop, prefix, receipts, photos, disabled
 
   function create() {
     const now = Date.now()
-    const date = dayOf(now)
-    const receipt: Receipt = { id: `${prefix}${now}`, date, no: nextReceiptNo(list, date), sum: '' }
+    const receipt: Receipt = { id: `${prefix}${now}`, date: dayOf(now), no: nextReceiptNo(list), sum: '' }
     onChange([...list, receipt])
     return receipt.id
   }
@@ -99,7 +98,7 @@ export function ShopReceipts({ orderId, shop, prefix, receipts, photos, disabled
                 <strong>{name}</strong>
                 <div className="receipt-fields">
                   <label>Сумма, ₪<NumberField value={receipt.sum} label={`Сумма, ₪: ${name}`} placeholder="₪" disabled={disabled} onText={sum => update(receipt.id, { sum })} /></label>
-                  <label>Дата<input type="date" value={receipt.date} disabled={disabled} aria-label={`Дата: ${name}`} onChange={event => { if (event.target.value) update(receipt.id, { date: event.target.value, no: nextReceiptNo(list, event.target.value, receipt.id) }) }} /></label>
+                  <label>Дата<input type="date" value={receipt.date} disabled={disabled} aria-label={`Дата: ${name}`} onChange={event => { if (event.target.value) update(receipt.id, { date: event.target.value }) }} /></label>
                 </div>
                 {own.length > 0 && (
                   <div className="boom-receipt-list">

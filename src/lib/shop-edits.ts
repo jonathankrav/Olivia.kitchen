@@ -52,8 +52,8 @@ export function toReceipts(value: unknown): Receipt[] {
   return list
 }
 
-export function nextReceiptNo(list: Receipt[], date: string, except = '') {
-  return list.reduce((top, entry) => (entry.date === date && entry.id !== except ? Math.max(top, entry.no) : top), 0) + 1
+export function nextReceiptNo(list: Receipt[]) {
+  return list.reduce((top, entry) => Math.max(top, entry.no), 0) + 1
 }
 
 export function receiptName(shop: string, receipt: Pick<Receipt, 'date' | 'no'>) {
