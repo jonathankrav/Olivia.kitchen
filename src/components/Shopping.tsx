@@ -4,7 +4,7 @@ import { updateOrder } from '@/lib/orders'
 import { formatEventDate, type Order, type Shopping } from '@/lib/orders-types'
 import { parseNumber, type Recipe } from '@/lib/dishes-types'
 import { buildShoppingList, displayQty } from '@/lib/shopping-calc'
-import { classifyFn, saveTagFn } from '@/lib/shops'
+import { carryTagFn, classifyFn, saveTagFn } from '@/lib/shops'
 import { itemKinds, kindLabels, storeOf, tagKey, type ItemKind, type ItemTag, type ShopSettings } from '@/lib/shops-types'
 
 type Call<T> = (options: { data: Record<string, unknown> }) => Promise<T>
@@ -15,7 +15,7 @@ function money(value: number) {
 
 type Item = { key: string; source: 'recipe' | 'extra' | 'boom'; id: string; name: string; note: string; qty: string; cost: number | null; tag: string }
 
-type Pending = { shopping: Shopping | null; marks: Record<string, boolean> }
+type Pending = { shopping: Shopping | null; marks: Record<string, boolean>; names?: Record<string, string> }
 
 function boomCost(item: { qty: string; price?: string }) {
   const price = parseNumber(item.price ?? '')
@@ -54,6 +54,8 @@ function ShoppingList({ order, recipes, settings, tags: storedTags }: Props & { 
   const [kindFilter, setKindFilter] = useState<ItemKind | 'all'>('all')
   const [shopFilter, setShopFilter] = useState('all')
   const [draft, setDraft] = useState('')
+  const [boomNames, setBoomNames] = useState<Record<string, string>>({})
+  const [editing, setEditing] = useState<{ key: string; name: string } | null>(null)
   const latest = useRef(saved)
   const pending = useRef<Pending>({ shopping: null, marks: {} })
   const timer = useRef<number | null>(null)
@@ -62,10 +64,16 @@ function ShoppingList({ order, recipes, settings, tags: storedTags }: Props & { 
   const asked = useRef(new Set<string>())
 
   const items = useMemo<Item[]>(() => [
-    ...list.lines.map(line => ({ key: line.key, source: 'recipe' as const, id: line.key, name: line.name, note: line.dishes.join(', '), qty: displayQty(line), cost: line.cost, tag: tagKey(line.name) })),
+    ...list.lines.map(line => {
+      const name = saved.names?.[line.key] ?? line.name
+      return { key: line.key, source: 'recipe' as const, id: line.key, name, note: line.dishes.join(', '), qty: displayQty(line), cost: line.cost, tag: tagKey(name) }
+    }),
     ...(saved.extra ?? []).map(item => ({ key: `extra:${item.id}`, source: 'extra' as const, id: item.id, name: item.name, note: 'добавлено вручную', qty: item.qty, cost: null, tag: tagKey(item.name) })),
-    ...(order.boom?.items ?? []).map(item => ({ key: `boom:${item.id}`, source: 'boom' as const, id: item.id, name: item.name, note: 'из списка Boom', qty: item.qty, cost: boomCost(item), tag: tagKey(item.name, true) })),
-  ], [list, saved.extra, order.boom])
+    ...(order.boom?.items ?? []).map(item => {
+      const name = boomNames[item.id] ?? item.name
+      return { key: `boom:${item.id}`, source: 'boom' as const, id: item.id, name, note: 'из списка Boom', qty: item.qty, cost: boomCost(item), tag: tagKey(name, true) }
+    }),
+  ], [list, saved.extra, saved.names, order.boom, boomNames])
 
   function tagOf(item: Item): ItemTag | null {
     return tags[item.tag] ?? (item.source === 'boom' ? { kind: 'dishware', by: 'ai', store: settings.shops.some(shop => shop.id === 'boom') ? 'boom' : null } : null)
@@ -105,7 +113,7 @@ function ShoppingList({ order, recipes, settings, tags: storedTags }: Props & { 
   }, [])
 
   function hasPending() {
-    return pending.current.shopping !== null || Object.keys(pending.current.marks).length > 0
+    return pending.current.shopping !== null || Object.keys(pending.current.marks).length > 0 || Object.keys(pending.current.names ?? {}).length > 0
   }
 
   function schedule(delay: number) {
@@ -117,7 +125,7 @@ function ShoppingList({ order, recipes, settings, tags: storedTags }: Props & { 
     if (busy.current || !hasPending()) return
     busy.current = true
     const body = JSON.stringify(pending.current)
-    const patch = { ...(pending.current.shopping ? { shopping: pending.current.shopping } : {}), ...(Object.keys(pending.current.marks).length > 0 ? { boomMarks: pending.current.marks } : {}) }
+    const patch = { ...(pending.current.shopping ? { shopping: pending.current.shopping } : {}), ...(Object.keys(pending.current.marks).length > 0 ? { boomMarks: pending.current.marks } : {}), ...(Object.keys(pending.current.names ?? {}).length > 0 ? { boomNames: pending.current.names } : {}) }
     if (alive.current) setState('saving')
     const result = await (updateOrder as unknown as Call<{ order: Order | null }>)({ data: { id: order.id, patch } }).catch(() => ({ order: null }))
     busy.current = false
@@ -136,7 +144,7 @@ function ShoppingList({ order, recipes, settings, tags: storedTags }: Props & { 
   }
 
   function queue(next: Partial<Pending>, delay: number) {
-    pending.current = { shopping: next.shopping ?? pending.current.shopping, marks: { ...pending.current.marks, ...next.marks } }
+    pending.current = { shopping: next.shopping ?? pending.current.shopping, marks: { ...pending.current.marks, ...next.marks }, names: { ...pending.current.names, ...next.names } }
     try { window.localStorage.setItem(pendingKey, JSON.stringify(pending.current)) } catch { /* storage unavailable */ }
     setState('idle')
     schedule(delay)
@@ -148,12 +156,13 @@ function ShoppingList({ order, recipes, settings, tags: storedTags }: Props & { 
       const raw = window.localStorage.getItem(pendingKey)
       const stored = raw ? (JSON.parse(raw) as Pending | Shopping) : null
       if (stored) {
-        const waiting: Pending = 'marks' in stored ? stored : { shopping: { ...stored, extra: stored.extra ?? saved.extra }, marks: {} }
+        const waiting: Pending = 'marks' in stored ? stored : { shopping: { ...stored, extra: stored.extra ?? saved.extra, names: stored.names ?? saved.names }, marks: {} }
         pending.current = waiting
         if (waiting.shopping) {
           latest.current = waiting.shopping
           setSaved(waiting.shopping)
         }
+        setBoomNames(waiting.names ?? {})
         setBoomChecked(current => (order.boom?.items ?? []).map(item => item.id).filter(id => waiting.marks[id] ?? current.includes(id)))
         void flush()
       }
@@ -195,6 +204,34 @@ function ShoppingList({ order, recipes, settings, tags: storedTags }: Props & { 
     change({ ...current, extra: [...(current.extra ?? []), ...lines.map((line, index) => ({ id: `item-${stamp}-${index}`, ...splitLine(line) }))] })
     setDraft('')
     show('all', 'all')
+  }
+
+  async function carryTag(from: string, to: string) {
+    const result = await (carryTagFn as unknown as Call<{ tag: ItemTag | null }>)({ data: { from, to } }).catch(() => ({ tag: null }))
+    const tag = result.tag
+    if (tag && alive.current) setTags(current => ({ ...current, [to]: tag }))
+  }
+
+  function rename(event: React.FormEvent, item: Item) {
+    event.preventDefault()
+    const name = (editing?.name ?? '').replace(/\s+/g, ' ').trim()
+    if (!name) return
+    setEditing(null)
+    if (name === item.name) return
+    const nextTag = tagKey(name, item.source === 'boom')
+    const tag = tags[item.tag]
+    if (nextTag !== item.tag && !tags[nextTag] && tag?.by === 'user') {
+      setTags(current => ({ ...current, [nextTag]: tag }))
+      void carryTag(item.tag, nextTag)
+    }
+    if (item.source === 'boom') {
+      setBoomNames(current => ({ ...current, [item.id]: name }))
+      queue({ names: { [item.id]: name } }, 0)
+      return
+    }
+    const current = latest.current
+    if (item.source === 'extra') change({ ...current, extra: (current.extra ?? []).map(entry => (entry.id === item.id ? { ...entry, name } : entry)) }, true)
+    else change({ ...current, names: { ...current.names, [item.key]: name } }, true)
   }
 
   function removeExtra(item: Item) {
@@ -315,8 +352,16 @@ function ShoppingList({ order, recipes, settings, tags: storedTags }: Props & { 
                     <option value="">Без магазина</option>
                     {settings.shops.map(shop => <option key={shop.id} value={shop.id}>{shop.name}</option>)}
                   </select>
-                  {item.source === 'extra' && !saved.finished && <button type="button" onClick={() => removeExtra(item)} aria-label={`Удалить: ${item.name}`}>Удалить</button>}
+                  {!saved.finished && editing?.key !== item.key && <button type="button" className="shop-edit" onClick={() => setEditing({ key: item.key, name: item.name })} aria-label={`Изменить: ${item.name}`}>Изменить</button>}
                 </div>
+                {!saved.finished && editing?.key === item.key && (
+                  <form className="shop-rename" onSubmit={event => rename(event, item)}>
+                    <input value={editing.name} maxLength={200} required autoFocus enterKeyHint="done" aria-label={`Новое название: ${item.name}`} onChange={event => setEditing({ key: item.key, name: event.target.value })} />
+                    <button type="submit" className="ord-save">Сохранить</button>
+                    <button type="button" className="ord-secondary" onClick={() => setEditing(null)}>Отмена</button>
+                    {item.source === 'extra' && <button type="button" className="shop-delete" onClick={() => removeExtra(item)} aria-label={`Удалить: ${item.name}`}>Удалить</button>}
+                  </form>
+                )}
               </li>
             )
           })}

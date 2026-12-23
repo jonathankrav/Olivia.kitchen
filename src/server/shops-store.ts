@@ -73,6 +73,17 @@ export async function saveTag(key: unknown, value: unknown): Promise<boolean> {
   return true
 }
 
+export async function carryTag(from: unknown, to: unknown): Promise<ItemTag | null> {
+  const source = line(from, 210)
+  const target = line(to, 210)
+  if (!source || !target || source === target) return null
+  const tags = await listTags()
+  if (tags[target]) return tags[target]
+  if (tags[source]?.by !== 'user') return null
+  await command(['HSET', tagsKey, target, JSON.stringify(tags[source])])
+  return tags[source]
+}
+
 async function ask(names: string[]): Promise<Map<number, ItemKind> | null> {
   const key = process.env.GEMINI_API_KEY
   if (!key) return null

@@ -5,6 +5,8 @@ import { BoomReceipts } from '@/components/BoomReceipts'
 import { listBoomPhotosFn, setBoomPhotoFn, updateOrder } from '@/lib/orders'
 import { formatEventDate, type Boom, type Order } from '@/lib/orders-types'
 import { parseNumber } from '@/lib/dishes-types'
+import { carryTagFn } from '@/lib/shops'
+import { tagKey } from '@/lib/shops-types'
 
 type Call<T> = (options: { data: Record<string, unknown> }) => Promise<T>
 
@@ -21,6 +23,18 @@ function lineSum(item: Boom['items'][number]) {
 
 function money(value: number) {
   return `${(Math.round(value * 100) / 100).toLocaleString('ru-RU', { maximumFractionDigits: 2 })} ₪`
+}
+
+function NameField({ name, onSave }: { name: string; onSave: (name: string) => void }) {
+  const [value, setValue] = useState(name)
+
+  function commit() {
+    const next = value.replace(/\s+/g, ' ').trim()
+    setValue(next || name)
+    if (next && next !== name) onSave(next)
+  }
+
+  return <input className="boom-name" value={value} maxLength={200} enterKeyHint="done" aria-label={`Название: ${name}`} onChange={event => setValue(event.target.value)} onBlur={commit} onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur() }} />
 }
 
 export function BoomApp({ order }: { order: Order | null }) {
@@ -106,9 +120,14 @@ function BoomList({ order }: { order: Order }) {
     change({ ...current, checked: current.checked.includes(id) ? current.checked.filter(item => item !== id) : [...current.checked, id] })
   }
 
-  function edit(id: string, patch: { qty?: string; price?: string }) {
+  function edit(id: string, patch: { name?: string; qty?: string; price?: string }) {
     const current = latest.current
     change({ ...current, items: current.items.map(item => item.id === id ? { ...item, ...patch } : item) })
+  }
+
+  function rename(id: string, before: string, name: string) {
+    edit(id, { name })
+    void (carryTagFn as unknown as Call<unknown>)({ data: { from: tagKey(before, true), to: tagKey(name, true) } }).catch(() => null)
   }
 
   function removeItem(id: string, itemName: string) {
@@ -167,6 +186,7 @@ function BoomList({ order }: { order: Order }) {
                   <input inputMode="decimal" maxLength={20} value={item.price ?? ''} placeholder="₪" aria-label={`Цена за штуку, ₪: ${item.name}`} onChange={event => edit(item.id, { price: event.target.value })} />
                   <strong>{sum === null ? '' : `= ${money(sum)}`}</strong>
                 </div>
+                {removing && <NameField name={item.name} onSave={name => rename(item.id, item.name, name)} />}
                 {removing && <button type="button" className="ord-secondary boom-remove" onClick={() => removeItem(item.id, item.name)}>Удалить из списка</button>}
               </li>
             )
@@ -178,7 +198,7 @@ function BoomList({ order }: { order: Order }) {
         <input value={qty} maxLength={40} inputMode="decimal" onChange={event => setQty(event.target.value)} placeholder="Кол-во" aria-label="Количество" />
         <button type="submit" className="ord-secondary">Добавить</button>
       </form>
-      {boom.items.length > 0 && <button type="button" className="boom-toggle" aria-pressed={removing} onClick={() => setRemoving(!removing)}>{removing ? 'Готово' : 'Удалить лишние позиции'}</button>}
+      {boom.items.length > 0 && <button type="button" className="boom-toggle" aria-pressed={removing} onClick={() => setRemoving(!removing)}>{removing ? 'Готово' : 'Переименовать или удалить позиции'}</button>}
       <BoomReceipts orderId={order.id} stored={photos.filter(id => id.startsWith('receipt-'))} />
       <section className="shop-total" aria-label="Итого">
         <div className="shop-total-row"><span>Куплено</span><strong>{bought} из {boom.items.length}</strong></div>

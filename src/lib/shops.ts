@@ -30,6 +30,13 @@ export const saveTagFn = createServerFn({ method: 'POST' }).handler(async (conte
   return { ok: await store.saveTag(input?.key, input?.tag).catch(() => false) }
 })
 
+export const carryTagFn = createServerFn({ method: 'POST' }).handler(async (context): Promise<{ tag: ItemTag | null }> => {
+  if (!(await authorised())) return { tag: null }
+  const store = await import('@/server/shops-store')
+  const input = (context as unknown as Input).data
+  return { tag: await store.carryTag(input?.from, input?.to).catch(() => null) }
+})
+
 export const classifyFn = createServerFn({ method: 'POST' }).handler(async (context): Promise<{ ok: boolean; tags: Record<string, ItemTag> }> => {
   if (!(await authorised())) return { ok: false, tags: {} }
   const store = await import('@/server/shops-store')

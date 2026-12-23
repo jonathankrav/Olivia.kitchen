@@ -71,6 +71,12 @@ function extraItems(value: unknown): NonNullable<Shopping['extra']> {
   return items
 }
 
+function itemNames(value: unknown): Record<string, string> {
+  if (!value || typeof value !== 'object') return {}
+  const pairs = Object.entries(value).slice(0, 400).map(([key, name]) => [oneLine(key, 200), oneLine(name, 200)])
+  return Object.fromEntries(pairs.filter(([key, name]) => key && name))
+}
+
 function shopping(value: unknown, previous: Shopping | null): Shopping | null {
   if (!value || typeof value !== 'object') return null
   const item = value as Record<string, unknown>
@@ -83,6 +89,7 @@ function shopping(value: unknown, previous: Shopping | null): Shopping | null {
     estimate: amount(item.estimate),
     finishedAt: finished ? (typeof item.finishedAt === 'string' && item.finishedAt ? item.finishedAt.slice(0, 40) : new Date().toISOString()) : null,
     extra: extraItems('extra' in item ? item.extra : previous?.extra),
+    names: itemNames('names' in item ? item.names : previous?.names),
   }
 }
 
@@ -275,6 +282,10 @@ export async function updateOrder(id: unknown, patch: unknown): Promise<Order | 
     const marks = changes.boomMarks
     const before = next.boom.checked
     next.boom = { ...next.boom, checked: next.boom.items.map(item => item.id).filter(id => (typeof marks[id] === 'boolean' ? marks[id] : before.includes(id))) }
+  }
+  if (next.boom && changes.boomNames && typeof changes.boomNames === 'object') {
+    const names = changes.boomNames
+    next.boom = { ...next.boom, items: next.boom.items.map(item => ({ ...item, name: oneLine(names[item.id], 200) || item.name })) }
   }
   if ('notes' in changes) next.notes = text(changes.notes, 8000)
   if ('otherNote' in changes) next.otherNote = text(changes.otherNote, 2000)

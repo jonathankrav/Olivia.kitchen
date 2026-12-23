@@ -559,7 +559,12 @@ h1,.hero-copy h1,.local-hero h1,.services-count strong{font-size:var(--fs-h1)}
 .ord-page .shop-tags select.kind-food{background:#dfe8d3}
 .ord-page .shop-tags select.kind-dishware{background:#f1e3c4}
 .ord-page .shop-tags select.kind-produce{background:#f6d9cd}
-.ord-page .shop-tags button{min-height:40px;padding:4px 6px;border:0;background:none;color:#b3261e;font-size:13px;text-decoration:underline}
+.ord-page .shop-tags button{min-height:40px;padding:4px 6px;border:0;background:none;color:#354737;font-size:13px;text-decoration:underline}
+.shop-rename{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 14px 14px}
+.ord-page .shop-rename input,.ord-page .boom-name{flex:1 1 100%;width:100%;min-height:44px;padding:8px 10px;font-size:16px}
+.ord-page .shop-rename button{min-height:44px;padding:8px 14px;font-size:14px}
+.ord-page .shop-rename .shop-delete{margin-left:auto;padding:8px 4px;border:0;background:none;color:#b3261e;text-decoration:underline}
+.ord-page .boom-name{display:block;width:calc(100% - 28px);margin:0 14px 10px}
 .shop-add{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .ord-page .shop-add textarea{width:100%;padding:10px 12px;font-size:16px;line-height:1.4}
 .shop-add button{min-height:44px}
