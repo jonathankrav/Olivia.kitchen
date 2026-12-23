@@ -84,7 +84,6 @@ function ShoppingList({ order, recipes, settings, tags: storedTags }: Props & { 
   const unpriced = list.lines.filter(line => line.unpriced).length
   const shownEstimate = saved.finished && saved.estimate !== null ? saved.estimate : estimate
   const actual = parseNumber(saved.actual)
-  const bought = items.filter(isChecked).length
   const byKind = items.filter(item => kindFilter === 'all' || tagOf(item)?.kind === kindFilter)
   const shown = byKind.filter(item => shopFilter === 'all' || shopOf(item) === shopFilter)
 
@@ -264,7 +263,10 @@ function ShoppingList({ order, recipes, settings, tags: storedTags }: Props & { 
       </section>
       {list.guests === null && <p className="ord-warning">В заявке не указано число гостей, поэтому количества посчитать нельзя. Укажите «подтверждённое количество гостей» в заявке.</p>}
       {list.missing.length > 0 && (
-        <p className="ord-warning">Не вошли в список: {list.missing.map(item => `${item.dish} (${item.reason})`).join('; ')}. Заполните рецепты на странице «Меню и рецепты».</p>
+        <details className="ord-warning shop-missing">
+          <summary>Продукты посчитаны не для всех блюд, нет данных: {list.missing.length}</summary>
+          {list.missing.map(item => `${item.dish} (${item.reason})`).join('; ')}. <a href="/dishes">Заполнить рецепты</a>
+        </details>
       )}
       <nav className="shop-links" aria-label="Связанные страницы">
         {order.boom && <a className="ord-link" href={`/boom/${order.id}`}>Boom: фото, цены, чеки</a>}
@@ -326,8 +328,7 @@ function ShoppingList({ order, recipes, settings, tags: storedTags }: Props & { 
           <button type="submit" className="ord-secondary">Добавить и разобрать</button>
         </form>
       )}
-      <section className="shop-total" aria-label="Итого">
-        <div className="shop-total-row"><span>Куплено</span><strong>{bought} из {items.length}</strong></div>
+      <section className="shop-sum" aria-label="Итого">
         <div className="shop-total-row"><span>Продукты, ориентировочно{unpriced > 0 && !saved.finished ? ` (без цены: ${unpriced})` : ''}</span><strong>{money(shownEstimate)}</strong></div>
         {order.boom && <div className="shop-total-row"><span>Посуда из списка Boom</span><strong>{money(dishwareSum)}</strong></div>}
         <label className="shop-total-row">
@@ -339,9 +340,15 @@ function ShoppingList({ order, recipes, settings, tags: storedTags }: Props & { 
           {saved.finished
             ? <button type="button" className="ord-secondary" onClick={reopen}>Вернуть в работу</button>
             : <button type="button" className="ord-save" onClick={finish} disabled={items.length === 0}>Завершить закупку</button>}
-          <span className="ord-state" role="status">{state === 'saving' ? 'Сохраняю…' : state === 'saved' ? 'Сохранено' : state === 'queued' ? 'Нет сети. Сохранено на телефоне, отправится позже' : ''}</span>
         </div>
       </section>
+      {items.length > 0 && (
+        <div className="shop-bar">
+          <span>Куплено{shown.length < items.length ? ' в этом списке' : ''}</span>
+          <small role="status">{state === 'saving' ? 'Сохраняю…' : state === 'saved' ? 'Сохранено' : state === 'queued' ? 'Нет сети, сохранено на телефоне' : ''}</small>
+          <strong>{shown.filter(isChecked).length} из {shown.length}</strong>
+        </div>
+      )}
     </main>
   )
 }

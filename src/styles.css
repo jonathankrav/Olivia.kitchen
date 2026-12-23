@@ -570,3 +570,11 @@ h1,.hero-copy h1,.local-hero h1,.services-count strong{font-size:var(--fs-h1)}
 .shops-defaults{display:grid;gap:10px;margin:0 0 20px}
 .ord-page .shops-defaults select{width:100%;min-height:44px;padding:8px 10px;font-size:16px}
 .ord-page .shops-list button{align-self:flex-start;min-height:40px;padding:4px 0;border:0;background:none;color:#b3261e;font-size:14px;text-decoration:underline}
+.shop-sum{display:flex;flex-direction:column;gap:10px;margin-top:18px;padding:14px;border:1px solid rgba(0,0,0,.15);border-radius:14px;background:#fffdf9}
+.shop-bar{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;margin-top:14px;padding:10px 16px;border-radius:12px;background:#354737;color:#fffefb;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.shop-bar small{flex:1;text-align:right;font-size:12px;opacity:.85}
+.shop-bar strong{margin-left:auto;white-space:nowrap}
+.shop-missing{margin-bottom:12px}
+.shop-missing summary{cursor:pointer;min-height:32px;line-height:1.5}
+.shop-missing a{text-decoration:underline}
+.shop-page:has(.shop-bar){padding-bottom:30px}
