@@ -163,7 +163,7 @@ export function OrderTasksPage({ initial, order, orders }: { initial: Task[] | n
   return (
     <main className="ord-page app-page" dir="ltr" lang="ru">
       <header className="ord-top"><h1>Чек-лист</h1><div className="ord-top-actions"><a href="/app/tasks" className="ord-link">К делам</a></div></header>
-      <section className="shop-head"><strong>{order.name}{iso ? `, ${dayLabel(iso, today)}` : ''}</strong><span role="status">{status}</span></section>
+      <section className="shop-head"><strong>{order.name}{iso ? `: ${dayLabel(iso, today).toLowerCase()}` : ''}</strong><span role="status">{status}</span></section>
       <div className="app-card-links task-links"><a href={`/shopping/${orderId}`}>Список закупок</a><a href={`/orders?open=${orderId}`}>Заявка</a></div>
       {initial === null ? <p className="ord-warning">Не удалось загрузить чек-лист. Обновите страницу.</p> : (
         <>
@@ -197,7 +197,7 @@ export function OrderTasksPage({ initial, order, orders }: { initial: Task[] | n
                   ))}
                 </ul>
               )}
-              {task.items.length > 0 && <button type="button" className="boom-toggle" aria-pressed={managing === task.id} onClick={() => setManaging(managing === task.id ? null : task.id)}>{managing === task.id ? 'Готово' : 'Исправить или удалить пункты'}</button>}
+              {task.items.length > 0 && <button type="button" className="task-manage" aria-pressed={managing === task.id} onClick={() => setManaging(managing === task.id ? null : task.id)}>{managing === task.id ? 'Готово' : 'Исправить или удалить пункты'}</button>}
               <form className="shop-add" onSubmit={event => addItems(event, task)}>
                 <textarea value={drafts[task.id] ?? ''} rows={2} maxLength={6000} placeholder="Добавить пункты, каждый с новой строки" aria-label={`Добавить пункты: ${task.title}`} onChange={event => setDrafts({ ...drafts, [task.id]: event.target.value })} />
                 <button type="submit" className="ord-secondary">Добавить пункты</button>
