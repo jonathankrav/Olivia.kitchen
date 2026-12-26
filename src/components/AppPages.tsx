@@ -3,6 +3,7 @@ import { startRegistration } from '@simplewebauthn/browser'
 import { listPasskeysFn, passkeyRegisterOptions, passkeyRegisterVerify, passkeyRemoveFn, type PasskeyInfo } from '@/lib/passkeys'
 import { eventDateISO, formatEventDate, orderStatuses, type Order } from '@/lib/orders-types'
 import { getPushState, pushSubscribe, pushTest, pushUnsubscribe, type PushState } from '@/lib/push'
+import { taskDone, todayISO, visibleTasks, type Task, type TaskOrder } from '@/lib/tasks-types'
 import { logoutOrders } from '@/lib/orders'
 import { PersonalLists } from '@/components/PersonalLists'
 import { useOnline } from '@/components/AppShell'
@@ -50,7 +51,10 @@ function who(order: Order) {
   return order.name || order.phone || 'Без имени'
 }
 
-export function TodayPage({ orders }: { orders: Order[] }) {
+export function TodayPage({ orders, tasks, taskOrders }: { orders: Order[]; tasks: Task[]; taskOrders: TaskOrder[] }) {
+  const open = visibleTasks(tasks, taskOrders).filter(task => task.date !== '' && !taskDone(task))
+  const dueToday = open.filter(task => task.date === todayISO())
+  const overdue = open.filter(task => task.date < todayISO())
   const upcoming = upcomingOrders(orders)
   const fresh = orders.filter(order => order.status === 'new')
   const attention = upcoming.filter(item => item.days <= 14 && !item.order.menuApprovedAt)
@@ -59,6 +63,19 @@ export function TodayPage({ orders }: { orders: Order[] }) {
   return (
     <main className="ord-page app-page" dir="ltr" lang="ru">
       <header className="ord-top"><h1>Сегодня</h1><span className="app-date">{today}</span></header>
+
+      <section className="app-block">
+        <h2>Дела на сегодня</h2>
+        {overdue.length > 0 && <a className="app-alert" href="/app/tasks">Просрочено дел: {overdue.length}<span>Открыть</span></a>}
+        {dueToday.length > 0 ? (
+          <ul className="app-links">
+            {dueToday.map(task => {
+              const order = taskOrders.find(entry => entry.id === task.orderId)
+              return <li key={task.id}><a href={order ? `/app/tasks/${order.id}` : '/app/tasks'}>{task.title}{(task.time || order) && <small>{[task.time, order?.name].filter(Boolean).join(' · ')}</small>}</a></li>
+            })}
+          </ul>
+        ) : <p className="app-muted">На сегодня дел нет. <a href="/app/tasks">Открыть список дел</a></p>}
+      </section>
 
       <section className="app-block">
         <h2>Требует внимания</h2>
@@ -87,6 +104,7 @@ export function TodayPage({ orders }: { orders: Order[] }) {
               </div>
               <div className="app-card-links">
                 <a href={`/orders?open=${order.id}`}>Заявка</a>
+                <a href={`/app/tasks/${order.id}`}>Чек-лист</a>
                 <a href={`/shopping/${order.id}`}>Закупка</a>
                 {order.boom && <a href={`/shopping/${order.id}?shop=boom`}>Boom</a>}
                 {order.phone && <a href={`tel:${order.phone.replace(/[^\d+]/g, '')}`}>Позвонить</a>}

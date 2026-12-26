@@ -122,7 +122,10 @@ export const removeOrder = createServerFn({ method: 'POST' }).handler(async (con
   if (!(await authorised())) return { ok: false }
   const store = await import('@/server/orders-store')
   try {
-    return { ok: await store.deleteOrder((context as unknown as Input).data?.id) }
+    const id = (context as unknown as Input).data?.id
+    const ok = await store.deleteOrder(id)
+    if (ok) await (await import('@/server/tasks-store')).removeOrderTasks(id).catch(() => null)
+    return { ok }
   } catch {
     return { ok: false }
   }
