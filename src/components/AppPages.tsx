@@ -117,26 +117,26 @@ export function ShoppingHub({ orders, lists }: { orders: Order[]; lists: Order[]
       <p className="app-muted">{online ? (saved > 0 ? 'Списки сохранены на телефоне и будут открываться без интернета.' : 'Сохраняю списки на телефон…') : 'Нет сети. Списки открываются из сохранённого.'}</p>
       <PersonalLists initial={lists} />
       <section className="app-block" aria-label="По заявкам">
-      <h2>По заявкам</h2>
-      {upcoming.length === 0 && <p className="app-muted">Здесь появятся закупки для заявок с датой в будущем.</p>}
-      <ul className="app-cards">
-        {upcoming.map(({ order, days }) => {
-          const bought = (order.shopping?.checked.length ?? 0) + (order.boom?.checked.length ?? 0)
-          return (
-            <li key={order.id} className="app-card">
-              <a className="app-card-main" href={`/shopping/${order.id}`}>
-                <div className="app-card-top"><strong>{who(order)}</strong><span className="app-go">Список →</span></div>
-                <div className="app-card-meta">{formatEventDate(order.date)} · {dayWord(days)}{order.guests ? ` · ${order.confirmedGuests || order.guests} гост.` : ''}</div>
-                <div className="app-chips">
-                  {order.shopping?.finished ? <span className="chip ok">Закупка завершена</span> : <span className="chip">{bought > 0 ? `Куплено позиций: ${bought}` : 'Ещё не начата'}</span>}
-                  <span className={order.menuApprovedAt ? 'chip ok' : 'chip warn'}>{order.menuApprovedAt ? 'Меню согласовано' : 'Меню не согласовано'}</span>
-                </div>
-              </a>
-              <div className="app-card-links"><a href={`/orders?open=${order.id}`}>Заявка</a>{order.boom && <a href={`/shopping/${order.id}?shop=boom`}>Список Boom</a>}</div>
-            </li>
-          )
-        })}
-      </ul>
+        <h2>По заявкам</h2>
+        {upcoming.length === 0 && <p className="app-muted">Здесь появятся закупки для заявок с датой в будущем.</p>}
+        <ul className="app-cards">
+          {upcoming.map(({ order, days }) => {
+            const bought = (order.shopping?.checked.length ?? 0) + (order.boom?.checked.length ?? 0)
+            return (
+              <li key={order.id} className="app-card">
+                <a className="app-card-main" href={`/shopping/${order.id}`}>
+                  <div className="app-card-top"><strong>{who(order)}</strong><span className="app-go">Список →</span></div>
+                  <div className="app-card-meta">{formatEventDate(order.date)} · {dayWord(days)}{order.guests ? ` · ${order.confirmedGuests || order.guests} гост.` : ''}</div>
+                  <div className="app-chips">
+                    {order.shopping?.finished ? <span className="chip ok">Закупка завершена</span> : <span className="chip">{bought > 0 ? `Куплено позиций: ${bought}` : 'Ещё не начата'}</span>}
+                    <span className={order.menuApprovedAt ? 'chip ok' : 'chip warn'}>{order.menuApprovedAt ? 'Меню согласовано' : 'Меню не согласовано'}</span>
+                  </div>
+                </a>
+                <div className="app-card-links"><a href={`/orders?open=${order.id}`}>Заявка</a>{order.boom && <a href={`/shopping/${order.id}?shop=boom`}>Список Boom</a>}</div>
+              </li>
+            )
+          })}
+        </ul>
       </section>
     </main>
   )

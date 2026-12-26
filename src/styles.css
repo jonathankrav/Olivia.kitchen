@@ -623,4 +623,4 @@ h1,.hero-copy h1,.local-hero h1,.services-count strong{font-size:var(--fs-h1)}
 .list-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
 .ord-page .list-delete{padding:4px 0;border:0;background:none;color:#b3261e;font-size:14px;text-decoration:underline}
 .list-archive{margin-top:12px}
-.list-archive summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+.list-archive summary{padding:12px 0;cursor:pointer;font-weight:600}
