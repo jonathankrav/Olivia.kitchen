@@ -648,7 +648,7 @@ h1,.hero-copy h1,.local-hero h1,.services-count strong{font-size:var(--fs-h1)}
 .task-text a{color:inherit}
 .task-text small{font-size:13px;color:#4a4f45}
 .task-list li.done b,.task-list li.done label span{text-decoration:line-through;color:#5d6358}
-.ord-page .task-list label{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:44px;font-size:16px;cursor:pointer;overflow-wrap:anywhere}
+.ord-page .task-list li>label{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:44px;font-size:16px;cursor:pointer;overflow-wrap:anywhere}
 .ord-page .task-item-edit{flex:1;min-width:0;min-height:44px;padding:8px 10px;font-size:16px}
 .task-event{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;margin:0 0 8px;padding:10px 12px;border-radius:10px;background:#354737;color:#fffefb;text-decoration:none;font-weight:600}
 .task-event span{flex:none;font-size:13px;font-weight:400}
