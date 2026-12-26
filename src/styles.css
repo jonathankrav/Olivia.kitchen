@@ -661,3 +661,4 @@ h1,.hero-copy h1,.local-hero h1,.services-count strong{font-size:var(--fs-h1)}
 .ord-page .task-manage{align-self:flex-start;min-height:44px;padding:4px 2px;border:0;background:none;color:#2d5a3a;font-size:14px;text-decoration:underline}
 .app-muted a{color:#2d5a3a;text-decoration:underline}
 .task-overdue .task-day-top{min-height:44px}
+.task-status{display:block;height:1.5em;line-height:1.5;font-size:14px;color:#4a4f45}
