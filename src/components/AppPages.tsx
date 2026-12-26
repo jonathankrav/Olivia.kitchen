@@ -4,6 +4,7 @@ import { listPasskeysFn, passkeyRegisterOptions, passkeyRegisterVerify, passkeyR
 import { eventDateISO, formatEventDate, orderStatuses, type Order } from '@/lib/orders-types'
 import { getPushState, pushSubscribe, pushTest, pushUnsubscribe, type PushState } from '@/lib/push'
 import { logoutOrders } from '@/lib/orders'
+import { PersonalLists } from '@/components/PersonalLists'
 import { useOnline } from '@/components/AppShell'
 
 type Call<T> = (options?: { data: Record<string, unknown> }) => Promise<T>
@@ -98,7 +99,7 @@ export function TodayPage({ orders }: { orders: Order[] }) {
   )
 }
 
-export function ShoppingHub({ orders }: { orders: Order[] }) {
+export function ShoppingHub({ orders, lists }: { orders: Order[]; lists: Order[] | null }) {
   const upcoming = upcomingOrders(orders)
   const online = useOnline()
   const [saved, setSaved] = useState(0)
@@ -106,7 +107,7 @@ export function ShoppingHub({ orders }: { orders: Order[] }) {
   useEffect(() => {
     if (!navigator.onLine) return
     let done = 0
-    const urls = ['/app', '/app/shopping', '/app/more', '/orders', ...upcoming.flatMap(item => [`/shopping/${item.order.id}`])]
+    const urls = ['/app', '/app/shopping', '/app/more', '/orders', ...upcoming.map(item => `/shopping/${item.order.id}`), ...(lists ?? []).filter(list => !list.shopping?.finished).map(list => `/shopping/${list.id}`)]
     Promise.all(urls.map(url => fetch(url, { credentials: 'same-origin' }).then(response => { if (response.ok) done += 1 }).catch(() => null))).then(() => setSaved(done))
   }, [])
 
@@ -114,7 +115,10 @@ export function ShoppingHub({ orders }: { orders: Order[] }) {
     <main className="ord-page app-page" dir="ltr" lang="ru">
       <header className="ord-top"><h1>Закупки</h1></header>
       <p className="app-muted">{online ? (saved > 0 ? 'Списки сохранены на телефоне и будут открываться без интернета.' : 'Сохраняю списки на телефон…') : 'Нет сети. Списки открываются из сохранённого.'}</p>
-      {upcoming.length === 0 && <p className="ord-empty">Для закупок нужна заявка с датой в будущем.</p>}
+      <PersonalLists initial={lists} />
+      <section className="app-block" aria-label="По заявкам">
+      <h2>По заявкам</h2>
+      {upcoming.length === 0 && <p className="app-muted">Здесь появятся закупки для заявок с датой в будущем.</p>}
       <ul className="app-cards">
         {upcoming.map(({ order, days }) => {
           const bought = (order.shopping?.checked.length ?? 0) + (order.boom?.checked.length ?? 0)
@@ -133,6 +137,7 @@ export function ShoppingHub({ orders }: { orders: Order[] }) {
           )
         })}
       </ul>
+      </section>
     </main>
   )
 }

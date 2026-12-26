@@ -616,3 +616,11 @@ h1,.hero-copy h1,.local-hero h1,.services-count strong{font-size:var(--fs-h1)}
 .finish-check label span{display:flex;flex-direction:column;gap:2px}
 .finish-check small{font-size:13px;color:#4a4f45}
 .finish-check .shop-actions button{min-height:44px}
+.list-form{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.ord-page .list-form input{flex:1 1 200px;min-width:0;min-height:44px;padding:8px 12px;font-size:16px}
+.list-form button,.list-actions button{min-height:44px}
+.app-card .list-form{margin:0}
+.list-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.ord-page .list-delete{padding:4px 0;border:0;background:none;color:#b3261e;font-size:14px;text-decoration:underline}
+.list-archive{margin-top:12px}
+.list-archive summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}

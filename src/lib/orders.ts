@@ -98,6 +98,26 @@ export const createOrder = createServerFn({ method: 'POST' }).handler(async (con
   }
 })
 
+export const getPersonalLists = createServerFn({ method: 'GET' }).handler(async (): Promise<{ lists: Order[] | null }> => {
+  if (!(await authorised())) return { lists: null }
+  const store = await import('@/server/orders-store')
+  try {
+    return { lists: await store.listPersonal() }
+  } catch {
+    return { lists: null }
+  }
+})
+
+export const createPersonalList = createServerFn({ method: 'POST' }).handler(async (context): Promise<{ order: Order | null }> => {
+  if (!(await authorised())) return { order: null }
+  const store = await import('@/server/orders-store')
+  try {
+    return { order: await store.createPersonal((context as unknown as Input).data?.name) }
+  } catch {
+    return { order: null }
+  }
+})
+
 export const removeOrder = createServerFn({ method: 'POST' }).handler(async (context): Promise<{ ok: boolean }> => {
   if (!(await authorised())) return { ok: false }
   const store = await import('@/server/orders-store')

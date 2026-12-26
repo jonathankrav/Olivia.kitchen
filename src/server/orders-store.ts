@@ -4,6 +4,8 @@ import { applyShopEdits, toReceipts, type ItemEdit, type ShopEdits } from '@/lib
 import { orderStatuses, type Boom, type Order, type OrderPatch, type OrderStatus, type Shopping } from '@/lib/orders-types'
 
 const hashKey = 'orders'
+const personalKey = 'personal_lists'
+const personalPrefix = 'list-'
 const statusValues = orderStatuses.map(item => item.value)
 const recent: number[] = []
 
@@ -28,6 +30,10 @@ export async function command(args: string[]): Promise<unknown> {
   const body = (await response.json()) as { result?: unknown; error?: string }
   if (!response.ok || body.error) throw new Error(body.error ?? 'Storage request failed')
   return body.result
+}
+
+function hashOf(id: string) {
+  return id.startsWith(personalPrefix) ? personalKey : hashKey
 }
 
 function text(value: unknown, limit: number) {
@@ -172,7 +178,7 @@ export async function getMenuImage(id: unknown): Promise<string | null> {
 
 export async function setMenuImage(id: unknown, image: unknown): Promise<Order | null> {
   if (!endpoint() || typeof id !== 'string' || id.length > 80) return null
-  const current = parse(await command(['HGET', hashKey, id]))
+  const current = parse(await command(['HGET', hashOf(id), id]))
   if (!current) return null
   if (image === null) {
     await command(['HDEL', imageKey, id])
@@ -224,7 +230,7 @@ export async function setBoomPhoto(id: unknown, item: unknown, image: unknown): 
 
 export async function getOrder(id: unknown): Promise<Order | null> {
   if (!endpoint() || typeof id !== 'string' || id.length > 80) return null
-  return parse(await command(['HGET', hashKey, id]))
+  return parse(await command(['HGET', hashOf(id), id]))
 }
 
 function parse(raw: unknown): Order | null {
@@ -234,7 +240,7 @@ function parse(raw: unknown): Order | null {
     order.proposedMenu = dishes(order.proposedMenu)
     const legacy = typeof order.finalMenu === 'string' && !(order.finalMenu as string).trim()
     order.finalMenu = order.finalMenu === null || order.finalMenu === undefined || legacy ? null : dishes(order.finalMenu)
-    order.boom = order.boom ?? boomSeed(order)
+    order.boom = order.boom ?? (order.personal ? null : boomSeed(order))
     return order
   } catch {
     return null
@@ -242,8 +248,23 @@ function parse(raw: unknown): Order | null {
 }
 
 export async function listOrders(): Promise<Order[]> {
+  return listFrom(hashKey)
+}
+
+export async function listPersonal(): Promise<Order[]> {
+  return listFrom(personalKey)
+}
+
+export async function createPersonal(name: unknown): Promise<Order | null> {
+  if (!endpoint()) return null
+  const today = new Date().toLocaleDateString('ru-RU', { timeZone: 'Asia/Jerusalem' })
+  const list = build({ name: oneLine(name, 200) || `Закупка ${today}` }, 'manual')
+  return save({ ...list, id: `${personalPrefix}${list.id}`, personal: true })
+}
+
+async function listFrom(key: string): Promise<Order[]> {
   if (!endpoint()) return []
-  const flat = (await command(['HGETALL', hashKey])) as string[] | null
+  const flat = (await command(['HGETALL', key])) as string[] | null
   const orders: Order[] = []
   for (let index = 1; flat && index < flat.length; index += 2) {
     const order = parse(flat[index])
@@ -253,7 +274,7 @@ export async function listOrders(): Promise<Order[]> {
 }
 
 async function save(order: Order) {
-  await command(['HSET', hashKey, order.id, JSON.stringify(order)])
+  await command(['HSET', hashOf(order.id), order.id, JSON.stringify(order)])
   return order
 }
 
@@ -307,7 +328,7 @@ export async function createManualOrder(input: unknown): Promise<Order | null> {
 
 export async function updateOrder(id: unknown, patch: unknown): Promise<Order | null> {
   if (!endpoint() || typeof id !== 'string' || id.length > 80 || typeof patch !== 'object' || patch === null) return null
-  const current = parse(await command(['HGET', hashKey, id]))
+  const current = parse(await command(['HGET', hashOf(id), id]))
   if (!current) return null
   const changes = patch as OrderPatch & Record<string, unknown>
   const next: Order = { ...current }
@@ -348,7 +369,7 @@ export async function updateOrder(id: unknown, patch: unknown): Promise<Order | 
 
 export async function deleteOrder(id: unknown): Promise<boolean> {
   if (!endpoint() || typeof id !== 'string' || id.length > 80) return false
-  await command(['HDEL', hashKey, id])
+  await command(['HDEL', hashOf(id), id])
   await command(['DEL', `order_boom_img:${id}`]).catch(() => null)
   await command(['HDEL', imageKey, id]).catch(() => null)
   return true

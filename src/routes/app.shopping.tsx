@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { OrdersLogin } from '@/components/Orders'
 import { ShoppingHub } from '@/components/AppPages'
-import { getOrders } from '@/lib/orders'
+import { getOrders, getPersonalLists } from '@/lib/orders'
 
 export const Route = createFileRoute('/app/shopping')({
   head: () => ({
@@ -17,12 +17,15 @@ export const Route = createFileRoute('/app/shopping')({
     ],
     links: [{ rel: 'manifest', href: '/manifest.webmanifest' }],
   }),
-  loader: () => getOrders(),
+  loader: async () => {
+    const [state, personal] = await Promise.all([getOrders(), getPersonalLists()])
+    return { state, lists: personal.lists }
+  },
   component: Page,
 })
 
 function Page() {
-  const state = Route.useLoaderData()
+  const { state, lists } = Route.useLoaderData()
   if (!state.authed) return <OrdersLogin title="Закупки" />
-  return <ShoppingHub orders={state.orders} />
+  return <ShoppingHub orders={state.orders} lists={lists} />
 }

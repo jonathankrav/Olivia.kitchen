@@ -62,6 +62,7 @@ export type Order = {
   notes: string
   shopping: Shopping | null
   menuImage?: boolean
+  personal?: boolean
   boom?: Boom | null
 }
 

@@ -393,6 +393,7 @@ function ShoppingList({ order: loaded, recipes, settings, tags: storedTags }: Pr
   }))
 
   const deviation = actual !== null ? actual - plannedTotal : null
+  const personal = order.personal === true
   const title = `${order.name || 'Без имени'}${order.date ? `, ${formatEventDate(order.date)}` : ''}`
   const menuUsed = order.finalMenu ? 'окончательное меню' : 'предложенное меню'
 
@@ -404,10 +405,10 @@ function ShoppingList({ order: loaded, recipes, settings, tags: storedTags }: Pr
       </header>
       <section className="shop-head">
         <strong>{title}</strong>
-        {!inShop && <span>Гостей: {list.guests ?? 'не указано'} ({order.confirmedGuests ? 'подтверждено' : 'из заявки'}). Список по: {menuUsed}.</span>}
+        {!inShop && !personal && <span>Гостей: {list.guests ?? 'не указано'} ({order.confirmedGuests ? 'подтверждено' : 'из заявки'}). Список по: {menuUsed}.</span>}
         {saved.finished && <span className="shop-archive">Закупка завершена{saved.finishedAt ? `, ${new Date(saved.finishedAt).toLocaleDateString('ru-RU', { timeZone: 'Asia/Jerusalem' })}` : ''}. Список в архиве, менять нельзя.</span>}
       </section>
-      {!inShop && list.guests === null && <p className="ord-warning">В заявке не указано число гостей, поэтому количества посчитать нельзя. Укажите «подтверждённое количество гостей» в заявке.</p>}
+      {!inShop && !personal && list.guests === null && <p className="ord-warning">В заявке не указано число гостей, поэтому количества посчитать нельзя. Укажите «подтверждённое количество гостей» в заявке.</p>}
       {!inShop && list.missing.length > 0 && (
         <details className="ord-warning shop-missing">
           <summary>Продукты посчитаны не для всех блюд, нет данных: {list.missing.length}</summary>
@@ -519,13 +520,15 @@ function ShoppingList({ order: loaded, recipes, settings, tags: storedTags }: Pr
           <div className="shop-total-row"><span>Всего по списку{unpriced > 0 && !saved.finished ? ` (без цены: ${unpriced})` : ''}</span><strong>{money(plannedTotal)}</strong></div>
           <div className="shop-total-row"><span>{receiptsTotal > 0 || actual === null ? 'Всего по чекам' : 'Фактически, введено раньше'}</span><strong>{money(actual ?? 0)}</strong></div>
           {saved.finished && deviation !== null && <div className="shop-total-row"><span>Отклонение</span><strong className={deviation > 0 ? 'over' : 'under'}>{deviation > 0 ? '+' : ''}{money(deviation)}{plannedTotal > 0 ? ` (${deviation > 0 ? '+' : ''}${Math.round((deviation / plannedTotal) * 1000) / 10}%)` : ''}</strong></div>}
+          {personal && saved.finished && order.cost !== null && <div className="shop-total-row"><span>Из них продукты</span><strong>{money(order.cost)}</strong></div>}
+          {personal && saved.finished && order.dishware !== null && <div className="shop-total-row"><span>Из них посуда</span><strong>{money(order.dishware)}</strong></div>}
           <a className="ord-link" href="/app/shops">Настроить магазины</a>
           <div className="shop-actions">
             {saved.finished
               ? <button type="button" className="ord-secondary" onClick={reopen}>Вернуть в работу</button>
               : !finishing && <button type="button" className="ord-save" onClick={() => setFinishing(true)} disabled={items.length === 0}>Завершить закупку</button>}
           </div>
-          {finishing && !saved.finished && <FinishCheck missed={missed} noReceipts={noReceipts} emptyReceipts={emptyReceipts} split={split} current={{ cost: order.cost, dishware: order.dishware }} posted={saved.posted ?? {}} money={money} onFinish={finish} onCancel={() => setFinishing(false)} />}
+          {finishing && !saved.finished && <FinishCheck personal={personal} missed={missed} noReceipts={noReceipts} emptyReceipts={emptyReceipts} split={split} current={{ cost: order.cost, dishware: order.dishware }} posted={saved.posted ?? {}} money={money} onFinish={finish} onCancel={() => setFinishing(false)} />}
         </section>
       )}
       {items.length > 0 && (
