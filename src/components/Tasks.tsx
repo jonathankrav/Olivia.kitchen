@@ -179,7 +179,7 @@ export function OrderTasksPage({ initial, order, orders }: { initial: Task[] | n
                 ? <TaskForm task={task} onCancel={() => setEditing(null)} onDelete={() => { if (removeTask(task, send)) setEditing(null) }} onSave={patch => { send({ type: 'edit', id: task.id, ...patch }); setEditing(null) }} />
                 : (
                   <div className="task-block-top">
-                    <div className="task-text"><p className="task-date">{[task.date ? dayLabel(task.date, today) : 'Без даты', task.time].filter(Boolean).join(', ')}</p><h2>{task.title}</h2>{progress(task) && <small>Сделано: {progress(task)}</small>}</div>
+                    <div className="task-text"><p className="task-date">{[task.date ? dayLabel(task.date, today).replace(/(\d+) /, '$1\u00a0') : 'Без даты', task.time].filter(Boolean).join(', ')}</p><h2>{task.title}</h2>{progress(task) && <small>Сделано: {progress(task)}</small>}</div>
                     <button type="button" onClick={() => setEditing(task.id)} aria-label={`Изменить блок: ${task.title}`}>Изменить</button>
                   </div>
                 )}
