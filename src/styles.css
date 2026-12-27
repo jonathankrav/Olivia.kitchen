@@ -217,8 +217,7 @@ html[lang=ru] .hero-stamp{font-size:9.5px;gap:6px}
 .dish-list li+li{border-top:1px solid var(--line)}
 .dish-summary{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:13px 16px;background:none;border:0;text-align:left;font:inherit;font-size:15px;color:#25301f}
 .dish-summary small{color:#4a4f45;font-size:12px;white-space:nowrap}
-.dish-list .dish-summary{background:none;color:#25301f;border-radius:0}
-.dish-list li.open>.dish-summary{background:#f4f1e8;color:#25301f;font-weight:600}
+.dish-list li.open>.dish-summary{background:#f4f1e8;font-weight:600}
 .dish-editor{padding:14px 16px 18px;background:#fbfaf5}
 .dish-top{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end}
 .dish-top label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#54584a}
