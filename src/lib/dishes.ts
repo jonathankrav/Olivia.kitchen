@@ -44,3 +44,26 @@ export const addDish = createServerFn({ method: 'POST' }).handler(async (context
     return { dish: null, error: 'Не удалось сохранить. Попробуйте ещё раз.' }
   }
 })
+
+export const updateDish = createServerFn({ method: 'POST' }).handler(async (context): Promise<{ dish: CustomDish | null; error?: string }> => {
+  if (!(await authorised())) return { dish: null, error: 'Нужно войти заново.' }
+  const input = (context as unknown as Input).data
+  try {
+    const store = await import('@/server/menu-extras-store')
+    const result = await store.updateExtra(input)
+    return 'dish' in result ? { dish: result.dish } : { dish: null, error: result.error }
+  } catch {
+    return { dish: null, error: 'Не удалось сохранить. Попробуйте ещё раз.' }
+  }
+})
+
+export const deleteDish = createServerFn({ method: 'POST' }).handler(async (context): Promise<{ ok: boolean }> => {
+  if (!(await authorised())) return { ok: false }
+  const input = (context as unknown as Input).data
+  try {
+    const store = await import('@/server/menu-extras-store')
+    return { ok: await store.removeExtra(input?.ru) }
+  } catch {
+    return { ok: false }
+  }
+})

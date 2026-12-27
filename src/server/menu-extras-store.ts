@@ -30,6 +30,29 @@ export async function hasExtra(name: string) {
   return (await command(['HEXISTS', hashKey, name])) === 1
 }
 
+export async function updateExtra(value: unknown): Promise<{ dish: CustomDish } | { error: string }> {
+  const input = value && typeof value === 'object' ? (value as Record<string, unknown>) : {}
+  const ru = line(input.ru, 90)
+  const category = Number(input.category)
+  if (!ru || !(await hasExtra(ru))) return { error: 'Блюдо не найдено.' }
+  if (!Number.isInteger(category) || category < 0 || category >= categoryCount) return { error: 'Выберите раздел.' }
+  let at = Date.now()
+  try {
+    const old = JSON.parse(String(await command(['HGET', hashKey, ru]))) as Record<string, unknown>
+    at = Number(old.at) || at
+  } catch {}
+  const dish: CustomDish = { ru, en: line(input.en, 90), he: line(input.he, 90), category }
+  await command(['HSET', hashKey, ru, JSON.stringify({ ...dish, at })])
+  return { dish }
+}
+
+export async function removeExtra(value: unknown): Promise<boolean> {
+  const ru = line(value, 90)
+  if (!ru || !(await hasExtra(ru))) return false
+  await command(['HDEL', hashKey, ru])
+  return true
+}
+
 export async function addExtra(value: unknown): Promise<{ dish: CustomDish } | { error: string }> {
   const input = value && typeof value === 'object' ? (value as Record<string, unknown>) : {}
   const ru = line(input.ru, 90)

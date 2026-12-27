@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useRouter } from '@tanstack/react-router'
 import { logoutOrders } from '@/lib/orders'
-import { addDish, saveDish } from '@/lib/dishes'
+import { addDish, deleteDish, saveDish, updateDish } from '@/lib/dishes'
 import { sections } from '@/lib/content'
 import { emptyRecipe, parseNumber, recipeUnits, type CustomDish, type Recipe, type RecipeRow, type RecipeUnit } from '@/lib/dishes-types'
 
@@ -19,6 +19,42 @@ function money(value: number) {
 
 function newRow(added: boolean): RecipeRow {
   return { id: Math.random().toString(36).slice(2, 10), name: '', qty: '', unit: '', priceWeb: '', priceManual: '', added }
+}
+
+function ExtraEditor({ dish, onChanged, onDeleted }: { dish: CustomDish; onChanged: (dish: CustomDish) => void; onDeleted: () => void }) {
+  const [form, setForm] = useState({ category: dish.category, en: dish.en, he: dish.he })
+  const [state, setState] = useState('')
+  async function save(event: FormEvent) {
+    event.preventDefault()
+    setState('Сохраняю…')
+    const result = await (updateDish as unknown as Call<{ dish: CustomDish | null; error?: string }>)({ data: { ru: dish.ru, ...form } })
+    if (result.dish) { onChanged(result.dish); setState('Сохранено. На сайте обновится сразу.') } else setState(result.error ?? 'Не удалось сохранить.')
+  }
+  async function remove() {
+    if (!window.confirm(`Удалить «${dish.ru}» из меню на сайте?`)) return
+    const result = await (deleteDish as unknown as Call<{ ok: boolean }>)({ data: { ru: dish.ru } })
+    if (result.ok) onDeleted(); else setState('Не удалось удалить.')
+  }
+  return (
+    <form className="dish-add-form" onSubmit={save}>
+      <label>Раздел
+        <select value={form.category} onChange={event => setForm({ ...form, category: Number(event.target.value) })}>
+          {sections.ru.menu.categories.map((category, index) => <option key={category.title} value={index}>{category.title}</option>)}
+        </select>
+      </label>
+      <label>Название по-английски
+        <input value={form.en} maxLength={90} dir="ltr" onChange={event => setForm({ ...form, en: event.target.value })} />
+      </label>
+      <label>Название на иврите
+        <input value={form.he} maxLength={90} dir="rtl" onChange={event => setForm({ ...form, he: event.target.value })} />
+      </label>
+      {state && <p className="ord-state">{state}</p>}
+      <div className="dish-actions">
+        <button type="submit" className="ord-save">Сохранить названия</button>
+        <button type="button" className="ord-secondary" onClick={remove}>Удалить блюдо</button>
+      </div>
+    </form>
+  )
 }
 
 function RecipeEditor({ dish, initial, configured, onSaved }: { dish: string; initial: Recipe; configured: boolean; onSaved: (recipe: Recipe) => void }) {
@@ -263,6 +299,14 @@ export function DishesApp({ initial, extras: initialExtras, configured }: { init
                     <span>{dish}</span>
                     <small>{recipe.locked ? 'зафиксирован' : filled > 0 ? `строк: ${filled}` : 'пусто'}</small>
                   </button>
+                  {open && extras.some(extra => extra.ru === dish) && (
+                    <ExtraEditor
+                      key={dish + extras.find(extra => extra.ru === dish)?.en}
+                      dish={extras.find(extra => extra.ru === dish) as CustomDish}
+                      onChanged={changed => setExtras(list => list.map(item => (item.ru === changed.ru ? changed : item)))}
+                      onDeleted={() => { setExtras(list => list.filter(item => item.ru !== dish)); setOpenDish(null) }}
+                    />
+                  )}
                   {open && <RecipeEditor dish={dish} initial={recipe} configured={configured} onSaved={saved => setRecipes(map => ({ ...map, [dish]: saved }))} />}
                 </li>
               )
