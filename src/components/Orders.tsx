@@ -241,6 +241,11 @@ function OrderCard({ order, onChange, onDelete, focused }: { order: Order; onCha
         <span className="ord-profit">{formatMoney(orderProfit(order))}</span>
       </summary>
       <div className="ord-body">
+        <nav className="ord-links" aria-label="Работа с заявкой">
+          <a href={`/shopping/${order.id}?shop=all`} className="ord-work ord-work-main">Общий список покупок</a>
+          <a href={`/app/tasks/${order.id}`} className="ord-work">Чек-лист</a>
+          {order.boom && <a href={`/shopping/${order.id}?shop=boom`} className="ord-work">Только Boom</a>}
+        </nav>
         <dl className="ord-info">
           <div><dt>Получена</dt><dd>{formatCreated(order.createdAt)}{order.source === 'manual' ? ' (добавлена вручную)' : ''}</dd></div>
           {order.phone && <div><dt>Телефон</dt><dd><a href={`tel:${order.phone}`}>{order.phone}</a>{digits && <> · <a href={`https://wa.me/${digits}`} target="_blank" rel="noreferrer">WhatsApp</a></>}</dd></div>}
@@ -289,9 +294,6 @@ function OrderCard({ order, onChange, onDelete, focused }: { order: Order; onCha
         />
         <MenuPhoto order={order} onChange={onChange} />
         <div className="ord-tools">
-          <Link to="/shopping/$orderId" params={{ orderId: order.id }} className="ord-work">Работаем с заявкой</Link>
-          <a href={`/app/tasks/${order.id}`} className="ord-work">Чек-лист</a>
-          {order.boom && <a href={`/shopping/${order.id}?shop=boom`} className="ord-work">Закупка Boom</a>}
           <button type="button" className="ord-secondary" onClick={() => exportOrderExcel(order)}>Скачать Excel</button>
           <button type="button" className="ord-secondary" onClick={sendExcel} disabled={mailState === 'sending'}>{mailState === 'sending' ? 'Отправляю…' : 'Отправить Excel на почту'}</button>
           {mailState === 'sent' && <span className="ord-state">Отправлено на почту</span>}

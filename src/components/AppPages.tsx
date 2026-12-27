@@ -105,7 +105,7 @@ export function TodayPage({ orders, tasks, taskOrders }: { orders: Order[]; task
               <div className="app-card-links">
                 <a href={`/orders?open=${order.id}`}>Заявка</a>
                 <a href={`/app/tasks/${order.id}`}>Чек-лист</a>
-                <a href={`/shopping/${order.id}`}>Закупка</a>
+                <a href={`/shopping/${order.id}?shop=all`}>Общий список</a>
                 {order.boom && <a href={`/shopping/${order.id}?shop=boom`}>Boom</a>}
                 {order.phone && <a href={`tel:${order.phone.replace(/[^\d+]/g, '')}`}>Позвонить</a>}
               </div>
@@ -142,7 +142,7 @@ export function ShoppingHub({ orders, lists }: { orders: Order[]; lists: Order[]
             const bought = (order.shopping?.checked.length ?? 0) + (order.boom?.checked.length ?? 0)
             return (
               <li key={order.id} className="app-card">
-                <a className="app-card-main" href={`/shopping/${order.id}`}>
+                <a className="app-card-main" href={`/shopping/${order.id}?shop=all`}>
                   <div className="app-card-top"><strong>{who(order)}</strong><span className="app-go">Список →</span></div>
                   <div className="app-card-meta">{formatEventDate(order.date)} · {dayWord(days)}{order.guests ? ` · ${order.confirmedGuests || order.guests} гост.` : ''}</div>
                   <div className="app-chips">

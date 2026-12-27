@@ -256,7 +256,8 @@ function ShoppingList({ order: loaded, recipes, settings, tags: storedTags }: Pr
     const filter = readStored<{ kind?: string; shop?: string }>(filterKey)
     const linked = new URLSearchParams(window.location.search).get('shop')
     const known = (id: string | null | undefined) => id === '' || settings.shops.some(entry => entry.id === id)
-    if (linked && known(linked)) show('all', linked)
+    if (linked === 'all') show('all', 'all')
+    else if (linked && known(linked)) show('all', linked)
     else if (filter) {
       setKindFilter(itemKinds.find(kind => kind === filter.kind) ?? 'all')
       setShopFilter(known(filter.shop) ? String(filter.shop) : 'all')

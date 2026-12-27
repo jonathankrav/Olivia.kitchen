@@ -164,7 +164,7 @@ export function OrderTasksPage({ initial, order, orders }: { initial: Task[] | n
     <main className="ord-page app-page" dir="ltr" lang="ru">
       <header className="ord-top"><h1>Чек-лист</h1><div className="ord-top-actions"><a href="/app/tasks" className="ord-link">К делам</a></div></header>
       <section className="shop-head"><strong>{order.name}{iso ? `: ${dayLabel(iso, today).toLowerCase()}` : ''}</strong><span className="task-status" role="status">{status}</span></section>
-      <div className="app-card-links task-links"><a href={`/shopping/${orderId}`}>Список закупок</a><a href={`/orders?open=${orderId}`}>Заявка</a></div>
+      <div className="app-card-links task-links"><a href={`/shopping/${orderId}?shop=all`}>Общий список покупок</a><a href={`/orders?open=${orderId}`}>Заявка</a></div>
       {initial === null ? <p className="ord-warning">Не удалось загрузить чек-лист. Обновите страницу.</p> : (
         <>
           {blocks.length === 0 && (
