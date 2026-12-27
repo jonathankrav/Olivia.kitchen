@@ -1,7 +1,7 @@
 import { trackWhatsapp } from '@/lib/whatsapp-click'
 import { Link } from '@tanstack/react-router'
 import { ArrowUpRight, MessageCircle } from 'lucide-react'
-import { contact, content, localPages, sections, type Language, type LocalPageKey } from '@/lib/content'
+import { contact, content, galleryPhotos, localPages, sections, type Language, type LocalPageKey } from '@/lib/content'
 import { StickyContacts } from '@/components/StickyContacts'
 import { rememberScroll, useRestoreScroll } from '@/lib/scroll-position'
 import { LanguageHint } from '@/components/LanguageHint'
@@ -13,7 +13,9 @@ const homePaths: Record<Language, string> = { en: '/en', he: '/', ru: '/ru' }
 export function LocalPage({ pageKey, language }: { pageKey: LocalPageKey; language: Language }) {
   const page = localPages[pageKey]
   const copy = page[language]
-  const otherPage = localPages[page.other]
+  const otherPages = (Object.keys(localPages) as LocalPageKey[]).filter(key => key !== pageKey).map(key => localPages[key])
+  const heroPhoto = galleryPhotos.find(photo => photo.file === page.heroImage.file)
+  const heroAlt = heroPhoto ? heroPhoto.captions[language] : alts[page.heroImage.altIndex ?? 0]
   const home = homePaths[language]
   const text = content[language]
   const alts = sections[language].alts
@@ -46,7 +48,7 @@ export function LocalPage({ pageKey, language }: { pageKey: LocalPageKey; langua
               <a className="text-link" href={whatsappUrl} onClick={trackWhatsapp} target="_blank" rel="noopener noreferrer"><MessageCircle size={16} />{text.whatsapp}</a>
             </div>
           </div>
-          <figure className="local-hero-photo"><img src={`/img/${page.heroImage.file}.webp`} alt={alts[page.heroImage.altIndex]} width={page.heroImage.width} height={page.heroImage.height} fetchPriority="high" /></figure>
+          <figure className="local-hero-photo"><img src={`/img/${page.heroImage.file}.webp`} alt={heroAlt} width={page.heroImage.width} height={page.heroImage.height} fetchPriority="high" /></figure>
         </section>
 
         <ServicesSection language={language} contactHref={`${home}#contact`} />
@@ -82,7 +84,7 @@ export function LocalPage({ pageKey, language }: { pageKey: LocalPageKey; langua
           <p>{text.contactText}</p>
           <div className="hero-actions">
             <Link className="button" to={home} hash="contact">{text.send}<ArrowUpRight size={18} /></Link>
-            <Link className="text-link" to={otherPage.paths[language]}>{copy.otherLabel}<ArrowUpRight size={16} /></Link>
+            {otherPages.map(other => <Link key={other.paths.en} className="text-link" to={other.paths[language]}>{other[language].linkLabel}<ArrowUpRight size={16} /></Link>)}
           </div>
         </section>
       </main>

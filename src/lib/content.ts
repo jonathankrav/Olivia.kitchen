@@ -32,7 +32,7 @@ export const content = {
     namePlaceholder: 'How should I call you?', phonePlaceholder: '+9725xxxxxxxx', emailError: 'Please enter a valid email, like name@example.com.', phoneError: 'Please enter a valid phone number with country code, like +9725xxxxxxxx.', dateError: 'Please choose today or a later date.', guestsError: 'Please enter a number of guests from 1 to 999.', messagePlaceholder: 'The occasion, your ideas, dietary needs…',
     optional: 'optional', send: 'Send my inquiry', sending: 'Sending your inquiry…', privacy: 'Your details are only used to respond to your inquiry.',
     success: 'Your inquiry is on its way!', successText: 'Thank you for inviting me to your table. I’ll be in touch by email to talk about your plans.', another: 'Send another inquiry', error: 'Your inquiry couldn’t be sent. Please try again or email chef@olivia.kitchen.',
-    contactsLabel: 'CONTACT', contactsTitle: 'Let’s talk.', contactsText: 'Call, write or message me. I will get back to you to talk through your event.', callLabel: 'CALL', writeLabel: 'WRITE', chatLabel: 'MESSAGE', areaLabel: 'WHERE I WORK', areaValue: 'Haifa and Northern Israel',
+    contactsLabel: 'CONTACT', contactsTitle: 'Let’s talk.', contactsText: 'Call, write or message me. I will get back to you to talk through your event.', callLabel: 'CALL', writeLabel: 'WRITE', chatLabel: 'MESSAGE', areaLabel: 'WHERE I WORK', areaValue: 'Haifa, the North, Hadera and Netanya',
     slogan: 'Three kitchens. Two formats. One chef.',
     footer: 'Good food brings us together.', rights: 'Olivia’s Kitchen. Made with love.', menu: 'Open menu', language: 'Choose language', top: 'Back to top',
   },
@@ -60,7 +60,7 @@ export const content = {
     namePlaceholder: 'איך לקרוא לכם?', phonePlaceholder: '+9725xxxxxxxx', emailError: 'נא להזין כתובת אימייל תקינה, למשל name@example.com.', phoneError: 'נא להזין מספר טלפון תקין עם קידומת מדינה, למשל \u200E+9725xxxxxxxx', dateError: 'נא לבחור את התאריך של היום או תאריך מאוחר יותר.', guestsError: 'נא להזין מספר אורחים בין 1 ל-999.', messagePlaceholder: 'האירוע, הרעיונות שלכם, צרכים תזונתיים…',
     optional: 'לא חובה', send: 'שליחת פנייה', sending: 'הפנייה נשלחת…', privacy: 'הפרטים שלכם ישמשו רק למענה לפנייה.',
     success: 'הפנייה שלכם בדרך!', successText: 'תודה שהזמנתם אותי לשולחן שלכם. אצור קשר באימייל כדי לדבר על התוכניות.', another: 'שליחת פנייה נוספת', error: 'לא ניתן לשלוח את הפנייה. נסו שוב או כתבו לכתובת chef@olivia.kitchen.',
-    contactsLabel: 'יצירת קשר', contactsTitle: 'בואו נדבר.', contactsText: 'אפשר להתקשר, לכתוב או לשלוח הודעה. אחזור אליכם כדי לדבר על האירוע.', callLabel: 'טלפון', writeLabel: 'אימייל', chatLabel: 'הודעה', areaLabel: 'איפה אני עובדת', areaValue: 'חיפה והצפון',
+    contactsLabel: 'יצירת קשר', contactsTitle: 'בואו נדבר.', contactsText: 'אפשר להתקשר, לכתוב או לשלוח הודעה. אחזור אליכם כדי לדבר על האירוע.', callLabel: 'טלפון', writeLabel: 'אימייל', chatLabel: 'הודעה', areaLabel: 'איפה אני עובדת', areaValue: 'חיפה, הצפון, חדרה ונתניה',
     slogan: 'שלושה מטבחים. שני פורמטים. שפית אחת.',
     footer: 'אוכל טוב מחבר בינינו.', rights: 'Olivia’s Kitchen. נוצר באהבה.', menu: 'פתיחת תפריט', language: 'בחירת שפה', top: 'חזרה לראש העמוד',
   },
@@ -88,7 +88,7 @@ export const content = {
     namePlaceholder: 'Как к вам обращаться?', phonePlaceholder: '+9725xxxxxxxx', emailError: 'Введите настоящий адрес почты, например name@example.com.', phoneError: 'Введите номер телефона с кодом страны, например +9725xxxxxxxx.', dateError: 'Выберите сегодняшнюю или более позднюю дату.', guestsError: 'Укажите число гостей от 1 до 999.', messagePlaceholder: 'Повод, ваши идеи, пожелания по питанию…',
     optional: 'необязательно', send: 'Отправить запрос', sending: 'Отправляем запрос…', privacy: 'Ваши данные используются только для ответа на запрос.',
     success: 'Ваш запрос отправлен!', successText: 'Спасибо за приглашение к вашему столу. Я свяжусь с вами по электронной почте, чтобы обсудить планы.', another: 'Отправить ещё один запрос', error: 'Не удалось отправить запрос. Попробуйте ещё раз или напишите на chef@olivia.kitchen.',
-    contactsLabel: 'КОНТАКТЫ', contactsTitle: 'Давайте поговорим.', contactsText: 'Позвоните, напишите или отправьте сообщение. Я свяжусь с вами, чтобы обсудить ваше событие.', callLabel: 'ТЕЛЕФОН', writeLabel: 'ПОЧТА', chatLabel: 'СООБЩЕНИЕ', areaLabel: 'ГДЕ Я РАБОТАЮ', areaValue: 'Хайфа и север Израиля',
+    contactsLabel: 'КОНТАКТЫ', contactsTitle: 'Давайте поговорим.', contactsText: 'Позвоните, напишите или отправьте сообщение. Я свяжусь с вами, чтобы обсудить ваше событие.', callLabel: 'ТЕЛЕФОН', writeLabel: 'ПОЧТА', chatLabel: 'СООБЩЕНИЕ', areaLabel: 'ГДЕ Я РАБОТАЮ', areaValue: 'Хайфа, север, Хадера и Нетания',
     slogan: 'Три кухни. Два формата. Один шеф.',
     footer: 'Хорошая еда объединяет.', rights: 'Olivia’s Kitchen. Создано с любовью.', menu: 'Открыть меню', language: 'Выбрать язык', top: 'Наверх',
   },
@@ -196,14 +196,14 @@ export const sections = {
     },
     areas: {
       label: 'WHERE I WORK', title: 'Haifa and\nthe North.',
-      text: 'I work in Haifa and across Northern Israel. If you are somewhere else in Israel, write to me and I will check.',
-      cities: ['Haifa', 'The Krayot', 'Nesher', 'Karmiel', 'Nahariya', 'Akko'],
-      links: [{ label: 'Private chef in Haifa', to: '/en/haifa' }, { label: 'Private chef for events in the North', to: '/en/north' }],
+      text: 'I work in Haifa and across Northern Israel, and also in Hadera and Netanya. If you are somewhere else in Israel, write to me and I will check.',
+      cities: ['Haifa', 'The Krayot', 'Nesher', 'Karmiel', 'Nahariya', 'Akko', 'Hadera', 'Netanya'],
+      links: [{ label: 'Private chef in Haifa', to: '/en/haifa' }, { label: 'Private chef for events in the North', to: '/en/north' }, { label: 'Private chef in Hadera', to: '/en/hadera' }, { label: 'Private chef in Netanya', to: '/en/netanya' }],
     },
     faq: {
       label: 'GOOD TO KNOW', title: 'Frequently\nasked questions.',
       items: [
-        { q: 'Where do I work?', a: 'In Haifa and Northern Israel: Haifa, the Krayot, Nesher, Karmiel, Nahariya, Akko and the surrounding area. If you are elsewhere in Israel, write to me and I will check.' },
+        { q: 'Where do I work?', a: 'In Haifa and Northern Israel: Haifa, the Krayot, Nesher, Karmiel, Nahariya, Akko, Hadera, Netanya and the surrounding area. If you are elsewhere in Israel, write to me and I will check.' },
         { q: 'Is kosher food available?', a: 'Yes. There are three options: kosher, kosher-style and not kosher. Tell me in your inquiry what suits your home.' },
         { q: 'Which cuisines can I choose?', a: 'Israeli, Italian and Caucasian. Pick one kitchen or combine them in a single menu.' },
         { q: 'What kind of occasions is this for?', a: 'Family celebrations, corporate events and evenings with friends, for groups of up to 40 guests. Choose full service or cooking only, and a full menu or a buffet.' },
@@ -261,14 +261,14 @@ export const sections = {
     },
     areas: {
       label: 'אזורי שירות', title: 'חיפה\nוהצפון.',
-      text: 'אני עובדת בחיפה ובצפון הארץ. אם אתם במקום אחר בישראל, כתבו לי ונבדוק יחד.',
-      cities: ['חיפה', 'הקריות', 'נשר', 'כרמיאל', 'נהריה', 'עכו'],
-      links: [{ label: 'שף פרטי בחיפה', to: '/haifa' }, { label: 'שף פרטי לאירועים בצפון', to: '/north' }],
+      text: 'אני עובדת בחיפה ובצפון הארץ, וגם בחדרה ובנתניה. אם אתם במקום אחר בישראל, כתבו לי ונבדוק יחד.',
+      cities: ['חיפה', 'הקריות', 'נשר', 'כרמיאל', 'נהריה', 'עכו', 'חדרה', 'נתניה'],
+      links: [{ label: 'שף פרטי בחיפה', to: '/haifa' }, { label: 'שף פרטי לאירועים בצפון', to: '/north' }, { label: 'שף פרטי בחדרה', to: '/hadera' }, { label: 'שף פרטי בנתניה', to: '/netanya' }],
     },
     faq: {
       label: 'טוב לדעת', title: 'שאלות\nנפוצות.',
       items: [
-        { q: 'באילו אזורים אני עובדת?', a: 'בחיפה ובצפון: חיפה, הקריות, נשר, כרמיאל, נהריה, עכו והסביבה. אם אתם במקום אחר בישראל, כתבו לי ואבדוק.' },
+        { q: 'באילו אזורים אני עובדת?', a: 'בחיפה ובצפון: חיפה, הקריות, נשר, כרמיאל, נהריה, עכו, חדרה, נתניה והסביבה. אם אתם במקום אחר בישראל, כתבו לי ואבדוק.' },
         { q: 'האם אפשר לקבל אוכל כשר?', a: 'כן. יש שלוש אפשרויות: מטבח כשר, בסגנון כשר ולא כשר. כתבו בפנייה מה מתאים לבית שלכם.' },
         { q: 'אילו מטבחים אפשר לבחור?', a: 'ישראלי, איטלקי וקווקזי. אפשר לבחור מטבח אחד או לשלב ביניהם בתפריט אחד.' },
         { q: 'לאילו אירועים זה מתאים?', a: 'אירועים משפחתיים, אירועי חברה וערבים עם חברים, לקבוצות של עד 40 אורחים. אפשר לבחור שירות מלא או הכנת האוכל בלבד, ותפריט מלא או בופה.' },
@@ -326,14 +326,14 @@ export const sections = {
     },
     areas: {
       label: 'ГДЕ Я РАБОТАЮ', title: 'Хайфа\nи север.',
-      text: 'Работаю в Хайфе и на севере Израиля. Если вы в другом месте Израиля, напишите мне, и я проверю.',
-      cities: ['Хайфа', 'Крайот', 'Нешер', 'Кармиэль', 'Нагария', 'Акко'],
-      links: [{ label: 'Частный шеф в Хайфе', to: '/ru/haifa' }, { label: 'Частный шеф для мероприятий на севере', to: '/ru/north' }],
+      text: 'Работаю в Хайфе и на севере Израиля, а также в Хадере и Нетании. Если вы в другом месте Израиля, напишите мне, и я проверю.',
+      cities: ['Хайфа', 'Крайот', 'Нешер', 'Кармиэль', 'Нагария', 'Акко', 'Хадера', 'Нетания'],
+      links: [{ label: 'Частный шеф в Хайфе', to: '/ru/haifa' }, { label: 'Частный шеф для мероприятий на севере', to: '/ru/north' }, { label: 'Частный шеф в Хадере', to: '/ru/hadera' }, { label: 'Частный шеф в Нетании', to: '/ru/netanya' }],
     },
     faq: {
       label: 'ПОЛЕЗНО ЗНАТЬ', title: 'Частые\nвопросы.',
       items: [
-        { q: 'Где я работаю?', a: 'В Хайфе и на севере Израиля: Хайфа, Крайот, Нешер, Кармиэль, Нагария, Акко и окрестности. Если вы в другом месте Израиля, напишите мне, и я проверю.' },
+        { q: 'Где я работаю?', a: 'В Хайфе и на севере Израиля: Хайфа, Крайот, Нешер, Кармиэль, Нагария, Акко, Хадера, Нетания и окрестности. Если вы в другом месте Израиля, напишите мне, и я проверю.' },
         { q: 'Можно ли заказать кошерное меню?', a: 'Да. Есть три варианта: кошерная кухня, кошер-стайл и некошерная. Напишите в запросе, что подходит вашему дому.' },
         { q: 'Какие кухни можно выбрать?', a: 'Израильская, итальянская и кавказская. Можно выбрать одну или объединить их в одном меню.' },
         { q: 'Для каких событий это подходит?', a: 'Семейные праздники, корпоративы и встречи с друзьями для компаний до 40 человек. Можно выбрать полное обслуживание или только приготовление, а также полное меню или фуршет.' },
@@ -350,7 +350,6 @@ export const sections = {
 export const localPages = {
   haifa: {
     paths: { he: '/haifa', en: '/en/haifa', ru: '/ru/haifa' },
-    other: 'north',
     heroImage: { file: 'hero', width: 1600, height: 1143, altIndex: 0 },
     he: {
       title: 'שף פרטי חיפה והקריות | שף פרטי בחיפה לארוחות ואירועים | Olivia’s Kitchen',
@@ -362,7 +361,7 @@ export const localPages = {
         'התפריט נבנה מהמטבח הישראלי, האיטלקי והקווקזי, בנפרד או בשילוב ביניהם. אפשר לבחור מטבח כשר, בסגנון כשר או לא כשר, ולציין אלרגיות והעדפות תזונתיות.',
         'אני עובדת בחיפה, בקריות, בנשר ובסביבה. מחפשים שף פרטי באזור חיפה? כתבו לי ונתאים תפריט לאירוע שלכם.',
       ],
-      otherLabel: 'שף פרטי לאירועים בצפון',
+      linkLabel: 'שף פרטי בחיפה',
     },
     en: {
       title: 'Private Chef in Haifa | Dinners and Events | Olivia’s Kitchen',
@@ -374,7 +373,7 @@ export const localPages = {
         'The menu draws on Israeli, Italian and Caucasian cuisine, separately or combined. You can choose a kosher kitchen, kosher-style or non-kosher, and tell me about allergies and dietary preferences.',
         'I work in Haifa, the Krayot, Nesher and the surrounding area.',
       ],
-      otherLabel: 'Private chef for events in the North',
+      linkLabel: 'Private chef in Haifa',
     },
     ru: {
       title: 'Частный шеф в Хайфе | Ужины и мероприятия | Olivia’s Kitchen',
@@ -386,12 +385,11 @@ export const localPages = {
         'Меню строится на израильской, итальянской и кавказской кухне, по отдельности или вместе. Можно выбрать кошерную кухню, кухню в кошерном стиле или некошерную, а также сообщить об аллергиях и пожеланиях по питанию.',
         'Я работаю в Хайфе, Крайот, Нешере и окрестностях.',
       ],
-      otherLabel: 'Частный шеф для мероприятий на севере',
+      linkLabel: 'Частный шеф в Хайфе',
     },
   },
   north: {
     paths: { he: '/north', en: '/en/north', ru: '/ru/north' },
-    other: 'haifa',
     heroImage: { file: 'burrata-heirloom-tomatoes', width: 1600, height: 1200, altIndex: 2 },
     he: {
       title: 'שף פרטי לאירועים בצפון | כרמיאל, נהריה, עכו | Olivia’s Kitchen',
@@ -403,7 +401,7 @@ export const localPages = {
         'ארוחת ערב אינטימית או חגיגה משפחתית: מתכננים יחד תפריט ישראלי, איטלקי או קווקזי, או שילוב ביניהם. יש אפשרות למטבח כשר, בסגנון כשר או לא כשר.',
         'אם אתם במקום אחר בישראל, כתבו ונבדוק יחד.',
       ],
-      otherLabel: 'שף פרטי בחיפה',
+      linkLabel: 'שף פרטי לאירועים בצפון',
     },
     en: {
       title: 'Private Chef for Events in the North | Karmiel, Nahariya, Akko | Olivia’s Kitchen',
@@ -415,7 +413,7 @@ export const localPages = {
         'An intimate dinner or a family celebration: together we plan an Israeli, Italian or Caucasian menu, or a mix of them. Kosher, kosher-style and non-kosher kitchens are all possible.',
         'If you are elsewhere in Israel, write to me and we will check together.',
       ],
-      otherLabel: 'Private chef in Haifa',
+      linkLabel: 'Private chef for events in the North',
     },
     ru: {
       title: 'Частный шеф для мероприятий на севере | Кармиэль, Нагария, Акко | Olivia’s Kitchen',
@@ -427,14 +425,94 @@ export const localPages = {
         'Камерный ужин или семейный праздник: вместе составим меню израильской, итальянской или кавказской кухни или соединим их. Можно выбрать кошерную кухню, кухню в кошерном стиле или некошерную.',
         'Если вы в другом месте Израиля, напишите, и мы вместе всё проверим.',
       ],
-      otherLabel: 'Частный шеф в Хайфе',
+      linkLabel: 'Частный шеф для мероприятий на севере',
+    },
+  },
+  hadera: {
+    paths: { he: '/hadera', en: '/en/hadera', ru: '/ru/hadera' },
+    heroImage: { file: 'lamb-and-beef-platter', width: 1600, height: 1200 },
+    he: {
+      title: 'שף פרטי בחדרה | ארוחות ואירועים | Olivia’s Kitchen',
+      description: 'שף פרטי בחדרה: אני, אוליביה, מבשלת מטבח ישראלי, איטלקי וקווקזי, עם אפשרויות כשר, בסגנון כשר ולא כשר. השאירו פנייה לתפריט מותאם לערב שלכם.',
+      eyebrow: 'שף פרטי · חדרה',
+      heading: 'שף פרטי\nבחדרה',
+      paragraphs: [
+        'אני אוליביה, שפית פרטית, ואני מבשלת לשולחנות בחדרה. אני בונה את הערב סביב האירוע, האורחים והטעם שלכם: ארוחת ערב אינטימית, חגיגה משפחתית או סתם סיבה להיפגש.',
+        'התפריט נבנה מהמטבח הישראלי, האיטלקי והקווקזי, בנפרד או בשילוב ביניהם. אפשר לבחור מטבח כשר, בסגנון כשר או לא כשר, ולציין אלרגיות והעדפות תזונתיות.',
+        'אני עובדת בחדרה ובסביבה. אם אתם באזור, כתבו לי ונתכנן יחד את התפריט.',
+      ],
+      linkLabel: 'שף פרטי בחדרה',
+    },
+    en: {
+      title: 'Private Chef in Hadera | Dinners and Events | Olivia’s Kitchen',
+      description: 'Private chef in Hadera: I’m Olivia, and I cook Israeli, Italian and Caucasian menus. Kosher, kosher-style and non-kosher options. Send a request for a menu made for your evening.',
+      eyebrow: 'Private chef · Hadera',
+      heading: 'Private chef\nin Hadera',
+      paragraphs: [
+        'I am Olivia, a private chef, and I cook for tables in Hadera. I build the evening around your occasion, your guests and your taste: an intimate dinner, a family celebration or simply a reason to get together.',
+        'The menu draws on Israeli, Italian and Caucasian cuisine, separately or combined. You can choose a kosher kitchen, kosher-style or non-kosher, and tell me about allergies and dietary preferences.',
+        'I work in Hadera and the surrounding area. If you are nearby, write to me and we will plan the menu together.',
+      ],
+      linkLabel: 'Private chef in Hadera',
+    },
+    ru: {
+      title: 'Частный шеф в Хадере | Ужины и мероприятия | Olivia’s Kitchen',
+      description: 'Частный шеф в Хадере: я, Оливия, готовлю израильскую, итальянскую и кавказскую кухню. Кошерная, в кошерном стиле и некошерная кухня. Оставьте заявку на меню под ваш вечер.',
+      eyebrow: 'Частный шеф · Хадера',
+      heading: 'Частный шеф\nв Хадере',
+      paragraphs: [
+        'Я Оливия, частный шеф, и готовлю для столов в Хадере. Я строю вечер вокруг вашего повода, ваших гостей и вашего вкуса: камерный ужин, семейный праздник или просто повод встретиться.',
+        'Меню строится на израильской, итальянской и кавказской кухне, по отдельности или вместе. Можно выбрать кошерную кухню, кухню в кошерном стиле или некошерную, а также сообщить об аллергиях и пожеланиях.',
+        'Я работаю в Хадере и окрестностях. Если вы рядом, напишите мне, и мы вместе составим меню.',
+      ],
+      linkLabel: 'Частный шеф в Хадере',
+    },
+  },
+  netanya: {
+    paths: { he: '/netanya', en: '/en/netanya', ru: '/ru/netanya' },
+    heroImage: { file: 'crispy-skin-fish', width: 1600, height: 1200 },
+    he: {
+      title: 'שף פרטי בנתניה | ארוחות ואירועים | Olivia’s Kitchen',
+      description: 'שף פרטי בנתניה: אני, אוליביה, מבשלת מטבח ישראלי, איטלקי וקווקזי, עם אפשרויות כשר, בסגנון כשר ולא כשר. השאירו פנייה לתפריט מותאם לערב שלכם.',
+      eyebrow: 'שף פרטי · נתניה',
+      heading: 'שף פרטי\nבנתניה',
+      paragraphs: [
+        'אני אוליביה, שפית פרטית, ואני מבשלת לשולחנות בנתניה. אני בונה את הערב סביב האירוע, האורחים והטעם שלכם: ארוחת ערב אינטימית, חגיגה משפחתית או סתם סיבה להיפגש.',
+        'התפריט נבנה מהמטבח הישראלי, האיטלקי והקווקזי, בנפרד או בשילוב ביניהם. אפשר לבחור מטבח כשר, בסגנון כשר או לא כשר, ולציין אלרגיות והעדפות תזונתיות.',
+        'אני עובדת בנתניה ובסביבה. אם אתם באזור, כתבו לי ונתכנן יחד את התפריט.',
+      ],
+      linkLabel: 'שף פרטי בנתניה',
+    },
+    en: {
+      title: 'Private Chef in Netanya | Dinners and Events | Olivia’s Kitchen',
+      description: 'Private chef in Netanya: I’m Olivia, and I cook Israeli, Italian and Caucasian menus. Kosher, kosher-style and non-kosher options. Send a request for a menu made for your evening.',
+      eyebrow: 'Private chef · Netanya',
+      heading: 'Private chef\nin Netanya',
+      paragraphs: [
+        'I am Olivia, a private chef, and I cook for tables in Netanya. I build the evening around your occasion, your guests and your taste: an intimate dinner, a family celebration or simply a reason to get together.',
+        'The menu draws on Israeli, Italian and Caucasian cuisine, separately or combined. You can choose a kosher kitchen, kosher-style or non-kosher, and tell me about allergies and dietary preferences.',
+        'I work in Netanya and the surrounding area. If you are nearby, write to me and we will plan the menu together.',
+      ],
+      linkLabel: 'Private chef in Netanya',
+    },
+    ru: {
+      title: 'Частный шеф в Нетании | Ужины и мероприятия | Olivia’s Kitchen',
+      description: 'Частный шеф в Нетании: я, Оливия, готовлю израильскую, итальянскую и кавказскую кухню. Кошерная, в кошерном стиле и некошерная кухня. Оставьте заявку на меню под ваш вечер.',
+      eyebrow: 'Частный шеф · Нетания',
+      heading: 'Частный шеф\nв Нетании',
+      paragraphs: [
+        'Я Оливия, частный шеф, и готовлю для столов в Нетании. Я строю вечер вокруг вашего повода, ваших гостей и вашего вкуса: камерный ужин, семейный праздник или просто повод встретиться.',
+        'Меню строится на израильской, итальянской и кавказской кухне, по отдельности или вместе. Можно выбрать кошерную кухню, кухню в кошерном стиле или некошерную, а также сообщить об аллергиях и пожеланиях.',
+        'Я работаю в Нетании и окрестностях. Если вы рядом, напишите мне, и мы вместе составим меню.',
+      ],
+      linkLabel: 'Частный шеф в Нетании',
     },
   },
 }
 
 export type LocalPageKey = keyof typeof localPages
 
-const cityNames = ['Haifa', 'Krayot', 'Nesher', 'Karmiel', 'Nahariya', 'Akko']
+const cityNames = ['Haifa', 'Krayot', 'Nesher', 'Karmiel', 'Nahariya', 'Akko', 'Hadera', 'Netanya']
 
 function videoSchemas(language: Language) {
   return videoClips.map(clip => ({

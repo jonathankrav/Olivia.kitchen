@@ -8,6 +8,8 @@
 - [Russian](https://olivia.kitchen/ru)
 - [Private chef in Haifa](https://olivia.kitchen/haifa)
 - [Private chef for events in the North](https://olivia.kitchen/north)
+- [Private chef in Hadera](https://olivia.kitchen/hadera)
+- [Private chef in Netanya](https://olivia.kitchen/netanya)
 
 ## Full reference
 - [Full menu sample and FAQ in Hebrew, English and Russian](https://olivia.kitchen/llms-full.txt)
@@ -17,7 +19,7 @@
 - Languages: Hebrew, English, Russian.
 - Pricing: personal offer by menu, guests and date.
 - Service: full service or cooking only; seated menu or buffet.
-- Area: Haifa and Northern Israel.
+- Area: Haifa and Northern Israel, plus Hadera and Netanya.
 - Facebook: https://www.facebook.com/olivia.kitchen.il
 - Contact: chef@olivia.kitchen, +972545055199 (phone and WhatsApp)
 - Sitemap: https://olivia.kitchen/sitemap.xml
