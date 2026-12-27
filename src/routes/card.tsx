@@ -39,7 +39,7 @@ function CardPage() {
     <main className="card-page">
       <div className="card-box">
         <span className="card-brand">Olivia<span className="brand-dot">.</span></span>
-        <small className="card-kicker">שף פרטי בחיפה ובצפון</small>
+        <small className="card-kicker">שף פרטי מחיפה ועד נתניה ובצפון</small>
         <h1>Olivia&apos;s Kitchen</h1>
         <p className="card-line">אתם מביאים את האנשים. אני אביא את הטעם.</p>
         <a className="button card-button" href={vcardUrl}>

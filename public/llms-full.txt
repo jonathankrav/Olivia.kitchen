@@ -1,13 +1,13 @@
 # Olivia’s Kitchen: full reference
 
-> Private chef service by Olivia in Haifa and Northern Israel. Israeli, Italian and Caucasian menus prepared by the chef and brought to your table, for groups of up to 40 guests. Hebrew, English and Russian spoken.
+> Private chef service by Olivia from Haifa to Netanya and across Northern Israel. Israeli, Italian and Caucasian menus prepared by the chef and brought to your table, for groups of up to 40 guests. Hebrew, English and Russian spoken.
 
 ## Summary
 - Service: private chef, catering and event cooking. Full service (cooking and serving) or cooking only. Seated multi-course menu or buffet.
 - Occasions: family celebrations, corporate events, evenings with friends.
 - Group size: up to 40 guests.
 - Cuisines: Israeli, Italian, Caucasian (Azerbaijani). No pork. Kosher, kosher-style and non-kosher menus.
-- Area: Haifa, the Krayot, Nesher, Karmiel, Nahariya, Akko and the surrounding Northern Israel, plus Hadera and Netanya. Elsewhere in Israel on request.
+- Area: from Haifa to Netanya (the Krayot, Nesher, Zichron Yaakov, Caesarea, Hadera) and Northern Israel (Karmiel, Nahariya, Akko). Elsewhere in Israel on request.
 - Pricing: depends on the menu, number of guests and date; every client receives a personal offer after an inquiry.
 - Facebook: https://www.facebook.com/olivia.kitchen.il
 - How to book: inquiry form at https://olivia.kitchen, email chef@olivia.kitchen, or phone/WhatsApp +972545055199.
@@ -75,7 +75,7 @@ Bagel with salmon and egg, Eggs Benedict, Cheese spreads, Cheese platter, Vegeta
 ## FAQ: English
 
 **Where do I work?**
-In Haifa and Northern Israel: Haifa, the Krayot, Nesher, Karmiel, Nahariya, Akko, Hadera, Netanya and the surrounding area. If you are elsewhere in Israel, write to me and I will check.
+From Haifa to Netanya and across Northern Israel: Haifa, the Krayot, Nesher, Zichron Yaakov, Caesarea, Hadera, Netanya, Karmiel, Nahariya, Akko and the surrounding area. If you are elsewhere in Israel, write to me and I will check.
 
 **Is kosher food available?**
 Yes. There are three options: kosher, kosher-style and not kosher. Tell me in your inquiry what suits your home.
@@ -93,7 +93,7 @@ Mention them in the inquiry form and I will adapt the menu in a personal convers
 The price depends on the menu, the number of guests and the date. Send an inquiry and you will receive a personal offer.
 
 **What is Olivia’s Kitchen?**
-Olivia’s Kitchen is a private chef service in Haifa and Northern Israel. Olivia cooks Israeli, Italian and Caucasian menus and brings them to your table for groups of up to 40 guests.
+Olivia’s Kitchen is a private chef service from Haifa to Netanya and across Northern Israel. Olivia cooks Israeli, Italian and Caucasian menus and brings them to your table for groups of up to 40 guests.
 
 **Is the menu pork-free?**
 Yes. I do not cook with pork. Menus can be kosher, kosher-style or not kosher.
@@ -104,7 +104,7 @@ Fill in the inquiry form, write to chef@olivia.kitchen or message on WhatsApp. I
 ## FAQ: עברית (Hebrew)
 
 **באילו אזורים אני עובדת?**
-בחיפה ובצפון: חיפה, הקריות, נשר, כרמיאל, נהריה, עכו והסביבה. אם אתם במקום אחר בישראל, כתבו לי ואבדוק.
+מחיפה ועד נתניה ובצפון: חיפה, הקריות, נשר, זכרון יעקב, קיסריה, חדרה, נתניה, כרמיאל, נהריה, עכו והסביבה. אם אתם במקום אחר בישראל, כתבו לי ואבדוק.
 
 **האם אפשר לקבל אוכל כשר?**
 כן. יש שלוש אפשרויות: מטבח כשר, בסגנון כשר ולא כשר. כתבו בפנייה מה מתאים לבית שלכם.
@@ -122,7 +122,7 @@ Fill in the inquiry form, write to chef@olivia.kitchen or message on WhatsApp. I
 המחיר תלוי בתפריט, במספר האורחים ובמועד האירוע. השאירו פנייה ותקבלו הצעה אישית.
 
 **מה זה Olivia’s Kitchen?**
-Olivia’s Kitchen הוא שירות שף פרטי בחיפה ובצפון. אוליביה מבשלת תפריטים ישראליים, איטלקיים וקווקזיים ומגישה אותם לשולחן שלכם, לקבוצות של עד 40 אורחים.
+Olivia’s Kitchen הוא שירות שף פרטי מחיפה ועד נתניה ובצפון. אוליביה מבשלת תפריטים ישראליים, איטלקיים וקווקזיים ומגישה אותם לשולחן שלכם, לקבוצות של עד 40 אורחים.
 
 **האם התפריט ללא חזיר?**
 כן. אני לא מבשלת עם בשר חזיר. התפריט יכול להיות כשר, בסגנון כשר או לא כשר.
@@ -133,7 +133,7 @@ Olivia’s Kitchen הוא שירות שף פרטי בחיפה ובצפון. או
 ## FAQ: Русский (Russian)
 
 **Где я работаю?**
-В Хайфе и на севере Израиля: Хайфа, Крайот, Нешер, Кармиэль, Нагария, Акко и окрестности. Если вы в другом месте Израиля, напишите мне, и я проверю.
+От Хайфы до Нетании и на севере Израиля: Хайфа, Крайот, Нешер, Зихрон-Яаков, Кейсария, Хадера, Нетания, Кармиэль, Нагария, Акко и окрестности. Если вы в другом месте Израиля, напишите мне, и я проверю.
 
 **Можно ли заказать кошерное меню?**
 Да. Есть три варианта: кошерная кухня, кошер-стайл и некошерная. Напишите в запросе, что подходит вашему дому.
@@ -151,7 +151,7 @@ Olivia’s Kitchen הוא שירות שף פרטי בחיפה ובצפון. או
 Цена зависит от меню, количества гостей и даты. Отправьте запрос, и вы получите индивидуальное предложение.
 
 **Что такое Olivia’s Kitchen?**
-Olivia’s Kitchen — сервис личного шефа в Хайфе и на севере Израиля. Оливия готовит израильское, итальянское и кавказское меню и привозит его к вашему столу для компаний до 40 человек.
+Olivia’s Kitchen — сервис личного шефа от Хайфы до Нетании и на севере Израиля. Оливия готовит израильское, итальянское и кавказское меню и привозит его к вашему столу для компаний до 40 человек.
 
 **Есть ли в меню свинина?**
 Нет, я не готовлю со свининой. Меню может быть кошерным, в стиле кошер или некошерным.

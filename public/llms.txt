@@ -1,6 +1,6 @@
 # Olivia’s Kitchen
 
-> Private chef service by Olivia in Haifa and Northern Israel. Israeli, Italian and Caucasian menus for groups of up to 40 guests: family events, corporate events and evenings with friends.
+> Private chef service by Olivia from Haifa to Netanya and across Northern Israel. Israeli, Italian and Caucasian menus for groups of up to 40 guests: family events, corporate events and evenings with friends.
 
 ## Pages
 - [Hebrew (main)](https://olivia.kitchen/)
@@ -19,7 +19,7 @@
 - Languages: Hebrew, English, Russian.
 - Pricing: personal offer by menu, guests and date.
 - Service: full service or cooking only; seated menu or buffet.
-- Area: Haifa and Northern Israel, plus Hadera and Netanya.
+- Area: from Haifa to Netanya (Zichron Yaakov, Caesarea, Hadera) and Northern Israel.
 - Facebook: https://www.facebook.com/olivia.kitchen.il
 - Contact: chef@olivia.kitchen, +972545055199 (phone and WhatsApp)
 - Sitemap: https://olivia.kitchen/sitemap.xml
