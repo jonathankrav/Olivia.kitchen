@@ -27,21 +27,26 @@ export function sessionValid(token: string | undefined) {
 
 export const bookCookieNameDe = 'ok_book_de'
 
-function secretDe() {
-  return process.env.RECIPE_BOOK_DE_PASSWORD ?? ''
+function secretsDe() {
+  return [process.env.RECIPE_BOOK_DE_PASSWORD ?? '', process.env.RECIPE_BOOK_DE_PASSWORD_2 ?? ''].filter(value => value !== '')
 }
 
 export function passwordMatchesDe(input: unknown) {
-  const expected = secretDe()
-  if (!expected || typeof input !== 'string' || input.length === 0 || input.length > 200) return false
-  return timingSafeEqual(digest(input), digest(expected))
+  if (typeof input !== 'string' || input.length === 0 || input.length > 200) return false
+  return secretsDe().some(expected => timingSafeEqual(digest(input), digest(expected)))
 }
 
-export function sessionTokenDe() {
-  return createHmac('sha256', secretDe()).update('olivia-recipe-book-de-v1').digest('hex')
+function tokenDe(secret: string) {
+  return createHmac('sha256', secret).update('olivia-recipe-book-de-v1').digest('hex')
+}
+
+export function sessionTokenDe(input?: unknown) {
+  const list = secretsDe()
+  const match = typeof input === 'string' ? list.find(expected => timingSafeEqual(digest(input), digest(expected))) : undefined
+  return tokenDe(match ?? list[0] ?? '')
 }
 
 export function sessionValidDe(token: string | undefined) {
-  if (!secretDe() || !token || token.length !== 64) return false
-  return timingSafeEqual(Buffer.from(token), Buffer.from(sessionTokenDe()))
+  if (!token || token.length !== 64) return false
+  return secretsDe().some(secret => timingSafeEqual(Buffer.from(token), Buffer.from(tokenDe(secret))))
 }
