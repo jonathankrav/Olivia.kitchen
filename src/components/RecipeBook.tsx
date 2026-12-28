@@ -165,8 +165,14 @@ export function RecipeBook({ book, locale = 'ru' }: { book: Book; locale?: Local
   return (
     <main className="book-shell" dir="ltr" lang={t.lang}>
       <div className="book">
-        <div className={`book-spread${recipe?.spread ? ' book-spread-sketch' : ''}`} key={page}>
-          {page === 0 && (
+        <div className={`book-spread${recipe?.spread || (page === 0 && book.coverSpread) || (page === 1 && book.contentsSpread) ? ' book-spread-sketch' : ''}`} key={page}>
+          {page === 0 && book.coverSpread && (
+            <>
+              <section className="book-sketch book-sketch-left"><img src={book.coverSpread.left} alt={book.title} /></section>
+              <section className="book-sketch book-sketch-right"><img src={book.coverSpread.right} alt="" /></section>
+            </>
+          )}
+          {page === 0 && !book.coverSpread && (
             <>
               <section className="book-page book-page-left book-cover-text">
                 <p className="book-kicker">{book.subtitle}</p>
@@ -177,7 +183,13 @@ export function RecipeBook({ book, locale = 'ru' }: { book: Book; locale?: Local
               <section className="book-page book-page-right">{coverArt && <Illustration svg={coverArt} label={t.artLabel} />}</section>
             </>
           )}
-          {page === 1 && (
+          {page === 1 && book.contentsSpread && (
+            <>
+              <section className="book-sketch book-sketch-left"><img src={book.contentsSpread.left} alt={t.contents} /></section>
+              <section className="book-sketch book-sketch-right"><img src={book.contentsSpread.right} alt="" /></section>
+            </>
+          )}
+          {page === 1 && !book.contentsSpread && (
             <>
               <section className="book-page book-page-left">
                 <h2 className="book-title">{t.contents}</h2>
