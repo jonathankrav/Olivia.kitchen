@@ -185,8 +185,18 @@ export function RecipeBook({ book, locale = 'ru' }: { book: Book; locale?: Local
           )}
           {page === 1 && book.contentsSpread && (
             <>
-              <section className="book-sketch book-sketch-left"><img src={book.contentsSpread.left} alt={t.contents} /></section>
-              <section className="book-sketch book-sketch-right"><img src={book.contentsSpread.right} alt="" /></section>
+              <section className="book-sketch book-sketch-left">
+                <img src={book.contentsSpread.left} alt={t.contents} />
+                {book.recipes.slice(0, 11).map((item, index) => (
+                  <button key={item.id} className="book-contents-link" aria-label={item.title} onClick={() => setPage(index + 2)} style={{ top: `${17.2 + index * 4.55}%` }} />
+                ))}
+              </section>
+              <section className="book-sketch book-sketch-right">
+                <img src={book.contentsSpread.right} alt="" />
+                {book.recipes.slice(11).map((item, index) => (
+                  <button key={item.id} className="book-contents-link" aria-label={item.title} onClick={() => setPage(index + 13)} style={{ top: `${17.2 + index * 4.55}%` }} />
+                ))}
+              </section>
             </>
           )}
           {page === 1 && !book.contentsSpread && (

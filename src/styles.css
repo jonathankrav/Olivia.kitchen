@@ -295,7 +295,7 @@ html[lang=ru] .hero-stamp{font-size:9.5px;gap:6px}
 .card-hint{display:grid;gap:4px;margin:2px 0 0;line-height:1.45;color:#75835c}
 .card-hint span:nth-child(2){opacity:.8}
 
-.book-spread-sketch:before{display:none}.book-sketch{position:relative;container-type:inline-size;font-size:0;line-height:0;background:#f8eed5}.book-sketch img{display:block;width:100%;height:auto}
+.book-spread-sketch:before{display:none}.book-sketch{position:relative;container-type:inline-size;font-size:0;line-height:0;background:#f8eed5}.book-sketch img{display:block;width:100%;height:auto}.book-contents-link{position:absolute;left:4%;width:92%;height:4.55%;background:transparent;border:0;padding:0;cursor:pointer;border-radius:6px}.book-contents-link:hover,.book-contents-link:focus-visible{background:#8a6a3c1f;outline:none}
 .book-sketch-text{position:absolute;left:0;right:0;font-family:'Marck Script','Caveat',cursive;font-size:calc(100cqw*21.5/512);line-height:calc(100cqw*29.57/512);color:#2b2118}
 .book-sketch-text *{margin:0;padding:0;list-style:none;font:inherit;line-height:inherit}
 .book-sketch-text h3{color:#8a3a22;font-size:calc(100cqw*25/512);font-weight:700}
