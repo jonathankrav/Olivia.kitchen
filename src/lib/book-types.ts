@@ -16,6 +16,7 @@ export type Recipe = {
   caption?: string
   illustration?: string
   spread?: { left: string; right: string }
+  spreadFull?: boolean
   art?: BookArt
 }
 

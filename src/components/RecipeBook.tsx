@@ -91,7 +91,7 @@ function RecipePages({ recipe, t }: { recipe: Recipe; t: (typeof UI)[Locale] }) 
       <>
         <section className="book-sketch book-sketch-left" aria-label={recipe.title}>
           <img src={recipe.spread.left} alt={recipe.title} />
-          <div className="book-sketch-text book-sketch-ing">
+          {!recipe.spreadFull && (<div className="book-sketch-text book-sketch-ing">
             <h3>{recipe.listTitle ?? t.ingredients}</h3>
             {ingredients.map((group, index) => (
               <div key={index}>
@@ -99,15 +99,15 @@ function RecipePages({ recipe, t }: { recipe: Recipe; t: (typeof UI)[Locale] }) 
                 <ul>{group.items.map(item => <li key={item}>{item}</li>)}</ul>
               </div>
             ))}
-          </div>
+          </div>)}
         </section>
         <section className="book-sketch book-sketch-right">
           <img src={recipe.spread.right} alt="" />
-          <div className="book-sketch-text book-sketch-steps">
+          {!recipe.spreadFull && (<div className="book-sketch-text book-sketch-steps">
             {recipe.subtitle && <p>{recipe.subtitle}</p>}
             <h3>{t.steps}</h3>
             <ol>{recipe.steps.map(step => <li key={step}>{step}</li>)}</ol>
-          </div>
+          </div>)}
         </section>
       </>
     )
