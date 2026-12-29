@@ -27,26 +27,42 @@ export function sessionValid(token: string | undefined) {
 
 export const bookCookieNameDe = 'ok_book_de'
 
-function secretsDe() {
-  return [process.env.RECIPE_BOOK_DE_PASSWORD ?? '', process.env.RECIPE_BOOK_PASSWORD ?? '', process.env.RECIPE_BOOK_DE_PASSWORD_2 ?? ''].filter(value => value !== '')
+function secretDe() {
+  return process.env.RECIPE_BOOK_DE_PASSWORD ?? ''
 }
 
 export function passwordMatchesDe(input: unknown) {
-  if (typeof input !== 'string' || input.length === 0 || input.length > 200) return false
-  return secretsDe().some(expected => timingSafeEqual(digest(input), digest(expected)))
+  const expected = secretDe()
+  if (!expected || typeof input !== 'string' || input.length === 0 || input.length > 200) return false
+  return timingSafeEqual(digest(input), digest(expected))
 }
 
-function tokenDe(secret: string) {
-  return createHmac('sha256', secret).update('olivia-recipe-book-de-v1').digest('hex')
-}
-
-export function sessionTokenDe(input?: unknown) {
-  const list = secretsDe()
-  const match = typeof input === 'string' ? list.find(expected => timingSafeEqual(digest(input), digest(expected))) : undefined
-  return tokenDe(match ?? list[0] ?? '')
+export function sessionTokenDe() {
+  return createHmac('sha256', secretDe()).update('olivia-recipe-book-de-v1').digest('hex')
 }
 
 export function sessionValidDe(token: string | undefined) {
-  if (!token || token.length !== 64) return false
-  return secretsDe().some(secret => timingSafeEqual(Buffer.from(token), Buffer.from(tokenDe(secret))))
+  if (!secretDe() || !token || token.length !== 64) return false
+  return timingSafeEqual(Buffer.from(token), Buffer.from(sessionTokenDe()))
+}
+
+export const bookCookieNameHe = 'ok_book_he'
+
+function secretHe() {
+  return process.env.RECIPE_BOOK_HE_PASSWORD ?? ''
+}
+
+export function passwordMatchesHe(input: unknown) {
+  const expected = secretHe()
+  if (!expected || typeof input !== 'string' || input.length === 0 || input.length > 200) return false
+  return timingSafeEqual(digest(input), digest(expected))
+}
+
+export function sessionTokenHe() {
+  return createHmac('sha256', secretHe()).update('olivia-recipe-book-he-v1').digest('hex')
+}
+
+export function sessionValidHe(token: string | undefined) {
+  if (!secretHe() || !token || token.length !== 64) return false
+  return timingSafeEqual(Buffer.from(token), Buffer.from(sessionTokenHe()))
 }

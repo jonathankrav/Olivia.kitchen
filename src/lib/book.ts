@@ -46,7 +46,7 @@ export const loginBookDe = createServerFn({ method: 'POST' }).handler(async (con
     await new Promise(resolve => setTimeout(resolve, 800))
     return { ok: false }
   }
-  setCookie(auth.bookCookieNameDe, auth.sessionTokenDe(input?.password), {
+  setCookie(auth.bookCookieNameDe, auth.sessionTokenDe(), {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
@@ -59,5 +59,35 @@ export const loginBookDe = createServerFn({ method: 'POST' }).handler(async (con
 export const logoutBookDe = createServerFn({ method: 'POST' }).handler(async (): Promise<{ ok: boolean }> => {
   const auth = await import('@/server/book-auth')
   deleteCookie(auth.bookCookieNameDe, { path: '/' })
+  return { ok: true }
+})
+
+export const getBookHe = createServerFn({ method: 'GET' }).handler(async (): Promise<BookState> => {
+  const auth = await import('@/server/book-auth')
+  if (!auth.sessionValidHe(getCookie(auth.bookCookieNameHe))) return { authed: false }
+  const { bookHe } = await import('@/server/book-data-he')
+  return { authed: true, book: bookHe }
+})
+
+export const loginBookHe = createServerFn({ method: 'POST' }).handler(async (context): Promise<{ ok: boolean }> => {
+  const auth = await import('@/server/book-auth')
+  const input = (context as unknown as { data?: { password?: unknown } }).data
+  if (!auth.passwordMatchesHe(input?.password)) {
+    await new Promise(resolve => setTimeout(resolve, 800))
+    return { ok: false }
+  }
+  setCookie(auth.bookCookieNameHe, auth.sessionTokenHe(), {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    maxAge: 60 * 60 * 24 * 60,
+    path: '/',
+  })
+  return { ok: true }
+})
+
+export const logoutBookHe = createServerFn({ method: 'POST' }).handler(async (): Promise<{ ok: boolean }> => {
+  const auth = await import('@/server/book-auth')
+  deleteCookie(auth.bookCookieNameHe, { path: '/' })
   return { ok: true }
 })

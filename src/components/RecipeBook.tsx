@@ -2,10 +2,10 @@ import { useState } from 'react'
 import type { CSSProperties, FormEvent } from 'react'
 import { useRouter } from '@tanstack/react-router'
 import { ChevronLeft, ChevronRight, List } from 'lucide-react'
-import { loginBook, loginBookDe, logoutBook, logoutBookDe } from '@/lib/book'
+import { loginBook, loginBookDe, loginBookHe, logoutBook, logoutBookDe, logoutBookHe } from '@/lib/book'
 import type { Book, Recipe } from '@/lib/book-types'
 
-type Locale = 'ru' | 'de'
+type Locale = 'ru' | 'de' | 'he'
 
 const UI = {
   ru: {
@@ -19,6 +19,12 @@ const UI = {
     heading: 'Rezeptbuch', intro: 'Dieses Buch ist privat. Bitte Passwort eingeben.', password: 'Passwort', wrong: 'Falsches Passwort. Bitte noch einmal versuchen.', checking: 'Prüfe …', open: 'Buch öffnen',
     cover: 'Meine Rezepte, von Hand aufgeschrieben.', empty: 'Hier erscheinen die ersten Rezepte.', openContents: 'Inhaltsverzeichnis öffnen', contents: 'Inhaltsverzeichnis',
     ingredients: 'Zutaten', steps: 'Zubereitung', artLabel: 'Zeichnung aus dem Rezeptbuch', pages: 'Buchseiten', back: 'Zurück', next: 'Weiter', leave: 'Abmelden',
+  },
+  he: {
+    lang: 'he', login: loginBookHe, logout: logoutBookHe,
+    heading: 'ספר מתכונים', intro: 'הספר הזה אישי. יש להזין סיסמה.', password: 'סיסמה', wrong: 'הסיסמה לא מתאימה. נסו שוב.', checking: 'בודקת…', open: 'לפתוח את הספר',
+    cover: 'המתכונים שלי, כתובים ומצוירים ביד.', empty: 'כאן יופיעו המתכונים הראשונים.', openContents: 'לפתוח תוכן עניינים', contents: 'תוכן עניינים',
+    ingredients: 'מצרכים', steps: 'הכנה', artLabel: 'ציור מספר המתכונים', pages: 'עמודי הספר', back: 'הקודם', next: 'הבא', leave: 'יציאה',
   },
 } as const
 
