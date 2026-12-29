@@ -12,7 +12,7 @@ export const itemKinds: ItemKind[] = ['food', 'produce', 'dishware']
 
 export const kindLabels: Record<ItemKind, string> = { food: 'Продукты', produce: 'Овощи и фрукты', dishware: 'Посуда' }
 
-export const costLabels: Record<CostSide, string> = { cost: 'Себестоимость', dishware: 'Посуда' }
+export const costLabels: Record<CostSide, string> = { cost: 'Продукты', dishware: 'Посуда' }
 
 export function sideOf(kind: ItemKind): CostSide {
   return kind === 'dishware' ? 'dishware' : 'cost'

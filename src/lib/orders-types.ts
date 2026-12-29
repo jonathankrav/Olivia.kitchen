@@ -34,6 +34,8 @@ export type Boom = {
   slips?: Omit<Receipt, 'sum'>[]
 }
 
+export type ListCost = { sum: number; fact: boolean; unpriced: number; receipts: number }
+
 export type Order = {
   id: string
   createdAt: string
@@ -64,17 +66,24 @@ export type Order = {
   menuImage?: boolean
   personal?: boolean
   boom?: Boom | null
+  listCost?: ListCost | null
 }
 
 export type OrderPatch = Partial<Pick<Order, 'shopping' | 'boom' | 'status' | 'cost' | 'revenue' | 'expectations' | 'result' | 'proposedMenu' | 'finalMenu' | 'dishware' | 'other' | 'otherNote' | 'notes' | 'name' | 'phone' | 'email' | 'date' | 'guests' | 'cuisine' | 'message' | 'confirmedGuests' | 'menuApprovedAt'>> & { boomMarks?: Record<string, boolean>; boomNames?: Record<string, string>; shopEdits?: unknown }
 
 export type OrdersState = { authed: false } | { authed: true; configured: boolean; orders: Order[]; extras: { ru: string; category: number }[] }
 
-export function orderExpenses(order: Pick<Order, 'cost' | 'dishware' | 'other'>) {
-  return (order.cost ?? 0) + (order.dishware ?? 0) + (order.other ?? 0)
+type Costs = Pick<Order, 'cost' | 'dishware' | 'other' | 'listCost'>
+
+export function plannedCost(order: Pick<Order, 'cost' | 'dishware'>) {
+  return order.cost === null && order.dishware === null ? null : (order.cost ?? 0) + (order.dishware ?? 0)
 }
 
-export function orderProfit(order: Pick<Order, 'cost' | 'dishware' | 'other' | 'revenue'>) {
+export function orderExpenses(order: Costs) {
+  return (order.listCost ? order.listCost.sum : plannedCost(order) ?? 0) + (order.other ?? 0)
+}
+
+export function orderProfit(order: Costs & Pick<Order, 'revenue'>) {
   return order.revenue === null ? null : order.revenue - orderExpenses(order)
 }
 
