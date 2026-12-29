@@ -90,13 +90,15 @@ function RecipeText({ recipe, headings, t }: { recipe: Recipe; headings?: boolea
   )
 }
 
-function RecipePages({ recipe, t }: { recipe: Recipe; t: (typeof UI)[Locale] }) {
+function RecipePages({ recipe, t, rtl = false }: { recipe: Recipe; t: (typeof UI)[Locale]; rtl?: boolean }) {
   if (recipe.spread) {
     const ingredients = recipe.ingredients
+    const leftImage = rtl ? recipe.spread.right : recipe.spread.left
+    const rightImage = rtl ? recipe.spread.left : recipe.spread.right
     return (
       <>
         <section className="book-sketch book-sketch-left" aria-label={recipe.title}>
-          <img src={recipe.spread.left} alt={recipe.title} />
+          <img src={leftImage} alt={recipe.title} />
           {!recipe.spreadFull && (<div className="book-sketch-text book-sketch-ing">
             <h3>{recipe.listTitle ?? t.ingredients}</h3>
             {ingredients.map((group, index) => (
@@ -108,7 +110,7 @@ function RecipePages({ recipe, t }: { recipe: Recipe; t: (typeof UI)[Locale] }) 
           </div>)}
         </section>
         <section className="book-sketch book-sketch-right">
-          <img src={recipe.spread.right} alt="" />
+          <img src={rightImage} alt="" />
           {!recipe.spreadFull && (<div className="book-sketch-text book-sketch-steps">
             {recipe.subtitle && <p>{recipe.subtitle}</p>}
             <h3>{t.steps}</h3>
@@ -155,6 +157,7 @@ function RecipePages({ recipe, t }: { recipe: Recipe; t: (typeof UI)[Locale] }) 
 
 export function RecipeBook({ book, locale = 'ru' }: { book: Book; locale?: Locale }) {
   const t = UI[locale]
+  const rtl = locale === 'he'
   const router = useRouter()
   const [page, setPage] = useState(0)
   const hasRecipes = book.recipes.length > 0
@@ -192,15 +195,15 @@ export function RecipeBook({ book, locale = 'ru' }: { book: Book; locale?: Local
           {page === 1 && book.contentsSpread && (
             <>
               <section className="book-sketch book-sketch-left">
-                <img src={book.contentsSpread.left} alt={t.contents} />
-                {book.recipes.slice(0, 11).map((item, index) => (
-                  <button key={item.id} className="book-contents-link" aria-label={item.title} onClick={() => setPage(index + 2)} style={{ top: `${17.2 + index * 4.55}%` }} />
+                <img src={rtl ? book.contentsSpread.right : book.contentsSpread.left} alt={t.contents} />
+                {(rtl ? book.recipes.slice(11) : book.recipes.slice(0, 11)).map((item, index) => (
+                  <button key={item.id} className="book-contents-link" aria-label={item.title} onClick={() => setPage(index + (rtl ? 13 : 2))} style={{ top: `${17.2 + index * 4.55}%` }} />
                 ))}
               </section>
               <section className="book-sketch book-sketch-right">
-                <img src={book.contentsSpread.right} alt="" />
-                {book.recipes.slice(11).map((item, index) => (
-                  <button key={item.id} className="book-contents-link" aria-label={item.title} onClick={() => setPage(index + 13)} style={{ top: `${17.2 + index * 4.55}%` }} />
+                <img src={rtl ? book.contentsSpread.left : book.contentsSpread.right} alt="" />
+                {(rtl ? book.recipes.slice(0, 11) : book.recipes.slice(11)).map((item, index) => (
+                  <button key={item.id} className="book-contents-link" aria-label={item.title} onClick={() => setPage(index + (rtl ? 2 : 13))} style={{ top: `${17.2 + index * 4.55}%` }} />
                 ))}
               </section>
             </>
@@ -218,12 +221,12 @@ export function RecipeBook({ book, locale = 'ru' }: { book: Book; locale?: Local
               <section className="book-page book-page-right">{coverArt && <Illustration svg={coverArt} label={t.artLabel} />}</section>
             </>
           )}
-          {recipe && <RecipePages recipe={recipe} t={t} />}
+          {recipe && <RecipePages recipe={recipe} t={t} rtl={rtl} />}
         </div>
-        <nav className="book-nav" aria-label={t.pages}>
-          <button onClick={() => setPage(page - 1)} disabled={page === 0} aria-label={t.back}><ChevronLeft /></button>
+        <nav className="book-nav" aria-label={t.pages} dir={rtl ? 'rtl' : 'ltr'}>
+          <button onClick={() => setPage(page - 1)} disabled={page === 0} aria-label={t.back}>{rtl ? <ChevronRight /> : <ChevronLeft />}</button>
           <button onClick={() => setPage(1)} disabled={!hasRecipes} aria-label={t.contents}><List /></button>
-          <button onClick={() => setPage(page + 1)} disabled={page >= last} aria-label={t.next}><ChevronRight /></button>
+          <button onClick={() => setPage(page + 1)} disabled={page >= last} aria-label={t.next}>{rtl ? <ChevronLeft /> : <ChevronRight />}</button>
           <button className="book-leave" onClick={leave}>{t.leave}</button>
         </nav>
       </div>
