@@ -46,7 +46,7 @@ export const loginBookDe = createServerFn({ method: 'POST' }).handler(async (con
     await new Promise(resolve => setTimeout(resolve, 800))
     return { ok: false }
   }
-  setCookie(auth.bookCookieNameDe, auth.sessionTokenDe(), {
+  setCookie(auth.bookCookieNameDe, auth.sessionTokenDe(input?.password), {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
@@ -76,7 +76,7 @@ export const loginBookHe = createServerFn({ method: 'POST' }).handler(async (con
     await new Promise(resolve => setTimeout(resolve, 800))
     return { ok: false }
   }
-  setCookie(auth.bookCookieNameHe, auth.sessionTokenHe(), {
+  setCookie(auth.bookCookieNameHe, auth.sessionTokenHe(input?.password), {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
