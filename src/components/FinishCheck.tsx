@@ -12,7 +12,7 @@ type Props = {
   emptyReceipts: string[]
   split: CostSplit
   current: Record<CostSide, number | null>
-  posted: PostedCosts
+  planned: number
   money: (value: number) => string
   onFinish: (costs: PostedCosts) => void
   onCancel: () => void
@@ -20,8 +20,7 @@ type Props = {
 
 const sides: CostSide[] = ['cost', 'dishware']
 
-export function FinishCheck({ personal, missed, noReceipts, emptyReceipts, split, current, posted, money, onFinish, onCancel }: Props) {
-  const [choice, setChoice] = useState<Partial<Record<CostSide, boolean>>>({})
+export function FinishCheck({ personal, missed, noReceipts, emptyReceipts, split, current, planned, money, onFinish, onCancel }: Props) {
   const [manualCost, setManualCost] = useState<number | null>(null)
   const panel = useRef<HTMLElement>(null)
   useEffect(() => {
@@ -30,10 +29,7 @@ export function FinishCheck({ personal, missed, noReceipts, emptyReceipts, split
   const total = Math.round((split.sums.cost + split.sums.dishware) * 100) / 100
   const cost = manualCost === null ? split.sums.cost : Math.min(manualCost, total)
   const sums: Record<CostSide, number> = { cost, dishware: Math.round((total - cost) * 100) / 100 }
-  const shownSides = sides.filter(side => total > 0 || (current[side] !== null && current[side] !== 0 && current[side] === posted[side]))
-  const free = (side: CostSide) => current[side] === null || current[side] === sums[side] || current[side] === posted[side]
-  const chosen = (side: CostSide) => personal || (choice[side] ?? free(side))
-  const labels: Record<CostSide, string> = personal ? { cost: 'Продукты', dishware: 'Посуда' } : costLabels
+  const labels = costLabels
   const missedCount = missed.reduce((sum, entry) => sum + entry.names.length, 0)
   const clean = missedCount === 0 && noReceipts.length === 0 && emptyReceipts.length === 0 && split.unpriced.length === 0 && split.over.length === 0
 
@@ -43,15 +39,12 @@ export function FinishCheck({ personal, missed, noReceipts, emptyReceipts, split
   }
 
   function hint(side: CostSide) {
-    const parts = manualCost === null ? split.parts[side].map(part => `${part.shop} ${money(part.sum)}`).join(', ') : 'исправлено вручную'
-    const before = current[side]
-    const change = !personal && before !== null && before !== sums[side] ? `Сейчас в заявке ${money(before)}${chosen(side) ? ', будет заменено' : ', останется как есть'}` : ''
-    return [parts, change].filter(Boolean).join('. ')
+    return manualCost === null ? split.parts[side].map(part => `${part.shop} ${money(part.sum)}`).join(', ') : 'исправлено вручную'
   }
 
   function finish() {
     const result: PostedCosts = {}
-    for (const side of shownSides) if (chosen(side) && (sums[side] > 0 || current[side] !== null)) result[side] = sums[side]
+    if (personal) for (const side of sides) if (sums[side] > 0 || current[side] !== null) result[side] = sums[side]
     onFinish(result)
   }
 
@@ -79,25 +72,27 @@ export function FinishCheck({ personal, missed, noReceipts, emptyReceipts, split
           {split.over.map(entry => <p key={entry.shop}>{entry.shop}: товары второй категории стоят {money(entry.other)}, а по чекам всего {money(entry.receipts)}.</p>)}
         </div>
       )}
-      {shownSides.length > 0 && (
+      {personal && total > 0 && (
         <fieldset>
-          <legend>{personal ? 'Расходы по категориям' : 'Записать в расходы заявки'}</legend>
-          {shownSides.map(side => (
+          <legend>Расходы по категориям</legend>
+          {sides.map(side => (
             <div className="finish-cost" key={side}>
               <label>
-                {!personal && <input type="checkbox" checked={chosen(side)} onChange={event => setChoice({ ...choice, [side]: event.target.checked })} />}
                 <span>
                   <b>{labels[side]}</b>
                   <small>{hint(side)}</small>
                 </span>
               </label>
-              <NumberField value={String(sums[side]).replace('.', ',')} label={`${labels[side]}, ₪`} placeholder="₪" disabled={total === 0} onText={text => correct(side, text)} />
+              <NumberField value={String(sums[side]).replace('.', ',')} label={`${labels[side]}, ₪`} placeholder="₪" disabled={false} onText={text => correct(side, text)} />
             </div>
           ))}
-          {total > 0 && <p className="finish-note">Всего по чекам {money(total)}. Если исправить одну сумму, вторая пересчитается.</p>}
+          <p className="finish-note">Всего по чекам {money(total)}. Если исправить одну сумму, вторая пересчитается.</p>
         </fieldset>
       )}
-      {shownSides.length === 0 && <p>{personal ? 'Сумм по чекам нет.' : 'Сумм по чекам нет, расходы заявки не изменятся.'}</p>}
+      {personal && total === 0 && <p>Сумм по чекам нет.</p>}
+      {!personal && (total > 0
+        ? <p>По чекам <strong>{money(total)}</strong>: продукты {money(sums.cost)}, посуда {money(sums.dishware)}. Эта сумма станет себестоимостью в заявке вместо суммы по списку ({money(planned)}).</p>
+        : <p>Сумм по чекам нет, себестоимостью в заявке останется сумма по списку: {money(planned)}.</p>)}
       <div className="shop-actions">
         <button type="button" className="ord-save" onClick={finish}>{clean ? 'Завершить' : 'Всё равно завершить'}</button>
         <button type="button" className="ord-secondary" onClick={onCancel}>Отмена</button>

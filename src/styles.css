@@ -239,6 +239,8 @@ html[lang=ru] .hero-stamp{font-size:9.5px;gap:6px}
 .dish-remove{width:30px;height:30px;border:1px solid #d3b0a8;border-radius:5px;background:#fff;color:#a33;font-size:18px;line-height:1;padding:0}
 .dish-actions{margin-top:12px}
 
+.ord-fields label{justify-content:flex-end}
+.ord-page .ord-fields select,.ord-page .ord-fields input,.ord-fields .ord-output{height:44px;box-sizing:border-box}
 .ord-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .ord-links .ord-work{justify-content:center;padding:0 10px;white-space:nowrap;min-height:48px;background:#fffefb;color:#25301f;border:1px solid #9aa690}
 .ord-links .ord-work-main{grid-column:1/-1;background:#354737;color:#fffefb;border-color:#354737;font-size:17px}

@@ -7,7 +7,8 @@ import { ShopReceipts } from '@/components/ShopReceipts'
 import { listBoomPhotosFn, setBoomPhotoFn, updateOrder } from '@/lib/orders'
 import { formatEventDate, type Order, type PostedCosts, type Receipt, type Shopping } from '@/lib/orders-types'
 import { parseNumber, type Recipe } from '@/lib/dishes-types'
-import { buildShoppingList, displayQty } from '@/lib/shopping-calc'
+import { pricedItems, sumItems, type PricedItem } from '@/lib/list-cost'
+import { buildShoppingList } from '@/lib/shopping-calc'
 import { applyShopEdits, boomShop, emptyShopping, hasEdits, joinQty, mergeEdits, noEdits, priced, receiptName, receiptsOf, receiptsSum, splitQty, type ItemEdit, type ShopEdits } from '@/lib/shop-edits'
 import { splitCosts } from '@/lib/cost-split'
 import { carryTagFn, classifyFn, saveTagFn } from '@/lib/shops'
@@ -19,12 +20,7 @@ function money(value: number) {
   return `${(Math.round(value * 100) / 100).toLocaleString('ru-RU', { maximumFractionDigits: 2 })} ₪`
 }
 
-type Item = { key: string; source: 'recipe' | 'extra' | 'boom'; photo: string; name: string; note: string; qty: string; price: string; cost: number | null; guess: boolean; tag: string }
-
-function lineCost(qty: string, price: string | undefined) {
-  const value = parseNumber(price ?? '')
-  return value === null ? null : value * priced(qty).count
-}
+type Item = PricedItem & { photo: string; tag: string }
 
 function photoId(key: string) {
   let a = 5381
@@ -129,19 +125,7 @@ function ShoppingList({ order: loaded, recipes, settings, tags: storedTags }: Pr
   const lastKey = `shop-last:${loaded.id}`
   const filterKey = `shop-filter:${loaded.id}`
 
-  const items = useMemo<Item[]>(() => [
-    ...list.lines.map(line => {
-      const name = saved.names?.[line.key] ?? line.name
-      const planned = displayQty(line).replace(/(\d)\s(?=\d{3})/g, '$1')
-      const qty = saved.qtys?.[line.key] ?? planned
-      const price = saved.prices?.[line.key] ?? ''
-      const cost = lineCost(qty, price)
-      const share = priced(planned).count > 0 ? priced(qty).count / priced(planned).count : 1
-      return { key: line.key, source: 'recipe' as const, photo: photoId(line.key), name, note: line.dishes.join(', '), qty, price, cost: cost ?? (line.cost === null ? null : line.cost * share), guess: cost === null, tag: tagKey(name) }
-    }),
-    ...(saved.extra ?? []).map(item => ({ key: `extra:${item.id}`, source: 'extra' as const, photo: item.id, name: item.name, note: 'добавлено вручную', qty: item.qty, price: item.price ?? '', cost: lineCost(item.qty, item.price), guess: false, tag: tagKey(item.name) })),
-    ...(boom?.items ?? []).map(item => ({ key: `boom:${item.id}`, source: 'boom' as const, photo: item.id, name: item.name, note: 'из списка Boom', qty: item.qty, price: item.price ?? '', cost: lineCost(item.qty, item.price), guess: false, tag: tagKey(item.name, true) })),
-  ], [list, saved, boom])
+  const items = useMemo<Item[]>(() => pricedItems(order, list.lines).map(item => ({ ...item, photo: item.source === 'recipe' ? photoId(item.key) : item.id, tag: tagKey(item.name, item.source === 'boom') })), [order, list])
 
   function tagOf(item: Item): ItemTag | null {
     return tags[item.tag] ?? (item.source === 'boom' ? { kind: 'dishware', by: 'ai', store: settings.shops.some(shop => shop.id === boomShop) ? boomShop : null } : null)
@@ -156,7 +140,7 @@ function ShoppingList({ order: loaded, recipes, settings, tags: storedTags }: Pr
     return item.source === 'boom' ? Boolean(boom?.checked.includes(item.key.slice(5))) : saved.checked.includes(item.key)
   }
 
-  const sumOf = (part: Item[]) => part.reduce((sum, item) => sum + (item.cost ?? 0), 0)
+  const sumOf = sumItems
   const byKind = items.filter(item => kindFilter === 'all' || tagOf(item)?.kind === kindFilter)
   const shown = byKind.filter(item => shopFilter === 'all' || shopOf(item) === shopFilter)
   const inShop = shopFilter !== 'all'
@@ -529,7 +513,7 @@ function ShoppingList({ order: loaded, recipes, settings, tags: storedTags }: Pr
               ? <button type="button" className="ord-secondary" onClick={reopen}>Вернуть в работу</button>
               : !finishing && <button type="button" className="ord-save" onClick={() => setFinishing(true)} disabled={items.length === 0}>Завершить закупку</button>}
           </div>
-          {finishing && !saved.finished && <FinishCheck personal={personal} missed={missed} noReceipts={noReceipts} emptyReceipts={emptyReceipts} split={split} current={{ cost: order.cost, dishware: order.dishware }} posted={saved.posted ?? {}} money={money} onFinish={finish} onCancel={() => setFinishing(false)} />}
+          {finishing && !saved.finished && <FinishCheck personal={personal} missed={missed} noReceipts={noReceipts} emptyReceipts={emptyReceipts} split={split} current={{ cost: order.cost, dishware: order.dishware }} planned={sumOf(items)} money={money} onFinish={finish} onCancel={() => setFinishing(false)} />}
         </section>
       )}
       {items.length > 0 && (

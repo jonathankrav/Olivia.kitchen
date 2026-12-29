@@ -214,13 +214,13 @@ function OrderCard({ order, onChange, onDelete, focused }: { order: Order; onCha
     setMailState(result.ok ? 'sent' : 'error')
   }
   const [confirmed, setConfirmed] = useState(order.confirmedGuests ?? order.guests)
-  const [dishware, setDishware] = useState(order.dishware === null ? '' : String(order.dishware))
+  const list = order.listCost ?? null
   const [other, setOther] = useState(order.other === null ? '' : String(order.other))
   const [otherNote, setOtherNote] = useState(order.otherNote)
   const [notes, setNotes] = useState(order.notes)
   const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
 
-  const profit = orderProfit({ cost: parseAmount(cost), dishware: parseAmount(dishware), other: parseAmount(other), revenue: parseAmount(revenue) })
+  const profit = orderProfit({ cost: parseAmount(cost), dishware: order.dishware, other: parseAmount(other), revenue: parseAmount(revenue), listCost: list })
   const digits = order.phone.replace(/\D/g, '')
 
   async function save(patch: OrderPatch) {
@@ -262,14 +262,14 @@ function OrderCard({ order, onChange, onDelete, focused }: { order: Order; onCha
               {orderStatuses.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
             </select>
           </label>
-          <label>Себестоимость, ₪
-            <input inputMode="decimal" value={cost} onChange={event => setCost(event.target.value)} onBlur={() => save({ cost: parseAmount(cost) })} />
-          </label>
-          <label>Подтверждённое количество гостей
+          <label>Подтверждено гостей
             <input inputMode="numeric" value={confirmed} placeholder={order.guests} onChange={event => setConfirmed(event.target.value)} onBlur={() => save({ confirmedGuests: confirmed.trim() === order.guests.trim() ? null : confirmed })} />
           </label>
-          <label>Посуда, ₪
-            <input inputMode="decimal" value={dishware} onChange={event => setDishware(event.target.value)} onBlur={() => save({ dishware: parseAmount(dishware) })} />
+          <label>Себестоимость расчётная, ₪
+            <input inputMode="decimal" value={cost} onChange={event => setCost(event.target.value)} onBlur={() => save({ cost: parseAmount(cost) })} />
+          </label>
+          <label>Себестоимость по списку, ₪
+            <output className="ord-output">{list ? money.format(list.sum) : '—'}</output>
           </label>
           <label>Прочие расходы, ₪
             <input inputMode="decimal" value={other} onChange={event => setOther(event.target.value)} onBlur={() => save({ other: parseAmount(other) })} />
@@ -281,6 +281,9 @@ function OrderCard({ order, onChange, onDelete, focused }: { order: Order; onCha
             <output className="ord-output">{revenue.trim() === '' ? '—' : money.format(profit ?? 0)}</output>
           </label>
         </div>
+        <p className="ord-hint">{list
+          ? `${list.fact ? 'По списку: сумма чеков завершённой закупки, вместе с посудой.' : `По списку: все товары вместе с посудой${list.unpriced > 0 ? `, без цены ${list.unpriced}` : ''}${list.receipts > 0 ? `. По чекам пока ${formatMoney(list.receipts)}` : ''}.`} Прибыль считается от неё.`
+          : `В списке закупок пока нет цен, прибыль считается от расчётной себестоимости${order.dishware ? ` и посуды ${formatMoney(order.dishware)}, записанной раньше` : ''}.`}</p>
         <label className="ord-text">Комментарий к прочим расходам
           <textarea rows={2} value={otherNote} onChange={event => setOtherNote(event.target.value)} onBlur={() => save({ otherNote })} />
         </label>
@@ -321,7 +324,7 @@ function OrderCard({ order, onChange, onDelete, focused }: { order: Order; onCha
           <textarea rows={6} value={notes} onChange={event => setNotes(event.target.value)} onBlur={() => save({ notes })} />
         </label>
         <div className="ord-actions">
-          <button type="button" className="ord-save" onClick={() => save({ confirmedGuests: confirmed.trim() === order.guests.trim() ? null : confirmed, cost: parseAmount(cost), revenue: parseAmount(revenue), dishware: parseAmount(dishware), other: parseAmount(other), otherNote, expectations, result, notes })} disabled={state === 'saving'}>{state === 'saving' ? 'Сохраняю…' : 'Сохранить'}</button>
+          <button type="button" className="ord-save" onClick={() => save({ confirmedGuests: confirmed.trim() === order.guests.trim() ? null : confirmed, cost: parseAmount(cost), revenue: parseAmount(revenue), other: parseAmount(other), otherNote, expectations, result, notes })} disabled={state === 'saving'}>{state === 'saving' ? 'Сохраняю…' : 'Сохранить'}</button>
           <span className="ord-state" role="status">{state === 'saving' ? 'Сохраняю…' : state === 'saved' ? 'Сохранено' : state === 'error' ? 'Не удалось сохранить' : ''}</span>
           <button type="button" className="ord-delete" onClick={() => { if (window.confirm('Удалить эту заявку без возможности восстановления?')) onDelete(order.id) }}>Удалить</button>
         </div>
