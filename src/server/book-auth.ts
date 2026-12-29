@@ -54,7 +54,7 @@ export function sessionValidDe(token: string | undefined) {
 export const bookCookieNameHe = 'ok_book_he'
 
 function secretsHe() {
-  return [process.env.RECIPE_BOOK_PASSWORD ?? '', process.env.RECIPE_BOOK_HE_PASSWORD ?? ''].filter(value => value !== '')
+  return [process.env.RECIPE_BOOK_PASSWORD ?? ''].filter(value => value !== '')
 }
 
 export function passwordMatchesHe(input: unknown) {
