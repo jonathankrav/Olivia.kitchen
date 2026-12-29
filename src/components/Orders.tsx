@@ -265,11 +265,11 @@ function OrderCard({ order, onChange, onDelete, focused }: { order: Order; onCha
           <label>Подтверждено гостей
             <input inputMode="numeric" value={confirmed} placeholder={order.guests} onChange={event => setConfirmed(event.target.value)} onBlur={() => save({ confirmedGuests: confirmed.trim() === order.guests.trim() ? null : confirmed })} />
           </label>
-          <label>Себестоимость расчётная, ₪
+          <label>Себестоимость расчётная
             <input inputMode="decimal" value={cost} onChange={event => setCost(event.target.value)} onBlur={() => save({ cost: parseAmount(cost) })} />
           </label>
-          <label>Себестоимость по списку, ₪
-            <output className="ord-output">{list ? money.format(list.sum) : '—'}</output>
+          <label>Себестоимость по списку
+            <output className="ord-output">{list ? formatMoney(list.sum) : '—'}</output>
           </label>
           <label>Прочие расходы, ₪
             <input inputMode="decimal" value={other} onChange={event => setOther(event.target.value)} onBlur={() => save({ other: parseAmount(other) })} />
@@ -282,7 +282,7 @@ function OrderCard({ order, onChange, onDelete, focused }: { order: Order; onCha
           </label>
         </div>
         <p className="ord-hint">{list
-          ? `${list.fact ? 'По списку: сумма чеков завершённой закупки, вместе с посудой.' : `По списку: все товары вместе с посудой${list.unpriced > 0 ? `, без цены ${list.unpriced}` : ''}${list.receipts > 0 ? `. По чекам пока ${formatMoney(list.receipts)}` : ''}.`} Прибыль считается от неё.`
+          ? `${list.fact ? 'По списку: сумма чеков завершённой закупки, вместе с посудой.' : `По списку: все товары вместе с посудой${list.unpriced > 0 ? `, без цены ${list.unpriced}` : ''}${list.receipts > 0 ? `. По чекам пока ${formatMoney(list.receipts)}` : ''}.`} Прибыль считается от суммы по списку.`
           : `В списке закупок пока нет цен, прибыль считается от расчётной себестоимости${order.dishware ? ` и посуды ${formatMoney(order.dishware)}, записанной раньше` : ''}.`}</p>
         <label className="ord-text">Комментарий к прочим расходам
           <textarea rows={2} value={otherNote} onChange={event => setOtherNote(event.target.value)} onBlur={() => save({ otherNote })} />
