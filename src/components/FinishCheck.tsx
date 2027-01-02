@@ -12,7 +12,6 @@ type Props = {
   emptyReceipts: string[]
   split: CostSplit
   current: Record<CostSide, number | null>
-  planned: number
   money: (value: number) => string
   onFinish: (costs: PostedCosts) => void
   onCancel: () => void
@@ -20,7 +19,7 @@ type Props = {
 
 const sides: CostSide[] = ['cost', 'dishware']
 
-export function FinishCheck({ personal, missed, noReceipts, emptyReceipts, split, current, planned, money, onFinish, onCancel }: Props) {
+export function FinishCheck({ personal, missed, noReceipts, emptyReceipts, split, current, money, onFinish, onCancel }: Props) {
   const [manualCost, setManualCost] = useState<number | null>(null)
   const panel = useRef<HTMLElement>(null)
   useEffect(() => {
@@ -91,8 +90,8 @@ export function FinishCheck({ personal, missed, noReceipts, emptyReceipts, split
       )}
       {personal && total === 0 && <p>Сумм по чекам нет.</p>}
       {!personal && (total > 0
-        ? <p>По чекам <strong>{money(total)}</strong>: продукты {money(sums.cost)}, посуда {money(sums.dishware)}. Эта сумма станет себестоимостью в заявке вместо суммы по списку ({money(planned)}).</p>
-        : <p>Сумм по чекам нет, себестоимостью в заявке останется сумма по списку: {money(planned)}.</p>)}
+        ? <p>По чекам <strong>{money(total)}</strong>: продукты {money(sums.cost)}, посуда {money(sums.dishware)}. Это себестоимость по чекам в заявке.</p>
+        : <p>Сумм по чекам нет, прибыль в заявке посчитается от расчётной себестоимости.</p>)}
       <div className="shop-actions">
         <button type="button" className="ord-save" onClick={finish}>{clean ? 'Завершить' : 'Всё равно завершить'}</button>
         <button type="button" className="ord-secondary" onClick={onCancel}>Отмена</button>

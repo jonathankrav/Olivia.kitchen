@@ -67,6 +67,14 @@ export function receiptsOf(order: Pick<Order, 'boom' | 'shopping'>, shop: string
   return toReceipts(sums.map((sum, index) => (boom.slips?.[index] ? { ...boom.slips[index], sum } : sum)))
 }
 
+export function receiptCost(order: Pick<Order, 'boom' | 'shopping'>): number | null {
+  const shops = new Set([...Object.keys(order.shopping?.receipts ?? {}), ...(order.boom ? [boomShop] : [])])
+  const sum = Math.round([...shops].reduce((total, id) => total + receiptsSum(receiptsOf(order, id)), 0) * 100) / 100
+  if (sum > 0) return sum
+  const earlier = order.shopping?.finished ? parseNumber(order.shopping.actual) : null
+  return earlier !== null && earlier > 0 ? earlier : null
+}
+
 export function splitQty(qty: string) {
   const match = /^(\d+(?:[.,]\d+)?)\s*([^\d\s.,–-].*)?$/.exec(qty.trim())
   return match ? { number: match[1], unit: (match[2] ?? '').trim() } : { number: qty.trim(), unit: '' }

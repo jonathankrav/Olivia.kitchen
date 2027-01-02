@@ -513,7 +513,7 @@ function ShoppingList({ order: loaded, recipes, settings, tags: storedTags }: Pr
               ? <button type="button" className="ord-secondary" onClick={reopen}>Вернуть в работу</button>
               : !finishing && <button type="button" className="ord-save" onClick={() => setFinishing(true)} disabled={items.length === 0}>Завершить закупку</button>}
           </div>
-          {finishing && !saved.finished && <FinishCheck personal={personal} missed={missed} noReceipts={noReceipts} emptyReceipts={emptyReceipts} split={split} current={{ cost: order.cost, dishware: order.dishware }} planned={sumOf(items)} money={money} onFinish={finish} onCancel={() => setFinishing(false)} />}
+          {finishing && !saved.finished && <FinishCheck personal={personal} missed={missed} noReceipts={noReceipts} emptyReceipts={emptyReceipts} split={split} current={{ cost: order.cost, dishware: order.dishware }} money={money} onFinish={finish} onCancel={() => setFinishing(false)} />}
         </section>
       )}
       {items.length > 0 && (

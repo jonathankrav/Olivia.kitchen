@@ -7,6 +7,7 @@ import { passkeyLoginOptions, passkeyLoginVerify } from '@/lib/passkeys'
 import { sections } from '@/lib/content'
 import type { Recipe } from '@/lib/dishes-types'
 import { todayISO } from '@/lib/form-validation'
+import { receiptCost } from '@/lib/shop-edits'
 import { cuisineLabel, cuisineOptions, eventDateISO, formatEventDate, orderExpenses, orderProfit, orderStatuses, type Order, type OrderPatch, type OrderStatus } from '@/lib/orders-types'
 
 type Call<T> = (options: { data: Record<string, unknown> }) => Promise<T>
@@ -214,13 +215,13 @@ function OrderCard({ order, onChange, onDelete, focused }: { order: Order; onCha
     setMailState(result.ok ? 'sent' : 'error')
   }
   const [confirmed, setConfirmed] = useState(order.confirmedGuests ?? order.guests)
-  const list = order.listCost ?? null
+  const receipts = receiptCost(order)
   const [other, setOther] = useState(order.other === null ? '' : String(order.other))
   const [otherNote, setOtherNote] = useState(order.otherNote)
   const [notes, setNotes] = useState(order.notes)
   const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
 
-  const profit = orderProfit({ cost: parseAmount(cost), dishware: order.dishware, other: parseAmount(other), revenue: parseAmount(revenue), listCost: list })
+  const profit = orderProfit({ cost: parseAmount(cost), dishware: order.dishware, other: parseAmount(other), revenue: parseAmount(revenue), shopping: order.shopping, boom: order.boom })
   const digits = order.phone.replace(/\D/g, '')
 
   async function save(patch: OrderPatch) {
@@ -268,8 +269,8 @@ function OrderCard({ order, onChange, onDelete, focused }: { order: Order; onCha
           <label>Себестоимость расчётная
             <input inputMode="decimal" value={cost} onChange={event => setCost(event.target.value)} onBlur={() => save({ cost: parseAmount(cost) })} />
           </label>
-          <label>Себестоимость по списку
-            <output className="ord-output">{list ? formatMoney(list.sum) : '—'}</output>
+          <label>Себестоимость по чекам
+            <output className="ord-output">{formatMoney(receipts)}</output>
           </label>
           <label>Прочие расходы, ₪
             <input inputMode="decimal" value={other} onChange={event => setOther(event.target.value)} onBlur={() => save({ other: parseAmount(other) })} />
@@ -281,9 +282,9 @@ function OrderCard({ order, onChange, onDelete, focused }: { order: Order; onCha
             <output className="ord-output">{revenue.trim() === '' ? '—' : money.format(profit ?? 0)}</output>
           </label>
         </div>
-        <p className="ord-hint">{list
-          ? `${list.fact ? 'По списку: сумма чеков завершённой закупки, вместе с посудой.' : `По списку: все товары вместе с посудой${list.unpriced > 0 ? `, без цены ${list.unpriced}` : ''}${list.receipts > 0 ? `. По чекам пока ${formatMoney(list.receipts)}` : ''}.`} Прибыль считается от суммы по списку.`
-          : `В списке закупок пока нет цен, прибыль считается от расчётной себестоимости${order.dishware ? ` и посуды ${formatMoney(order.dishware)}, записанной раньше` : ''}.`}</p>
+        <p className="ord-hint">{receipts !== null
+          ? 'По чекам: сумма всех внесённых чеков, вместе с посудой. Прибыль считается от неё.'
+          : `Чеков с суммой пока нет, прибыль считается от расчётной себестоимости${order.dishware ? ` и посуды ${formatMoney(order.dishware)}, записанной раньше` : ''}.`}</p>
         <label className="ord-text">Комментарий к прочим расходам
           <textarea rows={2} value={otherNote} onChange={event => setOtherNote(event.target.value)} onBlur={() => save({ otherNote })} />
         </label>

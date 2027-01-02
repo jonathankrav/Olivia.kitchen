@@ -28,8 +28,6 @@ export async function runOrdersBackup(): Promise<{ ok: boolean; orders: number; 
   const key = process.env.RESEND_API_KEY
   if (!key || orders.length === 0 || !(await store.claimBackupSlot())) return { ok: true, orders: orders.length, emailed: false }
   const { buildOrdersXlsx } = await import('@/lib/orders-export')
-  const { withListCost } = await import('@/lib/list-cost')
-  const recipes = await (await import('@/server/dishes-store')).listRecipes().catch(() => ({}))
   const today = new Date().toISOString().slice(0, 10)
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -39,7 +37,7 @@ export async function runOrdersBackup(): Promise<{ ok: boolean; orders: number; 
       to: [process.env.MAIL_TO || contact.email],
       subject: `Копия заявок Olivia’s Kitchen, ${today}`,
       text: `Автоматическая резервная копия: ${orders.length} заявок в приложенном файле.`,
-      attachments: [{ filename: `zayavki-${today}.xlsx`, content: Buffer.from(buildOrdersXlsx(orders.map(order => withListCost(order, recipes)))).toString('base64') }],
+      attachments: [{ filename: `zayavki-${today}.xlsx`, content: Buffer.from(buildOrdersXlsx(orders)).toString('base64') }],
     }),
   })
   return { ok: true, orders: orders.length, emailed: response.ok }

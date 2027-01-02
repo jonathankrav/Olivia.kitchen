@@ -10,17 +10,6 @@ const noShops: ShopSettings = { shops: [], defaults: { food: '', produce: '', di
 
 type Input = { data?: Record<string, unknown> }
 
-async function priceOrders(orders: Order[]): Promise<Order[]> {
-  const dishes = await import('@/server/dishes-store')
-  const { withListCost } = await import('@/lib/list-cost')
-  const recipes = await dishes.listRecipes().catch(() => null)
-  return recipes ? orders.map(order => withListCost(order, recipes)) : orders
-}
-
-async function priceOrder(order: Order | null): Promise<Order | null> {
-  return order ? (await priceOrders([order]))[0] : null
-}
-
 async function authorised() {
   const auth = await import('@/server/orders-auth')
   return auth.sessionValid(getCookie(auth.ordersCookieName))
@@ -31,7 +20,7 @@ export const getOrders = createServerFn({ method: 'GET' }).handler(async (): Pro
   const store = await import('@/server/orders-store')
   try {
     const extras = store.storeConfigured() ? await (await import('@/server/menu-extras-store')).listExtras().catch(() => []) : []
-    return { authed: true, configured: store.storeConfigured(), orders: await priceOrders(await store.listOrders()), extras }
+    return { authed: true, configured: store.storeConfigured(), orders: await store.listOrders(), extras }
   } catch {
     return { authed: true, configured: false, orders: [], extras: [] }
   }
@@ -93,7 +82,7 @@ export const updateOrder = createServerFn({ method: 'POST' }).handler(async (con
   const store = await import('@/server/orders-store')
   const input = (context as unknown as Input).data
   try {
-    return { order: await priceOrder(await store.updateOrder(input?.id, input?.patch)) }
+    return { order: await store.updateOrder(input?.id, input?.patch) }
   } catch {
     return { order: null }
   }
@@ -103,7 +92,7 @@ export const createOrder = createServerFn({ method: 'POST' }).handler(async (con
   if (!(await authorised())) return { order: null }
   const store = await import('@/server/orders-store')
   try {
-    return { order: await priceOrder(await store.createManualOrder((context as unknown as Input).data)) }
+    return { order: await store.createManualOrder((context as unknown as Input).data) }
   } catch {
     return { order: null }
   }
@@ -148,7 +137,7 @@ export const importOrderFn = createServerFn({ method: 'POST' }).handler(async (c
   try {
     const raw = (context as unknown as Input).data?.json
     const parsed = typeof raw === 'string' && raw.length < 60000 ? JSON.parse(raw) : null
-    return { order: await priceOrder(await store.importOrder(parsed)) }
+    return { order: await store.importOrder(parsed) }
   } catch {
     return { order: null }
   }
@@ -169,7 +158,7 @@ export const setMenuImageFn = createServerFn({ method: 'POST' }).handler(async (
   const store = await import('@/server/orders-store')
   const input = (context as unknown as Input).data
   try {
-    return { order: await priceOrder(await store.setMenuImage(input?.id, input?.image ?? null)) }
+    return { order: await store.setMenuImage(input?.id, input?.image ?? null) }
   } catch {
     return { order: null }
   }

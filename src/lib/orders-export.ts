@@ -1,4 +1,5 @@
 import { buildXlsx } from '@/lib/xlsx'
+import { receiptCost } from '@/lib/shop-edits'
 import { cuisineLabel, formatEventDate, orderProfit, orderStatuses, plannedCost, type Order } from '@/lib/orders-types'
 
 function formatCreated(value: string) {
@@ -12,13 +13,13 @@ function statusLabel(status: string) {
 }
 
 export function buildOrdersXlsx(orders: Order[]) {
-  const header = ['Получена', 'Статус', 'Имя', 'Телефон', 'Email', 'Дата события', 'Гостей', 'Кухня', 'Язык', 'Запрос клиента', 'Согласование ожиданий и заявки', 'Окончательный результат', 'Предложенное меню', 'Окончательное меню', 'Себестоимость расчётная, ₪', 'Себестоимость по списку закупок, ₪', 'Прочие расходы, ₪', 'Комментарий к прочим расходам', 'Полученная сумма, ₪', 'Прибыль до налогов, ₪', 'Комментарий по заявке', 'Гостей подтверждено', 'Меню утверждено клиентом']
+  const header = ['Получена', 'Статус', 'Имя', 'Телефон', 'Email', 'Дата события', 'Гостей', 'Кухня', 'Язык', 'Запрос клиента', 'Согласование ожиданий и заявки', 'Окончательный результат', 'Предложенное меню', 'Окончательное меню', 'Себестоимость расчётная, ₪', 'Себестоимость по чекам, ₪', 'Прочие расходы, ₪', 'Комментарий к прочим расходам', 'Полученная сумма, ₪', 'Прибыль до налогов, ₪', 'Комментарий по заявке', 'Гостей подтверждено', 'Меню утверждено клиентом']
   const rows = orders.map((order, index) => {
     const row = index + 2
     const profit = orderProfit(order)
     return [
       formatCreated(order.createdAt), statusLabel(order.status), order.name, order.phone, order.email, formatEventDate(order.date), order.guests, cuisineLabel(order.cuisine), order.language, order.message, order.expectations, order.result, order.proposedMenu.join('; '), (order.finalMenu ?? order.proposedMenu).join('; '),
-      order.listCost ? order.cost : plannedCost(order), order.listCost?.sum ?? null, order.other, order.otherNote, order.revenue,
+      receiptCost(order) === null ? plannedCost(order) : order.cost, receiptCost(order), order.other, order.otherNote, order.revenue,
       order.revenue === null ? null : { formula: `S${row}-IF(ISNUMBER(P${row}),P${row},O${row})-Q${row}`, value: profit },
       order.notes, order.confirmedGuests ?? order.guests, order.menuApprovedAt ? formatEventDate(order.menuApprovedAt.slice(0, 10)).split(',')[0] : '',
     ]
