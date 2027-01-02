@@ -95,6 +95,10 @@ export const content = {
 }
 
 export const galleryPhotos = [
+  { file: 'caprese-heirloom-tomatoes-mozzarella', width: 1600, height: 1200, smWidth: 800, smHeight: 600, group: 'savoury', captions: { en: 'Caprese with heirloom tomatoes, mozzarella, basil and balsamic', he: 'קפרזה עם עגבניות צבעוניות, מוצרלה, בזיליקום ובלסמי', ru: 'Капрезе с разноцветными томатами, моцареллой, базиликом и бальзамиком' } },
+  { file: 'salmon-carpaccio-balsamic-radish', width: 1600, height: 1200, smWidth: 800, smHeight: 600, group: 'savoury', captions: { en: 'Salmon carpaccio with balsamic, radish and cherry tomato', he: 'קרפצ׳יו סלמון עם בלסמי, צנונית ועגבנייה', ru: 'Карпаччо из лосося с бальзамиком, редисом и черри' } },
+  { file: 'caesar-salad-chicken-parmesan', width: 1600, height: 1200, smWidth: 800, smHeight: 600, group: 'savoury', captions: { en: 'Caesar salad with chicken, egg and parmesan', he: 'סלט קיסר עם עוף, ביצה ופרמזן', ru: 'Салат Цезарь с курицей, яйцом и пармезаном' } },
+  { file: 'italian-starters-table', width: 1280, height: 1600, smWidth: 800, smHeight: 1000, group: 'savoury', captions: { en: 'Italian starters on the table: caprese, salmon carpaccio and Caesar', he: 'פתיחות איטלקיות על השולחן: קפרזה, קרפצ׳יו סלמון וקיסר', ru: 'Итальянские закуски на столе: капрезе, карпаччо из лосося и Цезарь' } },
   { file: 'grilled-rib-steak', width: 1600, height: 1600, smWidth: 800, smHeight: 800, group: 'savoury', captions: { en: 'Grilled rib steak with roasted vegetables', he: 'סטייק צלעות על האש עם ירקות צלויים', ru: 'Стейк на кости на гриле с запечёнными овощами' } },
   { file: 'bagel-egg-avocado', width: 1600, height: 1200, smWidth: 800, smHeight: 600, group: 'savoury', captions: { en: 'Bagel with egg, avocado, salmon and mozzarella', he: 'בייגל עם ביצה, אבוקדו, סלמון ומוצרלה', ru: 'Бейгль с яйцом, авокадо, лососем и моцареллой' } },
   { file: 'fish-burger', width: 1600, height: 1200, smWidth: 800, smHeight: 600, group: 'savoury', captions: { en: 'Fish burger with lettuce and tartar sauce', he: 'פישבורגר עם חסה לאליק ורוטב טרטר', ru: 'Фишбургер с салатом лалик и соусом тартар' } },
